@@ -23,10 +23,10 @@ My own AI app. A chat box modelled on Claude's, installable on my phone and easy
 ## Plan
 | Step | Issue | Agent |
 |---|---|---|
-| Find what exists | #1 | reverse engineering |
-| Plan the product | #2 | product management |
-| Design the system | #3 | OpenSpec architect |
-| Build and check | #4 | developer |
-| Final goal | #5 | |
+| Find what exists | #2 | reverse engineering |
+| Plan the product | #3 | product management |
+| Design the system | #4 | OpenSpec architect |
+| Build and check | #5 | developer |
+| Final goal | #6 | |
 
 The agents' workflow is not changed. There is no separate software assurance step: everything is checked while it is built.
