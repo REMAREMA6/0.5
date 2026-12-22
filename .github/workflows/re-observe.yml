@@ -1,0 +1,62 @@
+name: re-observe
+on:
+  push:
+    branches: [re/observe]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  opencode-chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: npm i -g opencode-ai@1.19.6 && opencode --version
+      - name: Send a chat message through the server
+        run: |
+          mkdir -p /tmp/proj && cd /tmp/proj && git init -q
+          nohup opencode serve --port 4096 > /tmp/oc.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:4096/global/health && break; sleep 2; done
+          echo
+          curl -sN localhost:4096/event > /tmp/events.log 2>&1 &
+          SID=$(curl -sf -X POST localhost:4096/session -H 'content-type: application/json' -d '{}' | jq -r .id)
+          echo '=== REPLY ==='
+          curl -s -m 180 -X POST localhost:4096/session/$SID/message -H 'content-type: application/json' -d '{"parts":[{"type":"text","text":"Create a file called hello.txt containing the word ready, then tell me you did it."}]}' | jq -c '{model: .info.modelID, error: .info.error, parts: [.parts[]? | {type, tool, text}]}' | head -c 3000; echo
+          sleep 3
+          echo '=== FILE ==='; cat hello.txt || true
+          echo '=== EVENT TYPES ==='
+          grep '^data:' /tmp/events.log | sed 's/^data: //' | jq -r .type | sort | uniq -c
+  opencode-manager:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Build and start at a fixed commit
+        run: |
+          git clone -q https://github.com/chriswritescode-dev/opencode-manager.git app && cd app
+          git checkout -q 3ffe7eba13abf3628a6e96c02dfdeb62fc2e02be
+          docker compose up -d --build > /tmp/build.log 2>&1 || (tail -40 /tmp/build.log; exit 1)
+          for i in $(seq 1 60); do curl -sf localhost:5003/api/health && break; sleep 5; done
+          echo
+          sleep 20
+          echo '=== RESOURCES ==='
+          docker stats --no-stream --format '{{.Name}} mem={{.MemUsage}} cpu={{.CPUPerc}}'
+          docker images --format '{{.Repository}} {{.Size}}'
+      - name: First screen at phone size
+        run: |
+          mkdir -p shot && cd shot && npm init -y >/dev/null && npm i -s playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cat > s.js <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const b = await chromium.launch();
+            const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+            await p.goto('http://localhost:5003', { waitUntil: 'networkidle' });
+            console.log('URL', p.url());
+            console.log((await p.innerText('body')).slice(0, 1500));
+            await p.screenshot({ path: 'first-screen.png' });
+            await b.close();
+          })();
+          JS
+          node s.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manager-first-screen
+          path: shot/first-screen.png
