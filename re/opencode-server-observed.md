@@ -1,18 +1,14 @@
 # OpenCode server: observed (2026-12-22)
 
-Ran `opencode-ai@1.19.6` in a temporary sandbox with `opencode serve --port 4096`, in an empty Git folder.
+`opencode-ai@1.19.6`, `opencode serve`, no password, empty Git folder. Run 1: temporary sandbox. Run 2: GitHub Actions (run 51056341824).
 
 ## Seen working
-- `GET /global/health` reported healthy, version 1.19.6.
-- `GET /doc` lists 188 operations.
-- `POST /session` created a session.
-- `POST /session/{id}/shell` ran a command that wrote a file and returned its output.
-- `GET /file/content` read that file back.
-- `GET /event` streamed: session.created, session.status, message.updated, message.part.updated, session.idle and others.
+- Health and version; 188 operations listed at `/doc`.
+- Create a session; run a shell command that writes a file; read it back.
+- Send a chat message and get an AI reply (model big-pickle). The file it was asked for was created.
+- Events streamed during the turn, including partial reply text (`message.part.delta`), `file.edited` and `session.idle`.
 
-## Listed by the server, not yet exercised
-Terminal (`/pty`), questions and permission replies, abort of running work, fork, revert, diff, todo, file search.
+## Not yet exercised
+Stopping running work, permission replies, questions, terminal, reconnecting, fork, revert.
 
-## Not tested
-- A chat message answered by an AI model.
-- opencode-manager.
+Rules: `re/rules/opencode-server.capture.json` (checked against the Software Rules schema; marked incomplete).
