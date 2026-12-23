@@ -29,11 +29,16 @@ const P256 = { name: "ECDSA", namedCurve: "P-256" };
 const ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#181a1b"/><text x="256" y="320" font-family="serif" font-size="200" text-anchor="middle" fill="#4fb3a1">0.5</text></svg>';
 const MANIFEST = JSON.stringify({ name: "0.5", short_name: "0.5", start_url: "/", display: "standalone", background_color: "#181a1b", theme_color: "#181a1b", icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }] });
 const SERVICE_WORKER = `
+self.addEventListener("install", () => self.skipWaiting());
+const tell = (said) => fetch("/api/push/phone?said=" + encodeURIComponent(said), { method: "POST" }).catch(() => {});
 self.addEventListener("push", (event) => event.waitUntil((async () => {
   const news = await fetch("/api/push/last").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const open = await clients.matchAll({ type: "window" });
-  if (!news.test && open.some((c) => c.visibilityState === "visible")) return;
+  if (!news.test && open.some((c) => c.visibilityState === "visible")) return tell("arrived, app was open so nothing shown");
+  try {
   await self.registration.showNotification(news.title || "0.5", { body: news.body || "Something new is waiting.", tag: news.chat || "0.5", data: news.chat || "" });
+    await tell("shown: " + (news.title || "0.5"));
+  } catch (error) { await tell("could not show: " + error.message); }
 })()));
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
@@ -121,12 +126,20 @@ Object.assign(Auth.prototype, {
       return r?.status ?? 0;
     }));
     if (gone.length) await store.put("phones", phones.filter((p) => !gone.includes(p)));
+    await this.note(`sent "${news.title}: ${news.body}" to ${phones.length} phone(s), push service answered ${answers.join(", ") || "-"}`);
     return answers;
+  },
+  /** The last things that happened to notifications, to find where one got lost. Holds no addresses or keys. */
+  async note(what) {
+    const log = (await this.state.storage.get("pushlog")) ?? [];
+    await this.state.storage.put("pushlog", [...log, `${new Date().toISOString()} ${what}`].slice(-30));
   },
   async push(op, set) {
     const store = this.state.storage;
     if (op === "push-key") return json({ key: (await this.vapid()).public });
     if (op === "push-news") return json((await store.get("news")) ?? {});
+    if (op === "push-log") return json((await store.get("pushlog")) ?? []);
+    if (op === "push-phone") { await this.note("phone says: " + String(set).slice(0, 120)); return json({ ok: true }); }
     if (op === "push-add") {
       const phones = ((await store.get("phones")) ?? []).filter((p) => p !== set);
       await store.put("phones", [...phones, set].slice(-5));
@@ -135,6 +148,7 @@ Object.assign(Auth.prototype, {
     }
     if (op === "push-watch") {
       if (!((await store.get("phones")) ?? []).length) return json({ ok: true });
+      await this.note("watching a task");
       await store.put("watch", { ...(await store.get("watch")), [set]: { since: Date.now(), asked: "", missed: 0 } });
       await store.setAlarm(Date.now() + this.every());
       return json({ ok: true });
@@ -149,7 +163,7 @@ Object.assign(Auth.prototype, {
     const { url, headers } = target(this.env, (await store.get("links")) ?? {});
     const read = async (path) => { const r = await fetch(url + path, { headers, redirect: "manual" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
     let busy, waiting;
-    try { [busy, waiting] = await Promise.all([read("/session/status"), read("/permission")]); } catch {}
+    try { [busy, waiting] = await Promise.all([read("/session/status"), read("/permission")]); } catch (error) { await this.note("could not ask the server: " + error.message); }
     const done = [], news = [];
     for (const [id, task] of Object.entries(watch)) {
       const title = async () => (await read("/session/" + encodeURIComponent(id)).catch(() => ({}))).title || "Your task";
@@ -282,6 +296,8 @@ export default {
     if (path === "/api/start" && request.method === "POST") return start(env, links);
     if (path === "/api/push/key") return auth(env, { op: "push-key" });
     if (path === "/api/push/last") return auth(env, { op: "push-news" });
+    if (path === "/api/push/log") return auth(env, { op: "push-log" });
+    if (path === "/api/push/phone" && request.method === "POST") return auth(env, { op: "push-phone", set: url.searchParams.get("said") ?? "" });
     if (path === "/api/push/subscribe" && request.method === "POST") {
       const { endpoint = "" } = await input();
       const ok = String(endpoint).startsWith("https://") || (url.protocol === "http:" && String(endpoint).startsWith("http://127.0.0.1"));
