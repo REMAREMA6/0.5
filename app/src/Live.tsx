@@ -88,6 +88,8 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
   const [asks, setAsks] = useState<Permission[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [busy, setBusy] = useState(false);
+  // Set when the model refused and OpenCode is waiting to try again, for example on a used-up limit.
+  const [retry, setRetry] = useState<{ message?: string; next?: number } | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [agents, setAgents] = useState<{ name: string; mode: string; hidden?: boolean }[]>([]);
@@ -108,13 +110,14 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
     Promise.all([
       oc<Permission[]>("GET", "/permission"),
       oc<Question[]>("GET", "/question"),
-      oc<Record<string, { type: string }>>("GET", "/session/status"),
+      oc<Record<string, { type: string; message?: string; next?: number }>>("GET", "/session/status"),
       id ? oc<Message[]>("GET", `/session/${id}/message`) : [],
     ]).then(([p, q, s, m]) => {
       // Set everything together, so an approval button never moves under your finger.
       setAsks(p.filter((x) => x.sessionID === id));
       setQuestions(q.filter((x) => x.sessionID === id));
       setBusy(!!s[id] && s[id].type !== "idle");
+      setRetry(s[id]?.type === "retry" ? s[id] : null);
       setMessages(m);
     }, fail).finally(() => { loading.current = false; if (again.current) { again.current = false; latest.current(); } });
   }, [id]);
@@ -193,7 +196,8 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
               </div>
             </div>
           ))}
-          {busy && <p className="animate-pulse text-sm text-accent">Working…</p>}
+          {busy && !retry && <p className="animate-pulse text-sm text-accent">Working…</p>}
+          {busy && retry && <p role="alert" className="break-words rounded-xl border border-warn p-3 text-sm text-warn">{retry.message || "The model refused."}{retry.next ? ` It will try again at ${new Date(retry.next).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : ""} Press Stop, pick another model and send again.</p>}
           {!busy && !sending && !asks.length && !questions.length && silent(messages) && <p className="text-sm text-warn">It stopped without an answer. Send again, or pick another model.</p>}
           {error && !waiting && <p role="alert" className="break-words text-sm text-bad">{error.includes("URL is private") ? "Not connected yet." : error}</p>}
           <div ref={end} />
