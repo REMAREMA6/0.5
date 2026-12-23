@@ -43,29 +43,49 @@ function Chat({ id, setId, reloadList }: { id: string; setId: (id: string) => vo
   const [providers, setProviders] = useState<Provider[]>([]);
   const [agent, setAgent] = useState(saved("agent") || "build");
   const [model, setModel] = useState(saved("model"));
+  const [live, setLive] = useState<Record<string, string>>({});
+  const latest = useRef(() => {});
   const end = useRef<HTMLDivElement>(null);
   const fail = (e: Error) => setError(e.message);
 
+  const loading = useRef(false);
+  const again = useRef(false);
+  // One refresh at a time, so an older answer can never overwrite a newer one.
   const load = useCallback(() => {
-    oc<Permission[]>("GET", "/permission").then((p) => setAsks(p.filter((x) => x.sessionID === id)), fail);
-    oc<Question[]>("GET", "/question").then((q) => setQuestions(q.filter((x) => x.sessionID === id)), fail);
-    oc<Record<string, { type: string }>>("GET", "/session/status").then((s) => setBusy(!!s[id] && s[id].type !== "idle"), fail);
-    if (id) oc<Message[]>("GET", `/session/${id}/message`).then(setMessages, fail); else setMessages([]);
+    if (loading.current) { again.current = true; return; }
+    loading.current = true;
+    Promise.all([
+      oc<Permission[]>("GET", "/permission"),
+      oc<Question[]>("GET", "/question"),
+      oc<Record<string, { type: string }>>("GET", "/session/status"),
+      id ? oc<Message[]>("GET", `/session/${id}/message`) : [],
+    ]).then(([p, q, s, m]) => {
+      // Set everything together, so an approval button never moves under your finger.
+      setAsks(p.filter((x) => x.sessionID === id));
+      setQuestions(q.filter((x) => x.sessionID === id));
+      setBusy(!!s[id] && s[id].type !== "idle");
+      setMessages(m);
+    }, fail).finally(() => { loading.current = false; if (again.current) { again.current = false; latest.current(); } });
   }, [id]);
 
   useEffect(() => {
     oc<typeof agents>("GET", "/agent").then(setAgents, fail);
     oc<{ providers: Provider[] }>("GET", "/config/providers").then((r) => setProviders(r.providers), fail);
   }, []);
+  useEffect(() => { latest.current = load; load(); }, [load]);
+  // One event stream for the whole chat screen. Words arrive as "delta" events before they are saved.
   useEffect(() => {
-    load();
     let timer = 0;
     const events = new EventSource("/api/oc/event");
-    events.onmessage = () => { if (!timer) timer = window.setTimeout(() => { timer = 0; load(); reloadList(); }, 300); };
-    events.onopen = () => { setError(""); load(); };
+    events.onmessage = (e) => {
+      const { type, properties: p } = JSON.parse(e.data);
+      if (type === "message.part.delta" && p.field === "text") setLive((all) => ({ ...all, [p.partID]: (all[p.partID] ?? "") + p.delta }));
+      if (!timer) timer = window.setTimeout(() => { timer = 0; latest.current(); reloadList(); }, 300);
+    };
+    events.onopen = () => { setError(""); latest.current(); };
     return () => { events.close(); clearTimeout(timer); };
-  }, [load, reloadList]);
-  useEffect(() => end.current?.scrollIntoView(), [messages, asks, questions]);
+  }, [reloadList]);
+  useEffect(() => { end.current?.scrollIntoView(); }, [messages, asks, questions, live]);
 
   async function send() {
     const message = text.trim();
@@ -89,13 +109,13 @@ function Chat({ id, setId, reloadList }: { id: string; setId: (id: string) => vo
           {!id && <h2 className="py-16 text-center font-display text-3xl">What are we changing today?</h2>}
           {messages.map((m) => (
             <div key={m.info.id} className={m.info.role === "user" ? "ml-auto max-w-[85%] rounded-2xl bg-card px-4 py-2" : "grid gap-2"}>
-              {m.parts.map((p) => p.type === "text" ? <p key={p.id} className="whitespace-pre-wrap break-words">{p.text}</p> : p.type === "tool" ? (
+              {m.parts.map((p) => p.type === "text" ? <p key={p.id} className="whitespace-pre-wrap break-words">{p.text || live[p.id]}</p> : p.type === "tool" ? (
                 <details key={p.id} className="rounded-lg border border-line px-3">
                   <summary className="min-h-11 cursor-pointer py-3 text-sm text-dim">{p.tool}: {p.state?.title || p.state?.status}</summary>
                   <pre className="overflow-auto pb-3 text-xs">{JSON.stringify(p.state?.input, null, 2)}{"\n"}{p.state?.output ?? p.state?.error}</pre>
                 </details>
               ) : null)}
-              {m.info.error && <p className="text-sm text-warn">{m.info.error.data?.message ?? m.info.error.name}. Your chat is safe: pick another model and send again.</p>}
+              {m.info.error?.name === "MessageAbortedError" ? <p className="text-sm text-warn">Stopped.</p> : m.info.error && <p className="text-sm text-warn">{m.info.error.data?.message ?? m.info.error.name}. Your chat is safe: pick another model and send again.</p>}
             </div>
           ))}
           {asks.map((a) => (

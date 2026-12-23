@@ -4,7 +4,7 @@ import { toast } from "./ui";
 export const server = { live: false, machine: "" };
 
 export async function request<T = unknown>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
-  const r = await fetch("/api" + path, { method, headers: body === undefined ? headers : { "content-type": "application/json", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const r = await fetch("/api" + path, { method, signal: method === "GET" ? AbortSignal.timeout(20000) : undefined, headers: body === undefined ? headers : { "content-type": "application/json", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await r.text();
   if (!r.ok) throw new Error(`${r.status} ${text.slice(0, 300)}`);
   try { return JSON.parse(text) as T; } catch { return text as T; }

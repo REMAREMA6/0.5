@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { run } from "./engine";
 import { Actions, instaboxOps } from "./ops";
 import { instaboxPanels } from "./panels";
 import { Blocks, Tabs } from "./Panels";
@@ -30,7 +31,7 @@ export function InstaBox({ machine, setMachine }: { machine: Machine; setMachine
         <Sheet title="Delete the machine?" onClose={close}>
           <p className="mb-3 text-sm">Everything on it is lost. Type <b>box</b> to confirm.</p>
           <input aria-label="Machine name" value={name} onChange={(e) => setName(e.target.value)} className="mb-3 min-h-11 w-full rounded-lg border border-line bg-bg px-3" />
-          <Button tone="bad" disabled={name !== "box"} onClick={() => { toast(`Sample, nothing deleted. Would call DELETE ${M}`); close(); }}>Delete</Button>
+          <Button tone="bad" disabled={name !== "box"} onClick={() => { run(`DELETE ${M}`).then((a) => a !== null && toast("Machine deleted"), (e) => toast(e.message)); close(); }}>Delete</Button>
         </Sheet>
       )}
     </>

@@ -1,0 +1,11 @@
+ok wrong-password-refused
+ok signed-in
+ok reply-arrives
+ok approval-asked
+ok approved-and-ran
+ok rejected
+ok streaming
+ok stopped
+ok past-chats-kept
+ok real-operation-answers
+ok locked

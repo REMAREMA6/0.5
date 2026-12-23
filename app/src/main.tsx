@@ -6,7 +6,7 @@ import "./index.css";
 
 // A gateway answers /api/me with 200 (signed in) or 401 (locked). Anything else means preview.
 async function start() {
-  const status = location.protocol.startsWith("http") ? await fetch("/api/me").then((r) => (r.headers.get("content-type")?.includes("json") ? r.status : 0)).catch(() => 0) : 0;
+  const status = location.protocol.startsWith("http") ? await fetch("/api/me").then(async (r) => { await r.text(); return r.headers.get("content-type")?.includes("json") ? r.status : 0; }).catch(() => 0) : 0;
   server.live = status === 200 || status === 401 || status === 503;
   createRoot(document.getElementById("root")!).render(server.live ? <Live /> : <App />);
 }

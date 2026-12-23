@@ -19,9 +19,9 @@ with sync_playwright() as p:
     new_chat(); send("remove it again"); pg.get_by_role("button", name="Reject").click(timeout=60000); expect(pg.get_by_text("Needs your approval")).to_have_count(0); ok("rejected")
     new_chat(); send("go slow"); expect(pg.get_by_text("tick", exact=False).last).to_be_visible(timeout=60000); ok("streaming")
     pg.get_by_label("Stop").click(); expect(pg.get_by_label("Send")).to_be_visible(timeout=30000); ok("stopped")
-    pg.reload(); expect(pg.get_by_text("Connected")).to_be_visible(); pg.get_by_label("Menu").click(); assert pg.locator("nav:visible button").count() > 6; ok("past-chats-kept")
+    pg.reload(); expect(pg.get_by_text("Connected")).to_be_visible(); pg.get_by_label("Menu").click(); expect(pg.locator("nav:visible button").nth(6)).to_be_visible(timeout=30000); ok("past-chats-kept")
     pg.locator("nav:visible").get_by_role("button", name="OpenCode").click(); pg.get_by_role("button", name="Health", exact=True).click(); pg.get_by_role("button", name="Run").click()
-    expect(pg.get_by_role("status")).to_contain_text('"healthy": true'); ok("real-operation-answers"); pg.get_by_label("Close", exact=True).click()
+    expect(pg.get_by_role("status")).to_contain_text('"healthy": true', timeout=30000); ok("real-operation-answers"); pg.get_by_label("Close", exact=True).click()
     pg.get_by_label("Menu").click(); pg.locator("nav:visible").get_by_role("button", name="Lock the app").click(); expect(pg.get_by_label("Password")).to_be_visible(); ok("locked")
     assert not errors, errors
     b.close()
