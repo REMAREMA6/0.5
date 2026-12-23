@@ -86,3 +86,15 @@ test("with only the key, the gateway wakes, starts and connects by itself", asyn
   assert.equal(sent.url, "https://box.test/session");
   assert.equal(sent.headers.get("authorization"), "Bearer abc");
 });
+test("a voice note comes back as words, and only for the owner", async () => {
+  let asked;
+  const e = { ...env, AUTH: memoryAuth(), AI: { run: async (model, input) => { asked = { model, input }; return { text: " hello there " }; } } };
+  const c = cookieOf(await post("/api/setup", { password: first }, "", e));
+  const audio = new Uint8Array(100000).fill(7);
+  assert.equal((await call("/api/transcribe", { method: "POST", body: audio }, e)).status, 401);
+  assert.equal(asked, undefined);
+  const r = await call("/api/transcribe", { method: "POST", headers: { cookie: c }, body: audio }, e);
+  assert.deepEqual(await r.json(), { text: "hello there" });
+  assert.equal(Buffer.from(asked.input.audio, "base64").length, 100000);
+  assert.equal((await call("/api/transcribe", { method: "POST", headers: { cookie: c }, body: new Uint8Array(0) }, e)).status, 400);
+});
