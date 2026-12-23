@@ -37,6 +37,8 @@ with sync_playwright() as p:
             pg.wait_for_timeout(500)
         raise AssertionError(f"no notification: {title}, last {got}, rings {len(rings)}")
     assert pg.request.post("http://127.0.0.1:4500/api/push/subscribe", data={"endpoint": "http://127.0.0.1:4700/phone"}).ok and rings[0].startswith("vapid t="); ok("notifications-on")
+    log = pg.request.get("http://127.0.0.1:4500/api/push/log").json()
+    assert any("push service answered 20" in line for line in log), log; ok("notification-log")
     new_chat(); send("say hello again"); assert news("Task finished")["chat"].startswith("ses_"); ok("notified-finished")
     new_chat(); send("remove one more"); news("Needs your approval"); pg.get_by_role("button", name="Allow once").click(); news("Task finished"); ok("notified-approval")
     new_chat(); send("remove the file"); expect(pg.get_by_text("Needs your approval: bash")).to_be_visible(timeout=60000); ok("approval-asked")

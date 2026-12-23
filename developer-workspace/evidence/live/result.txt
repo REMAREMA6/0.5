@@ -9,6 +9,7 @@ ok no-sideways-scroll
 ok attachment-read
 ok installable
 ok notifications-on
+ok notification-log
 ok notified-finished
 ok notified-approval
 ok approval-asked
