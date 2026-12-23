@@ -53,9 +53,9 @@ with sync_playwright() as p:
     def username():
         pg.get_by_role("tab", name="All settings").click(); pg.get_by_role("button", name="username", exact=True).click()
         return pg.get_by_role("dialog").get_by_role("textbox", name="username")
-    pg.locator("nav:visible").get_by_role("button", name="OpenCode").click()
+    pg.locator("nav:visible").get_by_role("button", name="OpenCode settings").click()
     username().fill("kept-name"); pg.get_by_role("dialog").get_by_role("button", name="Save").click(); expect(pg.get_by_role("status")).to_contain_text("Saved", timeout=30000)
-    pg.reload(); expect(pg.get_by_text("Connected")).to_be_visible(); menu("OpenCode"); expect(username()).to_have_value("kept-name", timeout=30000); ok("setting-kept")
+    pg.reload(); expect(pg.get_by_text("Connected")).to_be_visible(); menu("OpenCode settings"); expect(username()).to_have_value("kept-name", timeout=30000); ok("setting-kept")
     pg.get_by_label("Close", exact=True).click(); pg.get_by_role("tab", name="Server", exact=True).click()
     pg.get_by_role("button", name="Health", exact=True).click(); pg.get_by_role("button", name="Run").click()
     expect(pg.get_by_role("status")).to_contain_text('"healthy": true', timeout=30000); ok("real-operation-answers"); pg.get_by_label("Close", exact=True).click()
