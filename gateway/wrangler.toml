@@ -6,3 +6,11 @@ compatibility_date = "2026-12-01"
 directory = "../app/dist"
 binding = "ASSETS"
 run_worker_first = true
+
+[[durable_objects.bindings]]
+name = "AUTH"
+class_name = "Auth"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Auth"]

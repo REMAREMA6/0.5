@@ -1,4 +1,6 @@
-ok wrong-password-refused
+ok password-chosen
+ok password-changed
+ok old-password-refused
 ok signed-in
 ok reply-arrives
 ok approval-asked

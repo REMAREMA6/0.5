@@ -4,7 +4,7 @@ import { oc, request, server } from "./engine";
 import { InstaBox } from "./InstaBox";
 import { OpenCode } from "./OpenCode";
 import type { Machine } from "./Screens";
-import { Button, inputClass } from "./ui";
+import { Button, inputClass, Sheet, toast } from "./ui";
 
 type Session = { id: string; title: string };
 type Part = { id: string; type: string; text?: string; tool?: string; state?: { status: string; title?: string; input?: unknown; output?: string; error?: string } };
@@ -14,21 +14,46 @@ type Question = { id: string; sessionID: string; questions: { question: string; 
 type Provider = { id: string; name: string; models: Record<string, { name: string }> };
 
 const saved = (k: string) => { try { return localStorage.getItem(k) ?? ""; } catch { return ""; } };
+/** The plain message inside an error from the gateway. */
+const reason = (x: Error) => /"error":"([^"]+)"/.exec(x.message)?.[1] ?? x.message;
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* not kept */ } };
 
-function Login({ onDone }: { onDone: () => void }) {
+function Login({ setup, onDone }: { setup: boolean; onDone: () => void }) {
   const [password, setPassword] = useState("");
+  const [again, setAgain] = useState("");
   const [error, setError] = useState("");
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (setup && password !== again) return setError("The two passwords are not the same");
+    request("POST", setup ? "/setup" : "/login", { password }).then(onDone, (x) => { setError(reason(x)); if (x.message.startsWith("409")) onDone(); });
+  };
   return (
     <main className="grid h-full place-items-center p-6">
-      <form className="w-full max-w-xs text-center" onSubmit={(e) => { e.preventDefault(); request("POST", "/login", { password }).then(onDone, (x) => setError(x.message.startsWith("401") ? "Wrong password" : x.message)); }}>
+      <form className="w-full max-w-xs text-center" onSubmit={submit}>
         <h1 className="font-display text-5xl text-accent">0.5</h1>
-        <p className="mb-6 mt-2 text-dim">Your server, from anywhere.</p>
-        <input aria-label="Password" type="password" autoComplete="current-password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass + " mb-3"} />
-        <Button tone="go">Unlock</Button>
+        <p className="mb-6 mt-2 text-dim">{setup ? "Choose your password. You can change it later." : "Your server, from anywhere."}</p>
+        <input aria-label="Password" type="password" autoComplete={setup ? "new-password" : "current-password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass + " mb-3"} />
+        {setup && <input aria-label="Repeat password" type="password" autoComplete="new-password" placeholder="Repeat password" value={again} onChange={(e) => setAgain(e.target.value)} className={inputClass + " mb-3"} />}
+        <Button tone="go">{setup ? "Save password" : "Unlock"}</Button>
         {error && <p role="alert" className="mt-3 text-sm text-bad">{error}</p>}
       </form>
     </main>
+  );
+}
+
+function ChangePassword({ onClose }: { onClose: () => void }) {
+  const [password, setPassword] = useState("");
+  const [next, setNext] = useState("");
+  const [error, setError] = useState("");
+  return (
+    <Sheet title="Change password" onClose={onClose}>
+      <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); request("POST", "/password", { password, next }).then(() => { toast("Password changed"); onClose(); }, (x) => setError(reason(x))); }}>
+        <input aria-label="Current password" type="password" autoComplete="current-password" placeholder="Current password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+        <input aria-label="New password" type="password" autoComplete="new-password" placeholder="New password (8 or more)" value={next} onChange={(e) => setNext(e.target.value)} className={inputClass} />
+        <Button tone="go">Change</Button>
+        {error && <p role="alert" className="text-sm text-bad">{error}</p>}
+      </form>
+    </Sheet>
   );
 }
 
@@ -172,9 +197,11 @@ export default function Live() {
   const [drawer, setDrawer] = useState(false);
   const [machine, setMachine] = useState<Machine>("on");
   const [note, setNote] = useState("");
+  const [setup, setSetup] = useState(false);
+  const [changing, setChanging] = useState(false);
 
   const check = useCallback(() => {
-    request<{ machine: string }>("GET", "/me").then((me) => { server.machine = me.machine; setOpen(true); }, () => setOpen(false));
+    request<{ machine: string }>("GET", "/me").then((me) => { server.machine = me.machine; setOpen(true); }, (e) => { setSetup(e.message.includes('"setup":true')); setOpen(false); });
   }, []);
   const reloadList = useCallback(() => {
     oc<Session[]>("GET", "/session").then((s) => { setSessions(s); setMachine("on"); }, () => setMachine("unreachable"));
@@ -184,7 +211,7 @@ export default function Live() {
   useEffect(() => { const on = (e: Event) => { setNote((e as CustomEvent).detail); setTimeout(() => setNote(""), 6000); }; addEventListener("toast", on); return () => removeEventListener("toast", on); }, []);
 
   if (open === null) return null;
-  if (!open) return <Login onDone={check} />;
+  if (!open) return <Login key={String(setup)} setup={setup} onDone={check} />;
 
   const go = (v: typeof view, chat?: string) => { setView(v); if (chat !== undefined) setId(chat); setDrawer(false); };
   const act = (op: "resume" | "suspend") => request("POST", `/ib/v1/machines/${server.machine}/${op}`).then(() => { setMachine(op === "resume" ? "waking" : "paused"); setTimeout(reloadList, 8000); }, (e) => setNote(e.message));
@@ -195,13 +222,15 @@ export default function Live() {
       <button className={item + " bg-card"} onClick={() => go("chat", "")}>New chat</button>
       <button className={item} onClick={() => go("instabox")}>InstaBox</button>
       <button className={item} onClick={() => go("opencode")}>OpenCode</button>
-      <button className={item} onClick={() => request("POST", "/logout").then(check)}>Lock the app</button>
+      <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}>Change password</button>
+      <button className={item} onClick={() => { setDrawer(false); request("POST", "/logout").then(check); }}>Lock the app</button>
       <p className="px-3 pb-1 pt-4 text-xs text-dim">Chats</p>
       {sessions.map((s) => <button key={s.id} className={item} onClick={() => go("chat", s.id)}><span className="truncate">{s.title}</span></button>)}
     </nav>
   );
   return (
     <div className="flex h-full">
+      {changing && <ChangePassword onClose={() => setChanging(false)} />}
       <aside className="hidden md:block">{nav}</aside>
       {drawer && <div className="fixed inset-0 z-20 flex bg-black/60 md:hidden" onClick={() => setDrawer(false)}><div onClick={(e) => e.stopPropagation()}>{nav}</div></div>}
       <main className="flex min-w-0 flex-1 flex-col">
