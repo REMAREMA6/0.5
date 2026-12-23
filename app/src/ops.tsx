@@ -17,9 +17,9 @@ const find = (op: string) => {
   return (p.startsWith("/v1/") ? instaboxOps : opencodeOps).find((o) => o.m === m && o.p === p);
 };
 
-export function OpSheet({ title, op, onClose }: { title: string; op: string; onClose: () => void }) {
+export function OpSheet({ title, op, onClose, initial = {} }: { title: string; op: string; onClose: () => void; initial?: Record<string, string> }) {
   const info = find(op);
-  const [params, setParams] = useState<Record<string, string>>({});
+  const [params, setParams] = useState<Record<string, string>>(initial);
   const [body, setBody] = useState<unknown>(undefined);
   const bad = op.startsWith("DELETE");
   const [answer, setAnswer] = useState("");
@@ -41,12 +41,12 @@ export function OpSheet({ title, op, onClose }: { title: string; op: string; onC
   );
 }
 
-export function Actions({ actions, about }: { actions: Action[]; about?: string }) {
+export function Actions({ actions, about, initial }: { actions: Action[]; about?: string; initial?: Record<string, string> }) {
   const [open, setOpen] = useState<Action | null>(null);
   return (
     <div className="flex flex-wrap gap-2">
       {actions.map((a) => <Button key={a[0]} tone={a[1].startsWith("DELETE") ? "bad" : "plain"} onClick={() => setOpen(a)}>{a[0]}</Button>)}
-      {open && <OpSheet title={about ? `${open[0]}: ${about}` : open[0]} op={open[1]} onClose={() => setOpen(null)} />}
+      {open && <OpSheet initial={initial} title={about ? `${open[0]}: ${about}` : open[0]} op={open[1]} onClose={() => setOpen(null)} />}
     </div>
   );
 }

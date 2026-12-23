@@ -1,13 +1,25 @@
 import { useState, type ReactNode } from "react";
 import { Actions, AllOps, type Op } from "./ops";
 import type { Block } from "./panels";
+import { server } from "./engine";
+import { useLive, type Row } from "./live-data";
 import { Card, Page } from "./ui";
+
+function Rows({ block }: { block: Block }) {
+  const { data, error } = useLive(block.from?.path);
+  let rows: Row[] | undefined = (block.rows ?? []).map((label) => ({ label, params: {} }));
+  if (server.live && block.from) rows = data === undefined ? undefined : block.from.pick(data);
+  if (error) return <p role="alert" className="mb-3 break-words text-sm text-bad">{error}</p>;
+  if (!rows) return <p className="mb-3 text-sm text-dim">Loading…</p>;
+  if (block.from && !rows.length) return <p className="mb-3 text-sm text-dim">Nothing yet.</p>;
+  return <>{rows.map((r) => <div key={r.label} className="mb-3 border-b border-line pb-3"><p className="mb-2 break-all font-mono text-sm">{r.label}</p><Actions actions={block.row!} about={r.label} initial={r.params} /></div>)}</>;
+}
 
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return <>{blocks.map((block) => (
     <Card key={block.title} title={block.title}>
       {block.note && <p className="mb-3 text-sm text-dim">{block.note}</p>}
-      {block.rows?.map((r) => <div key={r} className="mb-3 border-b border-line pb-3"><p className="mb-2 break-all font-mono text-sm">{r}</p><Actions actions={block.row!} about={r} /></div>)}
+      {!!block.row?.length && <Rows block={block} />}
       {!!block.actions?.length && <Actions actions={block.actions} />}
     </Card>
   ))}</>;

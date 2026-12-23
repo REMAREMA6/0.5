@@ -1,6 +1,8 @@
+import { sources, type Source } from "./live-data";
 import type { Action } from "./ops";
 
-export type Block = { title: string; note?: string; rows?: string[]; row?: Action[]; actions?: Action[] };
+export type Block = { title: string; note?: string; rows?: string[]; row?: Action[]; actions?: Action[]; from?: Source };
+const live = (from: Source, block: Block): Block => ({ ...block, from });
 const b = (title: string, rows: string[], row: Action[], actions: Action[] = [], note?: string): Block => ({ title, rows, row, actions, note });
 const M = "/v1/machines/{id}";
 const O = "/v1/orgs/{id}";
@@ -11,17 +13,17 @@ export const opencodePanels: Record<string, Block[]> = {
     b("Code tools", [], [], [["Formatters", "GET /formatter"], ["Code intelligence", "GET /lsp"], ["Tools", "GET /experimental/tool"], ["References", "GET /api/reference"]]),
   ],
   "MCP servers": [
-    b("MCP servers (sample)", ["github", "filesystem"], [["Connect", "POST /mcp/{name}/connect"], ["Disconnect", "POST /mcp/{name}/disconnect"], ["Sign in", "POST /mcp/{name}/auth/authenticate"], ["Sign out", "DELETE /mcp/{name}/auth"]], [["Add a server", "POST /mcp"], ["Refresh status", "GET /mcp"], ["Resources", "GET /experimental/resource"]]),
+    live(sources.mcp, b("MCP servers", ["github", "filesystem"], [["Connect", "POST /mcp/{name}/connect"], ["Disconnect", "POST /mcp/{name}/disconnect"], ["Sign in", "POST /mcp/{name}/auth/authenticate"], ["Sign out", "DELETE /mcp/{name}/auth"]], [["Add a server", "POST /mcp"], ["Refresh status", "GET /mcp"], ["Resources", "GET /experimental/resource"]])),
   ],
   "Providers": [
-    b("Providers (sample)", ["opencode", "token-proxy (Kilo)", "token-proxy (NVIDIA)"], [["Set key", "PUT /auth/{providerID}"], ["Sign in", "POST /provider/{providerID}/oauth/authorize"], ["Remove key", "DELETE /auth/{providerID}"]], [["All providers", "GET /provider"], ["Sign-in methods", "GET /provider/auth"], ["All models", "GET /api/model"]]),
+    live(sources.providers, b("Providers", ["opencode", "token-proxy (Kilo)", "token-proxy (NVIDIA)"], [["Set key", "PUT /auth/{providerID}"], ["Sign in", "POST /provider/{providerID}/oauth/authorize"], ["Remove key", "DELETE /auth/{providerID}"]], [["All providers", "GET /provider"], ["Sign-in methods", "GET /provider/auth"], ["All models", "GET /api/model"]])),
     b("Integrations", [], [], [["List", "GET /api/integration"], ["Connect with a key", "POST /api/integration/{integrationID}/connect/key"], ["Connect by sign-in", "POST /api/integration/{integrationID}/connect/oauth"]]),
   ],
   "Project": [
-    b("Projects (sample)", ["/home/project"], [["Details", "PATCH /project/{projectID}"], ["Folders", "GET /project/{projectID}/directories"]], [["All projects", "GET /project"], ["Start git here", "POST /project/git/init"]]),
+    live(sources.projects, b("Projects", ["/home/project"], [["Details", "PATCH /project/{projectID}"], ["Folders", "GET /project/{projectID}/directories"]], [["All projects", "GET /project"], ["Start git here", "POST /project/git/init"]])),
     b("Files", [], [], [["Browse", "GET /file"], ["Open a file", "GET /file/content"], ["Find a file", "GET /find/file"], ["Search text", "GET /find"], ["Find a symbol", "GET /find/symbol"]]),
     b("Git", [], [], [["Status", "GET /vcs/status"], ["Differences", "GET /vcs/diff"], ["Apply a patch", "POST /vcs/apply"]]),
-    b("Worktrees (sample)", ["try-new-login"], [["Reset", "POST /experimental/worktree/reset"], ["Remove", "DELETE /experimental/worktree"]], [["New worktree", "POST /experimental/worktree"]]),
+    live(sources.worktrees, b("Worktrees", ["try-new-login"], [["Reset", "POST /experimental/worktree/reset"], ["Remove", "DELETE /experimental/worktree"]], [["New worktree", "POST /experimental/worktree"]])),
     b("Workspaces", [], [], [["List", "GET /experimental/workspace"], ["New", "POST /experimental/workspace"], ["Move a chat", "POST /experimental/control-plane/move-session"]]),
   ],
 };
@@ -32,16 +34,16 @@ export const instaboxPanels: Record<string, Block[]> = {
     b("Keep awake", [], [], [["Keep awake", `PUT ${M}/activity-leases/{leaseID}`], ["Release", `DELETE ${M}/activity-leases/{leaseID}`], ["Wake", `POST ${M}/wake`]]),
   ],
   "Snapshots": [
-    b("Snapshots (sample)", ["before-upgrade, 22 Dec"], [["Details", "GET /v1/snapshots/{id}"], ["Look inside", "GET /v1/snapshots/{id}/files"], ["Delete", "DELETE /v1/snapshots/{id}"]], [["Save a snapshot", `POST ${M}/snapshots`], ["Restore", `POST ${M}/restore`], ["List", "GET /v1/snapshots"]]),
+    live(sources.snapshots, b("Snapshots", ["before-upgrade, 22 Dec"], [["Details", "GET /v1/snapshots/{id}"], ["Look inside", "GET /v1/snapshots/{id}/files"], ["Delete", "DELETE /v1/snapshots/{id}"]], [["Save a snapshot", `POST ${M}/snapshots`], ["Restore", `POST ${M}/restore`], ["List", "GET /v1/snapshots"]])),
   ],
   "Access": [
     b("Terminal and SSH", [], [], [["Open terminal", `POST ${M}/access`], ["SSH details", `GET ${M}/connection-info`], ["SSH certificate", `POST ${M}/connections`], ["New SSH token", `POST ${M}/ssh-tokens`], ["SSH tokens", `GET ${M}/ssh-tokens`], ["Revoke all tokens", `DELETE ${M}/ssh-tokens`]]),
     b("Desktop", [], [], [["Start desktop", `POST ${M}/desktop`], ["Watch or use it", `POST ${M}/desktop/stream`], ["Close all desktop links", `DELETE ${M}/desktop/stream`]]),
-    b("Ports (sample)", ["4096  OpenCode"], [["Remove", `DELETE ${M}/ports/{port}`]], [["Publish a port", `POST ${M}/ports`], ["All ports", "GET /v1/ports"], ["Install port helper", `POST ${M}/port-agent`]]),
+    live(sources.ports, b("Ports", ["4096  OpenCode"], [["Remove", `DELETE ${M}/ports/{port}`]], [["Publish a port", `POST ${M}/ports`], ["All ports", "GET /v1/ports"], ["Install port helper", `POST ${M}/port-agent`]])),
     b("App", [], [], [["Status", `GET ${M}/app`], ["Open", `POST ${M}/app/open`], ["Retry", `POST ${M}/app/retry`]]),
   ],
   "Files": [
-    b("Files (sample)", ["/home/project/README.md", "/var/log/syslog"], [["Open", `GET ${M}/files`], ["Edit", `PUT ${M}/files`], ["Download", `GET ${M}/files/content`]], [["Browse a folder", `GET ${M}/files`], ["Upload", `POST ${M}/files/upload-url`]], "There is no delete operation. Delete with a command under Machine."),
+    b("Files", [], [], [["Open", `GET ${M}/files`], ["Edit", `PUT ${M}/files`], ["Download", `GET ${M}/files/content`], ["Browse a folder", `GET ${M}/files`], ["Upload", `POST ${M}/files/upload-url`]], "There is no delete operation. Delete with a command under Machine."),
   ],
   "Secrets": [
     b("Secrets for this machine", [], [], [["See", `GET ${M}/secrets`], ["Choose", `PATCH ${M}/secrets`], ["Send again", `POST ${M}/secrets`], ["Identities", `GET ${M}/identities`], ["Set identities", `PUT ${M}/identities`]]),
