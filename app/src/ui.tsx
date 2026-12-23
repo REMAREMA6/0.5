@@ -35,5 +35,5 @@ export function Card({ title, children }: { title: string; children: ReactNode }
 }
 
 export function Page({ children }: { children: ReactNode }) {
-  return <div className="flex-1 overflow-auto"><div className="mx-auto grid max-w-3xl gap-4 p-4">{children}</div></div>;
+  return <div className="flex-1 overflow-auto"><div className="mx-auto grid max-w-3xl grid-cols-1 gap-4 p-4">{children}</div></div>;
 }
