@@ -17,6 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: One-off edits, if any
+        run: |
+          f=developer-workspace/scripts/one_off_edits.py
+          if [ -f $f ]; then python3 $f && git rm -q $f; fi
       - name: Read both API descriptions
         run: |
           (cd /tmp && npm i opencode-ai@1.19.6 && ./node_modules/.bin/opencode generate > /tmp/oc.json)
@@ -28,6 +32,6 @@ jobs:
       - run: |
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
-          git add developer-workspace/evidence app/package-lock.json app/src/api.json
+          git add -A developer-workspace/evidence app/package-lock.json app/src
           git diff --cached --quiet || git commit -m "Screenshots and API lists"
           git push
