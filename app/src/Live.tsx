@@ -223,7 +223,7 @@ export default function Live() {
     request<{ machine: string }>("GET", "/me").then((me) => { server.machine = me.machine; setOpen(true); }, (e) => { setSetup(e.message.includes('"setup":true')); setOpen(false); });
   }, []);
   const reloadList = useCallback(() => {
-    oc<Session[]>("GET", "/session").then((s) => { setSessions(s); setMachine("on"); }, () => setMachine("unreachable"));
+    oc<Session[]>("GET", "/session").then((s) => { setSessions(s); setMachine("on"); }, () => setMachine((m) => (m === "paused" ? m : "unreachable")));
   }, []);
   useEffect(check, [check]);
   const [link, setLink] = useState("");

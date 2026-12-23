@@ -15,6 +15,7 @@ export function InstaBox({ machine, setMachine }: { machine: Machine; setMachine
   const { data: box } = useLive(server.live ? "/ib/v1/machines/{machine}" : undefined);
   const boxName: string = box?.name ?? "box";
   const size = box?.spec ? `${box.spec.vcpus} vCPU · ${box.spec.memMiB / 1024} GB · ${box.spec.persistentDiskGiB} GB disk` : server.live ? "" : "4 vCPU · 8 GB · 20 GB disk";
+  const now = box?.spec && { name: box.name, vcpus: box.spec.vcpus, memMiB: box.spec.memMiB, persistentDiskGiB: box.spec.persistentDiskGiB };
   const overview = (
     <>
       <Card title={server.live ? boxName : "Machine (sample)"}>
@@ -23,7 +24,7 @@ export function InstaBox({ machine, setMachine }: { machine: Machine; setMachine
           <Button tone="go" disabled={machine === "on"} onClick={() => setMachine("on")}>Start / resume</Button>
           <Button disabled={machine !== "on"} onClick={() => setMachine("paused")}>Pause</Button>
         </div>
-        <Actions actions={[["Stop", `POST ${M}/stop`], ["Rename, resize, idle time", `PATCH ${M}`], ["Copy (fork)", `POST ${M}/fork`]]} />
+        <Actions current={now && { [`PATCH ${M}`]: now }} actions={[["Stop", `POST ${M}/stop`], ["Rename, resize, idle time", `PATCH ${M}`], ["Copy (fork)", `POST ${M}/fork`]]} />
       </Card>
       <Card title="Run a command (works even if OpenCode is down)">
         <p className="mb-3 text-sm text-dim">Also how you restart OpenCode.</p>

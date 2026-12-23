@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { run } from "./engine";
+import { changed } from "./changed";
 import { agents, commands } from "./data";
 import { Actions, configSchema, opencodeOps } from "./ops";
 import { opencodePanels } from "./panels";
@@ -9,20 +10,44 @@ import { Blocks, Tabs } from "./Panels";
 import { SchemaForm, type Schema } from "./SchemaForm";
 import { Button, Card, inputClass, Sheet, toast } from "./ui";
 
+type Config = Record<string, any>;
+/** The settings saved on the server, read when a form opens. */
+function useConfig() {
+  const { data, error } = useLive<Config>("/oc/config");
+  return { config: data ?? (server.live ? undefined : {}), error };
+}
 const save = (body: unknown) => run("PATCH /config", {}, body).then((a) => a !== null && toast("Saved"), (e) => toast(e.message));
 
 const settings = configSchema.properties!;
 
 /** Edit one part of OpenCode's settings, then confirm. */
-function Editor({ title, schema, onClose, named, patch }: { title: string; schema: Schema; onClose: () => void; named?: boolean; patch: (name: string, value: unknown) => unknown }) {
-  const [value, setValue] = useState<unknown>(undefined);
-  const [name, setName] = useState("");
+function Editor({ title, schema, onClose, named, patch, pick }: { title: string; schema: Schema; onClose: () => void; named?: boolean; patch: (name: string, value: unknown) => unknown; pick: (config: Config) => unknown }) {
+  const { config, error } = useConfig();
   return (
     <Sheet title={title} onClose={onClose}>
-      {named && <label className="mb-2 block text-sm">name<input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} /></label>}
-      <div className="mb-3"><SchemaForm schema={schema} value={value} onChange={setValue} name={title} /></div>
-      <Button tone="go" disabled={named && !name} onClick={() => { save(patch(named ? name : "", value)); onClose(); }}>Save</Button>
+      {error && <p role="alert" className="break-words text-sm text-bad">{error}</p>}
+      {!error && !config && <p className="text-sm text-dim">Loading\u2026</p>}
+      {config && <Fields before={pick(config)} title={title} schema={schema} named={named} patch={patch} onClose={onClose} />}
     </Sheet>
+  );
+}
+
+function Fields({ before, title, schema, onClose, named, patch }: { before: unknown; title: string; schema: Schema; onClose: () => void; named?: boolean; patch: (name: string, value: unknown) => unknown }) {
+  const [value, setValue] = useState<unknown>(before);
+  const [name, setName] = useState("");
+  const submit = () => {
+    const next = changed(before, value);
+    if (next === undefined) return toast("Nothing changed");
+    save(patch(named ? name : "", next));
+    onClose();
+  };
+  return (
+    <>
+      {named && <label className="mb-2 block text-sm">name<input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} /></label>}
+      {!named && before === undefined && <p className="mb-2 text-sm text-dim">Nothing saved for this yet, so OpenCode uses its own default.</p>}
+      <div className="mb-3"><SchemaForm schema={schema} value={value} onChange={setValue} name={title} /></div>
+      <Button tone="go" disabled={named && !name} onClick={submit}>Save</Button>
+    </>
   );
 }
 
@@ -30,13 +55,15 @@ function Entries({ title, items, schema, note, at, from }: { title: string; item
   const { data } = useLive(from?.path);
   const shown = server.live && from ? (data === undefined ? [] : from.pick(data).map((r) => r.label)) : items;
   const [open, setOpen] = useState<{ title: string; named: boolean; item: string } | null>(null);
+  const keyed = ["agent", "command", "mcp", "provider"].includes(at);
   return (
     <Card title={title}>
       {note && <p className="mb-3 text-sm text-dim">{note}</p>}
       {shown.map((i) => <div key={i} className="flex min-h-11 items-center justify-between gap-3 border-b border-line py-1"><span className="font-mono text-sm">{i}</span><Button onClick={() => setOpen({ title: `Edit ${i}`, named: false, item: i.replace(/^\//, "") })}>Edit</Button></div>)}
       <div className="mt-3"><Button onClick={() => setOpen({ title: `New in ${title}`, named: true, item: "" })}>Add</Button></div>
       {open && <Editor title={open.title} named={open.named} schema={schema} onClose={() => setOpen(null)}
-        patch={(name, value) => (["agent", "command", "mcp", "provider"].includes(at) ? { [at]: { [name || open.item]: value } } : { [at]: value })} />}
+        pick={(c) => (keyed ? (open.named ? undefined : c[at]?.[open.item]) : c[at])}
+        patch={(name, value) => (keyed ? { [at]: { [name || open.item]: value } } : { [at]: value })} />}
     </Card>
   );
 }
@@ -49,7 +76,7 @@ function AllSettings() {
     <Card title={`All ${Object.keys(settings).length} settings`}>
       <input aria-label="Search settings" className={inputClass} placeholder="Search settings" value={find} onChange={(e) => setFind(e.target.value)} />
       <div className="mt-2 grid gap-1">{keys.map((k) => <button key={k} className="min-h-11 border-b border-line text-left font-mono text-sm" onClick={() => setOpen(k)}>{k}</button>)}</div>
-      {open && <Editor title={open} schema={settings[open]} onClose={() => setOpen("")} patch={(_, value) => ({ [open]: value })} />}
+      {open && <Editor title={open} schema={settings[open]} onClose={() => setOpen("")} pick={(c) => c[open]} patch={(_, value) => ({ [open]: value })} />}
     </Card>
   );
 }
@@ -78,6 +105,8 @@ export function OpenCode() {
 }
 
 function DefaultField({ k }: { k: string }) {
-  const [v, setV] = useState("");
+  const [typed, setV] = useState<string>();
+  const { config } = useConfig();
+  const v = typed ?? config?.[k] ?? "";
   return <span className="flex gap-2"><input aria-label={k} className={inputClass} value={v} onChange={(e) => setV(e.target.value)} /><Button onClick={() => (v ? save({ [k]: v }) : toast("Type a value first"))}>Save</Button></span>;
 }

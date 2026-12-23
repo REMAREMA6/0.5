@@ -1,35 +1,30 @@
-# Put 0.5 online
+# Running 0.5
 
-You do this once. You type the secrets yourself; they never go in the code.
+The app is a Cloudflare Worker (`gateway/worker.js`) that keeps the password and connection details in a Durable Object.
 
-1. In Cloudflare, make an API token from the "Edit Cloudflare Workers" template. Copy your account ID.
-2. In this repository: Settings, then Secrets and variables, then Actions. Add:
+## Using it
 
-| Secret | What it is |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | the token from step 1 |
-| `CLOUDFLARE_ACCOUNT_ID` | your account ID |
-| `INSTABOX_KEY` | an InstaBox API key |
-| `MACHINE_ID` | the machine OpenCode runs on |
-| `OPENCODE_URL` | the https address of the OpenCode server |
-| `OPENCODE_PASSWORD` | only if the OpenCode server has a password |
+1. Open your app and choose a password (8 characters or more). Whoever opens it first chooses it.
+2. Menu, then **Connection**: paste your InstaBox proxy key.
+3. From then on, opening the app wakes the server, starts OpenCode and connects.
 
-3. Actions, then **deploy**, then **Run workflow**. The log ends with your app's address.
-4. Open that address **right away** and choose your app password (8 characters or more). Whoever opens it first chooses it.
+Change the password under Menu, **Change password**. If you forget it, set the Worker variable `PASSWORD_RESET` to a new word and deploy again.
 
-## Your password
+## Updating it
 
-- Change it in the app: menu, then **Change password**.
-- Forgot it: add a secret `PASSWORD_RESET` with any new word, run **deploy** again, then choose a new password.
+1. Merge to `main`, then point the `release` branch at it. GitHub builds `release/index.html`.
+2. Upload the Worker with its page address set to that build.
 
-## Before real use
+The `deploy` workflow is the older route with a Cloudflare token saved as a secret. It does not set `IB_BASE`, so it needs a real InstaBox key.
 
-Give the OpenCode server a password (`OPENCODE_SERVER_PASSWORD`), add it as `OPENCODE_PASSWORD`, and deploy again. Without one, anyone who finds the server's address can run commands on it.
+## Before real use (not done yet)
 
-## What has been tested
+Give the OpenCode server a password, and lengthen the app password.
 
-Tested on every push with a real OpenCode 1.19.6 server and a stand-in model: choosing and changing the password, chat, live words, approve, reject, stop, past chats, running an operation.
+## Tested
 
-Not tested yet: your real server, real InstaBox, real models, your phone.
+On every push, against a real OpenCode 1.19.6 and a stand-in model: password, chat, live words, approve, reject, stop, past chats, running an operation.
 
-Some OpenCode and InstaBox panels still show sample rows.
+On the real server: chat, running a command, stop, pause and wake, and the menu lists.
+
+Not tested on the real server: most buttons that change things. Not built: phone notifications.
