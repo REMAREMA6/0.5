@@ -149,6 +149,10 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
 
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
+  const [talking, setTalking] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+  // The newest words stay in view while you talk.
+  useEffect(() => { if (talking && box.current) box.current.scrollTop = box.current.scrollHeight; }, [text, talking]);
   async function send() {
     const message = text.trim();
     if ((!message && !files.length) || sending) return;
@@ -211,7 +215,7 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
       </div>
       <div className="mx-auto w-full max-w-3xl px-3 pb-3">
         <div className="rounded-2xl border border-line bg-card p-2">
-          <textarea aria-label="Message" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="What should I do on your server?" className="w-full resize-none bg-transparent p-2 outline-none" />
+          <textarea ref={box} aria-label="Message" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="What should I do on your server?" className="max-h-48 min-h-16 w-full resize-none bg-transparent p-2 outline-none [field-sizing:content]" />
           {files.map((f, i) => (
             <p key={i} className="flex items-center justify-between gap-2 px-2 text-sm"><span className="min-w-0 break-all">{f.name}</span><button aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, at) => at !== i))} className="grid size-11 shrink-0 place-items-center"><X size={16} /></button></p>
           ))}
@@ -219,7 +223,7 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
               <option value="">Default model</option>
               {providers.map((p) => <optgroup key={p.id} label={p.name}>{Object.entries(p.models).map(([k, m]) => <option key={k} value={`${p.id}/${k}`}>{m.name}</option>)}</optgroup>)}
             </select>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             <label className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg bg-side">
               <Paperclip size={18} />
               <input type="file" multiple aria-label="Attach files" className="sr-only" onChange={(e) => { const more = Array.from(e.target.files ?? []); setFiles((now) => [...now, ...more]); e.target.value = ""; }} />
@@ -227,10 +231,10 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
             <select aria-label="Agent" value={agent} onChange={(e) => { setAgent(e.target.value); save(key + "agent", e.target.value); }} className="min-h-11 min-w-0 flex-1 rounded-lg bg-side px-2 text-sm">
               {agents.filter((a) => a.mode !== "subagent" && !a.hidden).map((a) => <option key={a.name} value={a.name}>{title(a.name)}</option>)}
             </select>
-            <Mic onText={(words) => setText((now) => (now.trim() ? now.trimEnd() + " " : "") + words)} onError={setError} />
+            <Mic setText={setText} onBusy={setTalking} onError={setError} />
             {busy
               ? <button aria-label="Stop" onClick={() => reply(`/session/${id}/abort`)} className="grid size-11 shrink-0 place-items-center rounded-lg bg-bad text-bg"><Square size={16} fill="currentColor" /></button>
-              : <button aria-label="Send" onClick={send} disabled={sending} className="grid disabled:opacity-40 size-11 shrink-0 place-items-center rounded-lg bg-accent text-bg"><ArrowUp size={20} /></button>}
+              : <button aria-label="Send" onClick={send} disabled={sending || talking} className="grid disabled:opacity-40 size-11 shrink-0 place-items-center rounded-lg bg-accent text-bg"><ArrowUp size={20} /></button>}
           </div>
         </div>
       </div>
