@@ -23,8 +23,8 @@ Give the OpenCode server a password, and lengthen the app password.
 
 ## Tested
 
-On every push, against a real OpenCode 1.19.6 and a stand-in model: password, chat, live words, approve, reject, stop, past chats, running an operation.
+On every push, against a real OpenCode 1.19.6 and a stand-in model: password, chat, live words, approve, reject, stop, past chats, saving a setting, running an operation.
 
-On the real server: chat, running a command, stop, pause and wake, and the menu lists.
+On the real server: chat, running a command, approval, stop, pause and wake, the menu lists, and saving a setting.
 
-Not tested on the real server: most buttons that change things. Not built: phone notifications.
+Not tested on the real server: most other buttons that change things. Not built: phone notifications.
