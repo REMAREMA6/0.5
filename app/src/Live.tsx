@@ -1,0 +1,221 @@
+import { ArrowUp, Menu, Square } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { oc, request, server } from "./engine";
+import { InstaBox } from "./InstaBox";
+import { OpenCode } from "./OpenCode";
+import type { Machine } from "./Screens";
+import { Button, inputClass } from "./ui";
+
+type Session = { id: string; title: string };
+type Part = { id: string; type: string; text?: string; tool?: string; state?: { status: string; title?: string; input?: unknown; output?: string; error?: string } };
+type Message = { info: { id: string; role: string; error?: { name: string; data?: { message?: string } } }; parts: Part[] };
+type Permission = { id: string; sessionID: string; permission: string; patterns: string[] };
+type Question = { id: string; sessionID: string; questions: { question: string; options: { label: string }[] }[] };
+type Provider = { id: string; name: string; models: Record<string, { name: string }> };
+
+const saved = (k: string) => { try { return localStorage.getItem(k) ?? ""; } catch { return ""; } };
+const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* not kept */ } };
+
+function Login({ onDone }: { onDone: () => void }) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  return (
+    <main className="grid h-full place-items-center p-6">
+      <form className="w-full max-w-xs text-center" onSubmit={(e) => { e.preventDefault(); request("POST", "/login", { password }).then(onDone, (x) => setError(x.message.startsWith("401") ? "Wrong password" : x.message)); }}>
+        <h1 className="font-display text-5xl text-accent">0.5</h1>
+        <p className="mb-6 mt-2 text-dim">Your server, from anywhere.</p>
+        <input aria-label="Password" type="password" autoComplete="current-password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass + " mb-3"} />
+        <Button tone="go">Unlock</Button>
+        {error && <p role="alert" className="mt-3 text-sm text-bad">{error}</p>}
+      </form>
+    </main>
+  );
+}
+
+function Chat({ id, setId, reloadList }: { id: string; setId: (id: string) => void; reloadList: () => void }) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [asks, setAsks] = useState<Permission[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const [agents, setAgents] = useState<{ name: string; mode: string; hidden?: boolean }[]>([]);
+  const [providers, setProviders] = useState<Provider[]>([]);
+  const [agent, setAgent] = useState(saved("agent") || "build");
+  const [model, setModel] = useState(saved("model"));
+  const [live, setLive] = useState<Record<string, string>>({});
+  const latest = useRef(() => {});
+  const end = useRef<HTMLDivElement>(null);
+  const fail = (e: Error) => setError(e.message);
+
+  const loading = useRef(false);
+  const again = useRef(false);
+  // One refresh at a time, so an older answer can never overwrite a newer one.
+  const load = useCallback(() => {
+    if (loading.current) { again.current = true; return; }
+    loading.current = true;
+    Promise.all([
+      oc<Permission[]>("GET", "/permission"),
+      oc<Question[]>("GET", "/question"),
+      oc<Record<string, { type: string }>>("GET", "/session/status"),
+      id ? oc<Message[]>("GET", `/session/${id}/message`) : [],
+    ]).then(([p, q, s, m]) => {
+      // Set everything together, so an approval button never moves under your finger.
+      setAsks(p.filter((x) => x.sessionID === id));
+      setQuestions(q.filter((x) => x.sessionID === id));
+      setBusy(!!s[id] && s[id].type !== "idle");
+      setMessages(m);
+    }, fail).finally(() => { loading.current = false; if (again.current) { again.current = false; latest.current(); } });
+  }, [id]);
+
+  useEffect(() => {
+    oc<typeof agents>("GET", "/agent").then(setAgents, fail);
+    oc<{ providers: Provider[] }>("GET", "/config/providers").then((r) => setProviders(r.providers), fail);
+  }, []);
+  useEffect(() => { latest.current = load; load(); }, [load]);
+  // One event stream for the whole chat screen. Words arrive as "delta" events before they are saved.
+  useEffect(() => {
+    let timer = 0;
+    const events = new EventSource("/api/oc/event");
+    events.onmessage = (e) => {
+      const { type, properties: p } = JSON.parse(e.data);
+      if (type === "message.part.delta" && p.field === "text") setLive((all) => ({ ...all, [p.partID]: (all[p.partID] ?? "") + p.delta }));
+      if (!timer) timer = window.setTimeout(() => { timer = 0; latest.current(); reloadList(); }, 300);
+    };
+    events.onopen = () => { setError(""); latest.current(); };
+    return () => { events.close(); clearTimeout(timer); };
+  }, [reloadList]);
+  useEffect(() => { end.current?.scrollIntoView(); }, [messages, asks, questions, live]);
+
+  async function send() {
+    const message = text.trim();
+    if (!message) return;
+    setError("");
+    try {
+      const target = id || (await oc<Session>("POST", "/session", {})).id;
+      const [providerID, ...rest] = model.split("/");
+      await oc("POST", `/session/${target}/prompt_async`, { agent, parts: [{ type: "text", text: message }], ...(model ? { model: { providerID, modelID: rest.join("/") } } : {}) });
+      setText("");
+      setBusy(true);
+      if (target !== id) { setId(target); reloadList(); }
+    } catch (e) { fail(e as Error); }
+  }
+  const reply = (path: string, body?: unknown) => oc("POST", path, body).then(load, fail);
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex-1 overflow-auto">
+        <div className="mx-auto grid w-full max-w-3xl content-start gap-3 p-4">
+          {!id && <h2 className="py-16 text-center font-display text-3xl">What are we changing today?</h2>}
+          {messages.map((m) => (
+            <div key={m.info.id} className={m.info.role === "user" ? "ml-auto max-w-[85%] rounded-2xl bg-card px-4 py-2" : "grid gap-2"}>
+              {m.parts.map((p) => p.type === "text" ? <p key={p.id} className="whitespace-pre-wrap break-words">{p.text || live[p.id]}</p> : p.type === "tool" ? (
+                <details key={p.id} className="rounded-lg border border-line px-3">
+                  <summary className="min-h-11 cursor-pointer py-3 text-sm text-dim">{p.tool}: {p.state?.title || p.state?.status}</summary>
+                  <pre className="overflow-auto pb-3 text-xs">{JSON.stringify(p.state?.input, null, 2)}{"\n"}{p.state?.output ?? p.state?.error}</pre>
+                </details>
+              ) : null)}
+              {m.info.error?.name === "MessageAbortedError" ? <p className="text-sm text-warn">Stopped.</p> : m.info.error && <p className="text-sm text-warn">{m.info.error.data?.message ?? m.info.error.name}. Your chat is safe: pick another model and send again.</p>}
+            </div>
+          ))}
+          {asks.map((a) => (
+            <div key={a.id} className="rounded-xl border border-warn bg-side p-4">
+              <p className="mb-2 font-medium text-warn">Needs your approval: {a.permission}</p>
+              <pre className="mb-3 overflow-auto rounded-lg bg-bg p-3 text-xs">{a.patterns.join("\n")}</pre>
+              <div className="flex flex-wrap gap-2">
+                <Button tone="go" onClick={() => reply(`/permission/${a.id}/reply`, { reply: "once" })}>Allow once</Button>
+                <Button onClick={() => reply(`/permission/${a.id}/reply`, { reply: "always" })}>Always allow</Button>
+                <Button tone="bad" onClick={() => reply(`/permission/${a.id}/reply`, { reply: "reject" })}>Reject</Button>
+              </div>
+            </div>
+          ))}
+          {questions.map((q) => (
+            <div key={q.id} className="rounded-xl border border-warn bg-side p-4">
+              <p className="mb-3 font-medium text-warn">{q.questions[0].question}</p>
+              <div className="grid gap-2">
+                {q.questions[0].options.map((o) => <Button key={o.label} onClick={() => reply(`/question/${q.id}/reply`, { answers: q.questions.map(() => [o.label]) })}>{o.label}</Button>)}
+                <Button tone="bad" onClick={() => reply(`/question/${q.id}/reject`)}>Don't answer</Button>
+              </div>
+            </div>
+          ))}
+          {busy && <p className="animate-pulse text-sm text-accent">Working…</p>}
+          {error && <p role="alert" className="break-words text-sm text-bad">{error}</p>}
+          <div ref={end} />
+        </div>
+      </div>
+      <div className="mx-auto w-full max-w-3xl px-3 pb-3">
+        <div className="rounded-2xl border border-line bg-card p-2">
+          <textarea aria-label="Message" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="What should I do on your server?" className="w-full resize-none bg-transparent p-2 outline-none" />
+          <div className="flex items-center gap-2">
+            <select aria-label="Agent" value={agent} onChange={(e) => { setAgent(e.target.value); save("agent", e.target.value); }} className="min-h-11 rounded-lg bg-side px-2 text-sm">
+              {agents.filter((a) => a.mode !== "subagent" && !a.hidden).map((a) => <option key={a.name}>{a.name}</option>)}
+            </select>
+            <select aria-label="Model" value={model} onChange={(e) => { setModel(e.target.value); save("model", e.target.value); }} className="min-h-11 min-w-0 flex-1 rounded-lg bg-side px-2 text-sm text-dim">
+              <option value="">Default model</option>
+              {providers.map((p) => <optgroup key={p.id} label={p.name}>{Object.entries(p.models).map(([k, m]) => <option key={k} value={`${p.id}/${k}`}>{m.name}</option>)}</optgroup>)}
+            </select>
+            {busy
+              ? <button aria-label="Stop" onClick={() => reply(`/session/${id}/abort`)} className="grid size-11 shrink-0 place-items-center rounded-lg bg-bad text-bg"><Square size={16} fill="currentColor" /></button>
+              : <button aria-label="Send" onClick={send} className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-bg"><ArrowUp size={20} /></button>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Live() {
+  const [open, setOpen] = useState<boolean | null>(null);
+  const [view, setView] = useState<"chat" | "instabox" | "opencode">("chat");
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [id, setId] = useState("");
+  const [drawer, setDrawer] = useState(false);
+  const [machine, setMachine] = useState<Machine>("on");
+  const [note, setNote] = useState("");
+
+  const check = useCallback(() => {
+    request<{ machine: string }>("GET", "/me").then((me) => { server.machine = me.machine; setOpen(true); }, () => setOpen(false));
+  }, []);
+  const reloadList = useCallback(() => {
+    oc<Session[]>("GET", "/session").then((s) => { setSessions(s); setMachine("on"); }, () => setMachine("unreachable"));
+  }, []);
+  useEffect(check, [check]);
+  useEffect(() => { if (open) reloadList(); }, [open, reloadList]);
+  useEffect(() => { const on = (e: Event) => { setNote((e as CustomEvent).detail); setTimeout(() => setNote(""), 6000); }; addEventListener("toast", on); return () => removeEventListener("toast", on); }, []);
+
+  if (open === null) return null;
+  if (!open) return <Login onDone={check} />;
+
+  const go = (v: typeof view, chat?: string) => { setView(v); if (chat !== undefined) setId(chat); setDrawer(false); };
+  const act = (op: "resume" | "suspend") => request("POST", `/ib/v1/machines/${server.machine}/${op}`).then(() => { setMachine(op === "resume" ? "waking" : "paused"); setTimeout(reloadList, 8000); }, (e) => setNote(e.message));
+  const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-card";
+  const nav = (
+    <nav className="flex h-full w-72 flex-col gap-1 overflow-auto border-r border-line bg-side p-2">
+      <p className="px-3 py-2 font-display text-2xl">0.5</p>
+      <button className={item + " bg-card"} onClick={() => go("chat", "")}>New chat</button>
+      <button className={item} onClick={() => go("instabox")}>InstaBox</button>
+      <button className={item} onClick={() => go("opencode")}>OpenCode</button>
+      <button className={item} onClick={() => request("POST", "/logout").then(check)}>Lock the app</button>
+      <p className="px-3 pb-1 pt-4 text-xs text-dim">Chats</p>
+      {sessions.map((s) => <button key={s.id} className={item} onClick={() => go("chat", s.id)}><span className="truncate">{s.title}</span></button>)}
+    </nav>
+  );
+  return (
+    <div className="flex h-full">
+      <aside className="hidden md:block">{nav}</aside>
+      {drawer && <div className="fixed inset-0 z-20 flex bg-black/60 md:hidden" onClick={() => setDrawer(false)}><div onClick={(e) => e.stopPropagation()}>{nav}</div></div>}
+      <main className="flex min-w-0 flex-1 flex-col">
+        <header className="flex min-h-14 items-center gap-2 px-2">
+          <button aria-label="Menu" onClick={() => setDrawer(true)} className="grid size-11 place-items-center md:hidden"><Menu size={20} /></button>
+          <h1 className="min-w-0 flex-1 truncate font-medium">{view === "chat" ? sessions.find((s) => s.id === id)?.title : view === "instabox" ? "InstaBox" : "OpenCode"}</h1>
+          <span className={`rounded-full border px-3 py-2 text-xs ${machine === "on" ? "border-line" : "border-warn text-warn"}`}>{machine === "on" ? "Connected" : machine === "waking" ? "Waking…" : machine === "paused" ? "Paused" : "Not answering"}</span>
+        </header>
+        {machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm">The server is not answering.<Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
+        {note && <p role="status" className="mx-4 break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
+        {view === "chat" && <Chat key="chat" id={id} setId={setId} reloadList={reloadList} />}
+        {view === "instabox" && <InstaBox machine={machine} setMachine={(m) => act(m === "paused" ? "suspend" : "resume")} />}
+        {view === "opencode" && <OpenCode />}
+      </main>
+    </div>
+  );
+}

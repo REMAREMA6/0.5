@@ -1,6 +1,6 @@
 # Can the screens reach every feature of OpenCode and InstaBox?
 
-**Yes, as screens. Nothing is connected yet.**
+**Yes, as screens. The app is now connected, and tested against a real OpenCode server with a stand-in model.**
 
 - OpenCode: all 188 operations are listed and open a form. All 36 settings open a form.
 - InstaBox: all 197 operations are listed and open a form.
@@ -15,11 +15,16 @@
 
 **Chat:** search, undo and bring back, branch, shorten, share, helper chats, attach, point to a file, shell command, edit or delete a message, thinking level.
 
+## Working when connected
+
+Password, chat, words appearing live, approve or reject, stop, past chats, running any operation, saving a setting.
+
 ## Not done yet
 
-- All data is sample data. Pressing Run only says which operation would be called.
-- Lists such as files, processes and logs are buttons, not real views, until real results exist.
-- Edit forms start empty. They will be filled with the current values once connected.
+- Some panels still show sample rows instead of what is on your server.
+- Some chat extras listed above are not wired in the connected chat yet.
+- Edit forms start empty. They should be filled with the current values.
+- Nothing is tested against your server, real InstaBox or real models.
 - Which InstaBox operations refuse the API key (marked signed-in sessions only) is not tested.
 - Whether an MCP server added while OpenCode runs survives a restart is not tested.
 

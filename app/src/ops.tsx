@@ -1,7 +1,8 @@
 import { useState } from "react";
 import api from "./api.json";
 import { SchemaForm, type Schema } from "./SchemaForm";
-import { Button, inputClass, Sheet, toast } from "./ui";
+import { run } from "./engine";
+import { Button, inputClass, Sheet } from "./ui";
 
 export type Op = { m: string; p: string; s: string; q: string[]; b: Schema | null };
 export const opencodeOps = api.oc as unknown as Op[];
@@ -21,6 +22,8 @@ export function OpSheet({ title, op, onClose }: { title: string; op: string; onC
   const [params, setParams] = useState<Record<string, string>>({});
   const [body, setBody] = useState<unknown>(undefined);
   const bad = op.startsWith("DELETE");
+  const [answer, setAnswer] = useState("");
+  const go = () => run(op, params, body).then((a) => (a === null ? onClose() : setAnswer(a)), (e) => setAnswer(e.message));
   return (
     <Sheet title={title} onClose={onClose}>
       {info?.s && <p className="mb-3 text-sm text-dim">{info.s}</p>}
@@ -31,7 +34,8 @@ export function OpSheet({ title, op, onClose }: { title: string; op: string; onC
       ))}
       {info?.b && <div className="mb-3"><SchemaForm schema={info.b} value={body} onChange={setBody} /></div>}
       {bad && <p className="mb-2 text-sm text-bad">This cannot be undone.</p>}
-      <Button tone={bad ? "bad" : "go"} onClick={() => { toast(`Sample, nothing sent. Would call ${op}`); onClose(); }}>{bad ? "Confirm" : "Run"}</Button>
+      <Button tone={bad ? "bad" : "go"} onClick={go}>{bad ? "Confirm" : "Run"}</Button>
+      {answer && <pre role="status" className="mt-3 max-h-64 overflow-auto rounded-lg bg-bg p-3 text-xs">{answer}</pre>}
       <p className="mt-3 break-all font-mono text-xs text-dim">{op}</p>
     </Sheet>
   );
