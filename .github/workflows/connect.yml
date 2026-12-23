@@ -33,6 +33,6 @@ jobs:
         run: |
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
-          git add developer-workspace/evidence/live developer-workspace/scripts/live/test.py app/src app/package-lock.json
-          git diff --cached --quiet || git commit -m "Connect the screens, with screenshots of the live test"
+          git add developer-workspace/evidence/live developer-workspace/scripts/live/test.py app/src app/package-lock.json gateway
+          git diff --cached --quiet || git commit -m "Add the Connection screen, with screenshots of the live test"
           git push

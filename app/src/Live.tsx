@@ -57,6 +57,24 @@ function ChangePassword({ onClose }: { onClose: () => void }) {
   );
 }
 
+function Connection({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+  const [now, setNow] = useState<{ opencode: string; token: boolean; instabox: boolean }>();
+  const [instabox, setInstabox] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => { request<NonNullable<typeof now>>("GET", "/connection").then(setNow, (x) => setError(reason(x))); }, []);
+  return (
+    <Sheet title="Connection" onClose={onClose}>
+      <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); request("POST", "/connection", { instabox }).then(() => { toast("Saved"); onSaved(); }, (x) => setError(reason(x))); }}>
+        <p className="break-words text-sm text-dim">0.5 wakes your machine, starts OpenCode and connects by itself. It only needs the key.</p>
+        <p className="text-sm text-dim">InstaBox key: {now?.instabox ? "saved" : "not set"}</p>
+        <input aria-label="InstaBox key" type="password" autoComplete="off" placeholder="InstaBox proxy key" value={instabox} onChange={(e) => setInstabox(e.target.value)} className={inputClass} />
+        <Button tone="go">Save</Button>
+        {error && <p role="alert" className="text-sm text-bad">{error}</p>}
+      </form>
+    </Sheet>
+  );
+}
+
 function Chat({ id, setId, reloadList }: { id: string; setId: (id: string) => void; reloadList: () => void }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [asks, setAsks] = useState<Permission[]>([]);
@@ -164,7 +182,7 @@ function Chat({ id, setId, reloadList }: { id: string; setId: (id: string) => vo
             </div>
           ))}
           {busy && <p className="animate-pulse text-sm text-accent">Working…</p>}
-          {error && <p role="alert" className="break-words text-sm text-bad">{error}</p>}
+          {error && <p role="alert" className="break-words text-sm text-bad">{error.includes("URL is private") ? "Not connected yet." : error}</p>}
           <div ref={end} />
         </div>
       </div>
@@ -199,6 +217,7 @@ export default function Live() {
   const [note, setNote] = useState("");
   const [setup, setSetup] = useState(false);
   const [changing, setChanging] = useState(false);
+  const [linking, setLinking] = useState(false);
 
   const check = useCallback(() => {
     request<{ machine: string }>("GET", "/me").then((me) => { server.machine = me.machine; setOpen(true); }, (e) => { setSetup(e.message.includes('"setup":true')); setOpen(false); });
@@ -207,6 +226,21 @@ export default function Live() {
     oc<Session[]>("GET", "/session").then((s) => { setSessions(s); setMachine("on"); }, () => setMachine("unreachable"));
   }, []);
   useEffect(check, [check]);
+  const [link, setLink] = useState("");
+  const [round, setRound] = useState(0);
+  // Wake, start and connect by itself. Asks again while the machine is still coming up.
+  useEffect(() => {
+    if (!open) return;
+    let stop = false, timer = 0, tries = 0;
+    const step = () => request<{ step: string }>("POST", "/start").then((r) => {
+      if (stop) return;
+      if (r.step === "ready") { setLink(""); setRound((n) => n + 1); reloadList(); return; }
+      setLink(r.step === "waking" ? "Waking your machine…" : "Starting OpenCode…");
+      if (++tries < 40) timer = window.setTimeout(step, 5000);
+    }, (e) => { if (!stop) setLink(reason(e)); });
+    step();
+    return () => { stop = true; clearTimeout(timer); };
+  }, [open, reloadList]);
   useEffect(() => { if (open) reloadList(); }, [open, reloadList]);
   useEffect(() => { const on = (e: Event) => { setNote((e as CustomEvent).detail); setTimeout(() => setNote(""), 6000); }; addEventListener("toast", on); return () => removeEventListener("toast", on); }, []);
 
@@ -222,6 +256,7 @@ export default function Live() {
       <button className={item + " bg-card"} onClick={() => go("chat", "")}>New chat</button>
       <button className={item} onClick={() => go("instabox")}>InstaBox</button>
       <button className={item} onClick={() => go("opencode")}>OpenCode</button>
+      <button className={item} onClick={() => { setDrawer(false); setLinking(true); }}>Connection</button>
       <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}>Change password</button>
       <button className={item} onClick={() => { setDrawer(false); request("POST", "/logout").then(check); }}>Lock the app</button>
       <p className="px-3 pb-1 pt-4 text-xs text-dim">Chats</p>
@@ -230,6 +265,7 @@ export default function Live() {
   );
   return (
     <div className="flex h-full">
+      {linking && <Connection onClose={() => setLinking(false)} onSaved={() => location.reload()} />}
       {changing && <ChangePassword onClose={() => setChanging(false)} />}
       <aside className="hidden md:block">{nav}</aside>
       {drawer && <div className="fixed inset-0 z-20 flex bg-black/60 md:hidden" onClick={() => setDrawer(false)}><div onClick={(e) => e.stopPropagation()}>{nav}</div></div>}
@@ -239,9 +275,10 @@ export default function Live() {
           <h1 className="min-w-0 flex-1 truncate font-medium">{view === "chat" ? sessions.find((s) => s.id === id)?.title : view === "instabox" ? "InstaBox" : "OpenCode"}</h1>
           <span className={`rounded-full border px-3 py-2 text-xs ${machine === "on" ? "border-line" : "border-warn text-warn"}`}>{machine === "on" ? "Connected" : machine === "waking" ? "Waking…" : machine === "paused" ? "Paused" : "Not answering"}</span>
         </header>
-        {machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm">The server is not answering.<Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
+        {link && view === "chat" && <p role="status" className="mx-4 break-words rounded-xl border border-warn p-3 text-sm">{link}</p>}
+        {!link && machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm">The server is not answering.<Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
         {note && <p role="status" className="mx-4 break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
-        {view === "chat" && <Chat key="chat" id={id} setId={setId} reloadList={reloadList} />}
+        {view === "chat" && <Chat key={round} id={id} setId={setId} reloadList={reloadList} />}
         {view === "instabox" && <InstaBox machine={machine} setMachine={(m) => act(m === "paused" ? "suspend" : "resume")} />}
         {view === "opencode" && <OpenCode />}
       </main>

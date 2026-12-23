@@ -60,3 +60,29 @@ test("a reset value lets the owner choose again", async () => {
   assert.equal((await (await call("/api/me", {}, e)).json()).setup, true);
   assert.equal((await post("/api/setup", { password: first }, "", e)).status, 200);
 });
+test("with only the key, the gateway wakes, starts and connects by itself", async () => {
+  const e = { ...env, AUTH: memoryAuth(), INSTABOX_KEY: undefined, IB_BASE: "https://proxy.test/ib", MACHINE_ID: "m1" };
+  const c = cookieOf(await post("/api/setup", { password: first }, "", e));
+  assert.equal((await post("/api/start", {}, c, e)).status, 400);
+  assert.equal((await (await post("/api/connection", { instabox: "test-ib" }, c, e)).json()).instabox, true);
+  const calls = [];
+  let state = "suspended";
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push(`${init.method ?? "GET"} ${url}`);
+    if (url.endsWith("/v1/machines")) return Response.json({ machines: [{ id: "m1", state, desiredState: state }] });
+    if (url.endsWith("/exec")) return Response.json({ exitCode: 0 });
+    if (url.endsWith("/ports") && init.method === "POST") return Response.json({ url: "https://box.test", token: "abc" });
+    if (url.endsWith("/ports")) return Response.json({ ports: [{ port: 4096 }] });
+    return new Response("{}");
+  };
+  assert.equal((await (await post("/api/start", {}, c, e)).json()).step, "waking");
+  assert.ok(calls.includes("POST https://proxy.test/ib/v1/machines/m1/resume"));
+  state = "running";
+  assert.equal((await (await post("/api/start", {}, c, e)).json()).step, "ready");
+  assert.ok(calls.includes("DELETE https://proxy.test/ib/v1/machines/m1/ports/4096"));
+  globalThis.fetch = real;
+  await call("/api/oc/session", { headers: { cookie: c } }, e);
+  assert.equal(sent.url, "https://box.test/session");
+  assert.equal(sent.headers.get("authorization"), "Bearer abc");
+});

@@ -1,0 +1,22 @@
+# Builds the app page and keeps the exact build, so the live Worker can load it by commit.
+name: release
+on:
+  push:
+    branches: [release]
+permissions:
+  contents: write
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd app && npm install && npm run build
+      - run: |
+          mkdir -p release && cp app/dist/index.html release/index.html
+          git config user.name "${{ github.event.head_commit.author.name }}"
+          git config user.email "${{ github.event.head_commit.author.email }}"
+          git add -f release/index.html
+          git diff --cached --quiet || { git commit -m "Build the page" && git push; }
