@@ -3,6 +3,7 @@ ok password-changed
 ok old-password-refused
 ok signed-in
 ok reply-arrives
+ok attachment-read
 ok approval-asked
 ok approved-and-ran
 ok rejected

@@ -18,6 +18,8 @@ with sync_playwright() as p:
     menu("Lock the app"); enter("first-test-pass"); expect(pg.get_by_text("Wrong password")).to_be_visible(); ok("old-password-refused")
     enter("only-for-this-test"); expect(pg.get_by_text("Connected")).to_be_visible(); ok("signed-in")
     send("say hello"); expect(pg.get_by_role("main").get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000); ok("reply-arrives")
+    new_chat(); pg.get_by_label("Attach files").set_input_files(files=[{"name": "note.txt", "mimeType": "text/plain", "buffer": b"purple-walrus"}])
+    send("what is in the file"); expect(pg.get_by_role("main").get_by_text("I can see the walrus.").last).to_be_visible(timeout=60000); expect(pg.get_by_role("main").get_by_text("note.txt")).to_be_visible(); expect(pg.get_by_role("main").get_by_text("Read tool", exact=False)).to_have_count(0); ok("attachment-read")
     new_chat(); send("remove the file"); expect(pg.get_by_text("Needs your approval: bash")).to_be_visible(timeout=60000); ok("approval-asked")
     pg.get_by_role("button", name="Allow once").click(); expect(pg.get_by_role("main").get_by_text("The command finished.").last).to_be_visible(timeout=60000); ok("approved-and-ran")
     new_chat(); send("remove it again"); pg.get_by_role("button", name="Reject").click(timeout=60000); expect(pg.get_by_text("Needs your approval")).to_have_count(0); ok("rejected")
