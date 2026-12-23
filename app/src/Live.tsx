@@ -1,4 +1,5 @@
-import { ArrowUp, Menu, Square } from "lucide-react";
+import { ArrowUp, Menu, Paperclip, Square, X } from "lucide-react";
+import { partsFor } from "./attach";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { oc, request, server } from "./engine";
 import { InstaBox } from "./InstaBox";
@@ -7,7 +8,7 @@ import type { Machine } from "./Screens";
 import { Button, inputClass, Sheet, toast } from "./ui";
 
 type Session = { id: string; title: string };
-type Part = { id: string; type: string; text?: string; tool?: string; state?: { status: string; title?: string; input?: unknown; output?: string; error?: string } };
+type Part = { id: string; type: string; text?: string; synthetic?: boolean; mime?: string; filename?: string; url?: string; tool?: string; state?: { status: string; title?: string; input?: unknown; output?: string; error?: string } };
 type Message = { info: { id: string; role: string; error?: { name: string; data?: { message?: string } } }; parts: Part[] };
 type Permission = { id: string; sessionID: string; permission: string; patterns: string[] };
 type Question = { id: string; sessionID: string; questions: { question: string; options: { label: string }[] }[] };
@@ -130,18 +131,22 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
   }, [reloadList]);
   useEffect(() => { end.current?.scrollIntoView(); }, [messages, asks, questions, live]);
 
+  const [files, setFiles] = useState<File[]>([]);
+  const [sending, setSending] = useState(false);
   async function send() {
     const message = text.trim();
-    if (!message) return;
+    if ((!message && !files.length) || sending) return;
     setError("");
+    setSending(true);
     try {
       const target = id || (await oc<Session>("POST", "/session", {})).id;
       const [providerID, ...rest] = model.split("/");
-      await oc("POST", `/session/${target}/prompt_async`, { agent, parts: [{ type: "text", text: message }], ...(model ? { model: { providerID, modelID: rest.join("/") } } : {}) });
+      await oc("POST", `/session/${target}/prompt_async`, { agent, parts: [...(message ? [{ type: "text", text: message }] : []), ...(await partsFor(files))], ...(model ? { model: { providerID, modelID: rest.join("/") } } : {}) });
       setText("");
+      setFiles([]);
       setBusy(true);
       if (target !== id) { setId(target); reloadList(); }
-    } catch (e) { fail(e as Error); }
+    } catch (e) { fail(e as Error); } finally { setSending(false); }
   }
   const reply = (path: string, body?: unknown) => oc("POST", path, body).then(load, fail);
 
@@ -152,7 +157,7 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
           {!id && <h2 className="py-16 text-center font-display text-3xl">What are we changing today?</h2>}
           {messages.map((m) => (
             <div key={m.info.id} className={m.info.role === "user" ? "ml-auto max-w-[85%] rounded-2xl bg-card px-4 py-2" : "grid gap-2"}>
-              {m.parts.map((p) => p.type === "text" ? <p key={p.id} className="whitespace-pre-wrap break-words">{p.text || live[p.id]}</p> : p.type === "tool" ? (
+              {m.parts.map((p) => p.synthetic ? null : p.type === "file" ? (p.mime?.startsWith("image/") ? <img key={p.id} src={p.url} alt={p.filename} className="max-h-64 rounded-lg" /> : <p key={p.id} className="flex items-center gap-2 break-all text-sm text-dim"><Paperclip size={14} />{p.filename}</p>) : p.type === "text" ? <p key={p.id} className="whitespace-pre-wrap break-words">{p.text || live[p.id]}</p> : p.type === "tool" ? (
                 <details key={p.id} className="rounded-lg border border-line px-3">
                   <summary className="min-h-11 cursor-pointer py-3 text-sm text-dim">{p.tool}: {p.state?.title || p.state?.status}</summary>
                   <pre className="overflow-auto pb-3 text-xs">{JSON.stringify(p.state?.input, null, 2)}{"\n"}{p.state?.output ?? p.state?.error}</pre>
@@ -189,7 +194,14 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
       <div className="mx-auto w-full max-w-3xl px-3 pb-3">
         <div className="rounded-2xl border border-line bg-card p-2">
           <textarea aria-label="Message" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="What should I do on your server?" className="w-full resize-none bg-transparent p-2 outline-none" />
+          {files.map((f, i) => (
+            <p key={i} className="flex items-center justify-between gap-2 px-2 text-sm"><span className="min-w-0 break-all">{f.name}</span><button aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, at) => at !== i))} className="grid size-11 shrink-0 place-items-center"><X size={16} /></button></p>
+          ))}
           <div className="flex items-center gap-2">
+            <label className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg bg-side">
+              <Paperclip size={18} />
+              <input type="file" multiple aria-label="Attach files" className="sr-only" onChange={(e) => { const more = Array.from(e.target.files ?? []); setFiles((now) => [...now, ...more]); e.target.value = ""; }} />
+            </label>
             <select aria-label="Agent" value={agent} onChange={(e) => { setAgent(e.target.value); save("agent", e.target.value); }} className="min-h-11 rounded-lg bg-side px-2 text-sm">
               {agents.filter((a) => a.mode !== "subagent" && !a.hidden).map((a) => <option key={a.name}>{a.name}</option>)}
             </select>
@@ -199,7 +211,7 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
             </select>
             {busy
               ? <button aria-label="Stop" onClick={() => reply(`/session/${id}/abort`)} className="grid size-11 shrink-0 place-items-center rounded-lg bg-bad text-bg"><Square size={16} fill="currentColor" /></button>
-              : <button aria-label="Send" onClick={send} className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-bg"><ArrowUp size={20} /></button>}
+              : <button aria-label="Send" onClick={send} disabled={sending} className="grid disabled:opacity-40 size-11 shrink-0 place-items-center rounded-lg bg-accent text-bg"><ArrowUp size={20} /></button>}
           </div>
         </div>
       </div>
