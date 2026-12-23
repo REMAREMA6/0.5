@@ -5,11 +5,17 @@ export type Schema = { type?: string; enum?: unknown[]; required?: string[]; pro
 type Props = { schema: Schema; value: unknown; onChange: (v: unknown) => void; name?: string };
 type Obj = Record<string, unknown>;
 
+const fits = (s: Schema, v: unknown): boolean =>
+  s.anyOf ? s.anyOf.some((a) => fits(a, v))
+  : s.enum ? s.enum.includes(v)
+  : Array.isArray(v) ? s.type === "array"
+  : typeof v === "object" ? s.type === "object" || !!s.properties || !!s.additionalProperties
+  : typeof v === s.type || (s.type === "integer" && typeof v === "number");
 const kind = (s: Schema) => (s.enum ? s.enum.join(" / ") : s.properties?.type?.enum ? String(s.properties.type.enum[0]) : s.type === "object" ? "detailed" : (s.type ?? "other"));
 
 /** A form for any setting or request body, so new fields show up without new screens. */
 export function SchemaForm({ schema: s, value, onChange, name = "value" }: Props) {
-  const [pick, setPick] = useState(0);
+  const [pick, setPick] = useState(() => Math.max(0, s.anyOf?.findIndex((a) => value !== undefined && fits(a, value)) ?? 0));
   const [key, setKey] = useState("");
   const text = (value as string) ?? "";
   if (s.anyOf) {

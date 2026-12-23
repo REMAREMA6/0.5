@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { changed } from "./changed";
 import api from "./api.json";
 import { SchemaForm, type Schema } from "./SchemaForm";
 import { run } from "./engine";
@@ -17,13 +18,13 @@ const find = (op: string) => {
   return (p.startsWith("/v1/") ? instaboxOps : opencodeOps).find((o) => o.m === m && o.p === p);
 };
 
-export function OpSheet({ title, op, onClose, initial = {} }: { title: string; op: string; onClose: () => void; initial?: Record<string, string> }) {
+export function OpSheet({ title, op, onClose, initial = {}, current }: { title: string; op: string; onClose: () => void; initial?: Record<string, string>; current?: unknown }) {
   const info = find(op);
   const [params, setParams] = useState<Record<string, string>>(initial);
-  const [body, setBody] = useState<unknown>(undefined);
+  const [body, setBody] = useState<unknown>(current);
   const bad = op.startsWith("DELETE");
   const [answer, setAnswer] = useState("");
-  const go = () => run(op, params, body).then((a) => (a === null ? onClose() : setAnswer(a)), (e) => setAnswer(e.message));
+  const go = () => run(op, params, current === undefined ? body : (changed(current, body) ?? {})).then((a) => (a === null ? onClose() : setAnswer(a)), (e) => setAnswer(e.message));
   return (
     <Sheet title={title} onClose={onClose}>
       {info?.s && <p className="mb-3 text-sm text-dim">{info.s}</p>}
@@ -41,12 +42,12 @@ export function OpSheet({ title, op, onClose, initial = {} }: { title: string; o
   );
 }
 
-export function Actions({ actions, about, initial }: { actions: Action[]; about?: string; initial?: Record<string, string> }) {
+export function Actions({ actions, about, initial, current }: { actions: Action[]; about?: string; initial?: Record<string, string>; current?: Record<string, unknown> }) {
   const [open, setOpen] = useState<Action | null>(null);
   return (
     <div className="flex flex-wrap gap-2">
       {actions.map((a) => <Button key={a[0]} tone={a[1].startsWith("DELETE") ? "bad" : "plain"} onClick={() => setOpen(a)}>{a[0]}</Button>)}
-      {open && <OpSheet initial={initial} title={about ? `${open[0]}: ${about}` : open[0]} op={open[1]} onClose={() => setOpen(null)} />}
+      {open && <OpSheet current={current?.[open[1]]} initial={initial} title={about ? `${open[0]}: ${about}` : open[0]} op={open[1]} onClose={() => setOpen(null)} />}
     </div>
   );
 }
