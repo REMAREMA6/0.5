@@ -5,6 +5,10 @@ http.createServer(async (req, res) => {
   const { messages = [], tools } = JSON.parse(raw || "{}");
   const last = messages.at(-1) ?? {};
   const text = JSON.stringify(last.content ?? "");
+  if (tools && last.role === "user" && text.includes("hit limit")) {
+    res.writeHead(429, { "content-type": "application/json", "retry-after": "3600" });
+    return res.end(JSON.stringify({ error: { message: "Free usage exceeded", type: "rate_limit_error" } }));
+  }
   res.writeHead(200, { "content-type": "text/event-stream" });
   const send = (delta, finish = null) => res.write(`data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 0, model: "test", choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`);
   const end = (finish) => { send({}, finish); res.end("data: [DONE]\n\n"); };
