@@ -175,6 +175,8 @@ Object.assign(Auth.prototype, {
       const ask = waiting.find((p) => p.sessionID === id);
       if (ask) {
         if (task.asked !== ask.id) { task.asked = ask.id; news.push({ title: "Needs your approval", body: await title(), chat: id }); }
+      } else if (busy[id]?.type === "retry" && (busy[id].action || busy[id].next - Date.now() > 60000)) {
+        if (!task.stuck) { task.stuck = true; news.push({ title: "Task is stuck", body: busy[id].message || "The model refused. Open 0.5.", chat: id }); }
       } else if (!busy[id]) { done.push(id); news.push({ title: "Task finished", body: await title(), chat: id }); }
       if (Date.now() - task.since > 6 * 3600000) done.push(id);
     }

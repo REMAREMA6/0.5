@@ -12,6 +12,8 @@ ok notifications-on
 ok notification-log
 ok notified-finished
 ok notified-approval
+ok limit-shown
+ok notified-stuck
 ok approval-asked
 ok approved-and-ran
 ok rejected
