@@ -77,12 +77,41 @@ async function enter(url, answer) {
   return json({ ok: true }, 200, { "set-cookie": `s=${until}.${await sign(until, body.key)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${secure}` });
 }
 
-/** Splits a private link into the address and its token. */
-function readLink(text) {
-  let u;
-  try { u = new URL(text.trim()); } catch { return null; }
-  if (u.protocol !== "https:") return null;
-  return { url: u.origin + u.pathname.replace(/\/$/, ""), token: u.searchParams.get("_token") ?? "" };
+/** Wakes the machine, starts OpenCode if it is not running, and fetches a private link to it. */
+async function start(env, links) {
+  const key = links.instabox || env.INSTABOX_KEY;
+  if (!key) return json({ error: "Add your InstaBox key: menu, then Connection" }, 400);
+  const api = async (method, path, body) => {
+    const headers = { authorization: "Bearer " + key };
+    if (method !== "GET") headers["idempotency-key"] = crypto.randomUUID();
+    if (body) headers["content-type"] = "application/json";
+    const r = await fetch((env.IB_BASE || "https://api.instabox.sh") + path, { method, headers, body: body && JSON.stringify(body) });
+    const text = await r.text();
+    if (!r.ok) throw new Error(`InstaBox ${r.status}: ${text.slice(0, 200)}`);
+    return text ? JSON.parse(text) : {};
+  };
+  try {
+    const { machines } = await api("GET", "/v1/machines");
+    const machine = machines.find((m) => m.id === env.MACHINE_ID) ?? machines[0];
+    if (!machine) return json({ error: "No InstaBox machine found" }, 404);
+    const at = "/v1/machines/" + machine.id;
+    if (machine.state !== "running") {
+      if (machine.desiredState !== "running") await api("POST", at + "/resume");
+      return json({ step: "waking" });
+    }
+    const ran = await api("POST", at + "/exec", { cmd: "up() { curl -s -o /dev/null http://127.0.0.1:4096; }; up || { cd $HOME && nohup opencode serve --hostname 0.0.0.0 --port 4096 >/tmp/opencode-05.log 2>&1 </dev/null & for i in $(seq 30); do sleep 1; up && break; done; }; up", timeoutSeconds: 60 });
+    if (ran.exitCode !== 0) return json({ step: "starting" });
+    const works = links.token && (await fetch(links.url + "/session/status", { headers: { authorization: "Bearer " + links.token }, redirect: "manual" })).ok;
+    if (!works) {
+      const { ports } = await api("GET", at + "/ports");
+      if (ports.some((p) => p.port === 4096)) await api("DELETE", at + "/ports/4096");
+      const port = await api("POST", at + "/ports", { port: 4096, access: "private" });
+      await auth(env, { op: "links", set: { url: port.url, token: port.token } });
+    }
+    return json({ step: "ready" });
+  } catch (e) {
+    return json({ error: e.message }, 502);
+  }
 }
 
 async function forward(request, url, headers) {
@@ -129,17 +158,14 @@ export default {
     const shown = () => json({ opencode: links.url ?? env.OPENCODE_URL ?? "", token: !!links.token, instabox: !!(links.instabox || env.INSTABOX_KEY) });
     if (path === "/api/connection" && request.method === "GET") return shown();
     if (path === "/api/connection" && request.method === "POST") {
-      const { link = "", instabox = "" } = await input();
+      const { instabox = "" } = await input();
       const set = {};
-      if (String(link).trim()) {
-        const read = readLink(String(link));
-        if (!read) return json({ error: "Paste the full https link" }, 400);
-        Object.assign(set, read);
-      }
       if (String(instabox).trim()) set.instabox = String(instabox).trim();
       Object.assign(links, await (await auth(env, { op: "links", set })).json());
       return shown();
     }
+
+    if (path === "/api/start" && request.method === "POST") return start(env, links);
 
     if (path.startsWith("/api/oc/")) {
       const headers = links.token ? { authorization: "Bearer " + links.token } : env.OPENCODE_PASSWORD ? { authorization: "Basic " + btoa("opencode:" + env.OPENCODE_PASSWORD) } : {};
@@ -151,7 +177,7 @@ export default {
       const headers = { authorization: "Bearer " + key };
       if (request.method !== "GET") headers["idempotency-key"] = crypto.randomUUID();
       if (request.headers.get("x-confirm-delete")) headers["x-confirm-delete"] = request.headers.get("x-confirm-delete");
-      return forward(request, "https://api.instabox.sh" + path.slice(7) + url.search, headers);
+      return forward(request, (env.IB_BASE || "https://api.instabox.sh") + path.slice(7) + url.search, headers);
     }
     return json({ error: "not found" }, 404);
   },
