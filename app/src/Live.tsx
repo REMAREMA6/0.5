@@ -84,6 +84,9 @@ function Connection({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
   );
 }
 
+/** "take_the_wheel" reads as "Take the wheel". */
+const title = (name: string) => (name.charAt(0).toUpperCase() + name.slice(1)).replace(/_/g, " ");
+
 function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: string) => void; reloadList: () => void; waiting: boolean }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [asks, setAsks] = useState<Permission[]>([]);
@@ -211,17 +214,17 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
           {files.map((f, i) => (
             <p key={i} className="flex items-center justify-between gap-2 px-2 text-sm"><span className="min-w-0 break-all">{f.name}</span><button aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, at) => at !== i))} className="grid size-11 shrink-0 place-items-center"><X size={16} /></button></p>
           ))}
-          <div className="flex items-center gap-2">
+            <select aria-label="Model" value={model} onChange={(e) => { setModel(e.target.value); save(key + "model", e.target.value); }} className="min-h-11 w-full min-w-0 rounded-lg bg-side px-2 text-sm">
+              <option value="">Default model</option>
+              {providers.map((p) => <optgroup key={p.id} label={p.name}>{Object.entries(p.models).map(([k, m]) => <option key={k} value={`${p.id}/${k}`}>{m.name}</option>)}</optgroup>)}
+            </select>
+          <div className="mt-2 flex items-center gap-2">
             <label className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg bg-side">
               <Paperclip size={18} />
               <input type="file" multiple aria-label="Attach files" className="sr-only" onChange={(e) => { const more = Array.from(e.target.files ?? []); setFiles((now) => [...now, ...more]); e.target.value = ""; }} />
             </label>
-            <select aria-label="Agent" value={agent} onChange={(e) => { setAgent(e.target.value); save(key + "agent", e.target.value); }} className="min-h-11 rounded-lg bg-side px-2 text-sm">
-              {agents.filter((a) => a.mode !== "subagent" && !a.hidden).map((a) => <option key={a.name}>{a.name}</option>)}
-            </select>
-            <select aria-label="Model" value={model} onChange={(e) => { setModel(e.target.value); save(key + "model", e.target.value); }} className="min-h-11 min-w-0 flex-1 rounded-lg bg-side px-2 text-sm text-dim">
-              <option value="">Default model</option>
-              {providers.map((p) => <optgroup key={p.id} label={p.name}>{Object.entries(p.models).map(([k, m]) => <option key={k} value={`${p.id}/${k}`}>{m.name}</option>)}</optgroup>)}
+            <select aria-label="Agent" value={agent} onChange={(e) => { setAgent(e.target.value); save(key + "agent", e.target.value); }} className="min-h-11 min-w-0 flex-1 rounded-lg bg-side px-2 text-sm">
+              {agents.filter((a) => a.mode !== "subagent" && !a.hidden).map((a) => <option key={a.name} value={a.name}>{title(a.name)}</option>)}
             </select>
             {busy
               ? <button aria-label="Stop" onClick={() => reply(`/session/${id}/abort`)} className="grid size-11 shrink-0 place-items-center rounded-lg bg-bad text-bg"><Square size={16} fill="currentColor" /></button>
