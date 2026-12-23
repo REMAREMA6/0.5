@@ -8,6 +8,7 @@ Plan 0.5 as a product against real-world limits, mainly money.
 
 ## Produced
 - [recommendation.md](recommendation.md)
+- [real-world-limits.md](real-world-limits.md) (limits missed the first time)
 - [rules/product.capture.json](rules/product.capture.json) (proposed)
 
 ## Boundaries
