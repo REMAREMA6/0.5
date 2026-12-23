@@ -1,0 +1,37 @@
+name: connect
+on:
+  push:
+    branches: [main, feat/connect]
+    paths: ["app/**", "gateway/**", "developer-workspace/scripts/**", ".github/workflows/connect.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: One-off edits, if any
+        run: |
+          f=developer-workspace/scripts/one_off_edits.py
+          if [ -f $f ]; then python3 $f && git rm -q $f; fi
+      - run: node --test gateway/test.mjs
+      - run: cd app && npm install && npm run build
+      - run: mkdir /tmp/oc && cd /tmp/oc && npm i opencode-ai@1.19.6
+      - run: pip install playwright && playwright install --with-deps chromium
+      - name: Use the real app against a real OpenCode server
+        run: bash developer-workspace/scripts/live/run.sh /tmp/oc/node_modules/.bin/opencode
+      - name: Keep the results
+        if: github.ref != 'refs/heads/main'
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add developer-workspace/evidence/live app/src app/package-lock.json
+          git diff --cached --quiet || git commit -m "Connect the screens, with screenshots of the live test"
+          git push

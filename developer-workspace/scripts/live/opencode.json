@@ -1,0 +1,6 @@
+{
+  "model": "fake/test",
+  "small_model": "fake/test",
+  "provider": { "fake": { "npm": "@ai-sdk/openai-compatible", "name": "Test", "options": { "baseURL": "http://127.0.0.1:4400/v1", "apiKey": "none" }, "models": { "test": { "name": "Test model" } } } },
+  "permission": { "bash": { "*": "allow", "rm *": "ask" } }
+}

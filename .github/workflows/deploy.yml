@@ -1,0 +1,33 @@
+# Puts 0.5 online. Run it by hand from the Actions tab. See docs/deploy.md.
+name: deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+      INSTABOX_KEY: ${{ secrets.INSTABOX_KEY }}
+      MACHINE_ID: ${{ secrets.MACHINE_ID }}
+      OPENCODE_URL: ${{ secrets.OPENCODE_URL }}
+      OPENCODE_PASSWORD: ${{ secrets.OPENCODE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every secret is set
+        run: |
+          for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID APP_PASSWORD INSTABOX_KEY MACHINE_ID OPENCODE_URL OPENCODE_PASSWORD; do
+            [ -n "${!n}" ] || { echo "Missing secret: $n"; exit 1; }
+          done
+          [ ${#APP_PASSWORD} -ge 12 ] || { echo "APP_PASSWORD needs 12 characters or more"; exit 1; }
+      - run: cd app && npm install && npm run build
+      - name: Deploy
+        run: |
+          node -e 'const k=["APP_PASSWORD","INSTABOX_KEY","MACHINE_ID","OPENCODE_URL","OPENCODE_PASSWORD"];require("fs").writeFileSync(process.env.RUNNER_TEMP+"/s.json",JSON.stringify(Object.fromEntries(k.map(n=>[n,process.env[n]]))))'
+          cd gateway && npx -y wrangler@4 deploy --secrets-file "$RUNNER_TEMP/s.json"

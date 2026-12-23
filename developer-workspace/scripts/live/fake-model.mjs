@@ -1,0 +1,21 @@
+// A stand-in AI model (OpenAI style) so the whole path can be tested without any real provider.
+import http from "node:http";
+http.createServer(async (req, res) => {
+  let raw = ""; for await (const c of req) raw += c;
+  const { messages = [], tools } = JSON.parse(raw || "{}");
+  const last = messages.at(-1) ?? {};
+  const text = JSON.stringify(last.content ?? "");
+  res.writeHead(200, { "content-type": "text/event-stream" });
+  const send = (delta, finish = null) => res.write(`data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 0, model: "test", choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`);
+  const end = (finish) => { send({}, finish); res.end("data: [DONE]\n\n"); };
+  if (tools && last.role === "user" && text.includes("remove")) {
+    send({ role: "assistant", tool_calls: [{ index: 0, id: "c1", type: "function", function: { name: "bash", arguments: JSON.stringify({ command: "rm -f nothing-here.txt", description: "Remove a file" }) } }] });
+    return end("tool_calls");
+  }
+  if (tools && last.role === "user" && text.includes("slow")) {
+    for (let i = 0; i < 100 && !res.destroyed; i++) { send({ content: "tick " }); await new Promise((r) => setTimeout(r, 300)); }
+    return end("stop");
+  }
+  send({ role: "assistant", content: last.role === "tool" ? "The command finished." : "Hello from the test model." });
+  end("stop");
+}).listen(4400);
