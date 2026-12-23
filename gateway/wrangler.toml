@@ -1,0 +1,8 @@
+name = "zero-five"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "../app/dist"
+binding = "ASSETS"
+run_worker_first = true
