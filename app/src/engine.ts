@@ -3,13 +3,18 @@ import { toast } from "./ui";
 
 export const server = { live: false, machine: "" };
 
+/** Which agent the chat talks to. Both answer in the same shapes. */
+export type Engine = "opencode" | "perch";
+const kept = () => { try { return localStorage.getItem("engine") === "perch" ? "perch" : "opencode"; } catch { return "opencode"; } };
+export const engine = { name: kept() as Engine, get base() { return this.name === "perch" ? "/pc" : "/oc"; } };
+
 export async function request<T = unknown>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
   const r = await fetch("/api" + path, { method, signal: method === "GET" ? AbortSignal.timeout(20000) : undefined, headers: body === undefined ? headers : { "content-type": "application/json", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await r.text();
   if (!r.ok) throw new Error(`${r.status} ${text.slice(0, 300)}`);
   try { return JSON.parse(text) as T; } catch { return text as T; }
 }
-export const oc = <T = unknown>(method: string, path: string, body?: unknown) => request<T>(method, "/oc" + path, body);
+export const oc = <T = unknown>(method: string, path: string, body?: unknown) => request<T>(method, engine.base + path, body);
 
 /** Told after anything changes, so lists on screen read again. */
 export const changes = new EventTarget();

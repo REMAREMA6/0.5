@@ -71,4 +71,4 @@ ok pc 21-edit-agent
 ok pc 22-done-actions
 ok pc 16-settings
 flows passed: stop, rename, delete needs typed name, all 36 setting forms open, all operations listed, no dead buttons, no page errors, no sideways scroll
-buttons pressed per device: {'phone': 200, 'pc': 200}
+buttons pressed per device: {'phone': 196, 'pc': 196}

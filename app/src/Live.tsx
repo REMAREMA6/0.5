@@ -3,7 +3,8 @@ import { partsFor } from "./attach";
 import { answer, Reply } from "./Reply";
 import { turnOnNotifications } from "./notify";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { oc, request, server } from "./engine";
+import { engine, oc, request, server, type Engine } from "./engine";
+import { Perch } from "./Perch";
 import { InstaBox } from "./InstaBox";
 import { OpenCode } from "./OpenCode";
 import type { Machine } from "./Screens";
@@ -94,8 +95,9 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
   const [error, setError] = useState("");
   const [agents, setAgents] = useState<{ name: string; mode: string; hidden?: boolean }[]>([]);
   const [providers, setProviders] = useState<Provider[]>([]);
-  const [agent, setAgent] = useState(saved("agent") || "build");
-  const [model, setModel] = useState(saved("model"));
+  const key = engine.name === "perch" ? "perch-" : "";
+  const [agent, setAgent] = useState(saved(key + "agent") || (key ? "auto_review" : "build"));
+  const [model, setModel] = useState(saved(key + "model"));
   const [live, setLive] = useState<Record<string, string>>({});
   const latest = useRef(() => {});
   const end = useRef<HTMLDivElement>(null);
@@ -130,7 +132,7 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
   // One event stream for the whole chat screen. Words arrive as "delta" events before they are saved.
   useEffect(() => {
     let timer = 0;
-    const events = new EventSource("/api/oc/event");
+    const events = new EventSource(`/api${engine.base}/event`);
     events.onmessage = (e) => {
       const { type, properties: p } = JSON.parse(e.data);
       if (type === "message.part.delta" && p.field === "text") setLive((all) => ({ ...all, [p.partID]: (all[p.partID] ?? "") + p.delta }));
@@ -214,10 +216,10 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
               <Paperclip size={18} />
               <input type="file" multiple aria-label="Attach files" className="sr-only" onChange={(e) => { const more = Array.from(e.target.files ?? []); setFiles((now) => [...now, ...more]); e.target.value = ""; }} />
             </label>
-            <select aria-label="Agent" value={agent} onChange={(e) => { setAgent(e.target.value); save("agent", e.target.value); }} className="min-h-11 rounded-lg bg-side px-2 text-sm">
+            <select aria-label="Agent" value={agent} onChange={(e) => { setAgent(e.target.value); save(key + "agent", e.target.value); }} className="min-h-11 rounded-lg bg-side px-2 text-sm">
               {agents.filter((a) => a.mode !== "subagent" && !a.hidden).map((a) => <option key={a.name}>{a.name}</option>)}
             </select>
-            <select aria-label="Model" value={model} onChange={(e) => { setModel(e.target.value); save("model", e.target.value); }} className="min-h-11 min-w-0 flex-1 rounded-lg bg-side px-2 text-sm text-dim">
+            <select aria-label="Model" value={model} onChange={(e) => { setModel(e.target.value); save(key + "model", e.target.value); }} className="min-h-11 min-w-0 flex-1 rounded-lg bg-side px-2 text-sm text-dim">
               <option value="">Default model</option>
               {providers.map((p) => <optgroup key={p.id} label={p.name}>{Object.entries(p.models).map(([k, m]) => <option key={k} value={`${p.id}/${k}`}>{m.name}</option>)}</optgroup>)}
             </select>
@@ -233,10 +235,11 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
 
 export default function Live() {
   const [open, setOpen] = useState<boolean | null>(null);
-  const [view, setView] = useState<"chat" | "instabox" | "opencode">("chat");
+  const [view, setView] = useState<"chat" | "instabox" | "opencode" | "perch">("chat");
   const [sessions, setSessions] = useState<Session[]>([]);
   // A tapped notification opens its chat.
   const [id, setId] = useState(() => new URLSearchParams(location.search).get("chat") ?? "");
+  const [using, setUsing] = useState<Engine>(() => { const chat = new URLSearchParams(location.search).get("chat"); if (chat) engine.name = chat.startsWith("pc_") ? "perch" : "opencode"; return engine.name; });
   const [drawer, setDrawer] = useState(false);
   const [machine, setMachine] = useState<Machine>("on");
   const [note, setNote] = useState("");
@@ -257,16 +260,16 @@ export default function Live() {
   useEffect(() => {
     if (!open) return;
     let stop = false, timer = 0, tries = 0;
-    const step = () => request<{ step: string }>("POST", "/start").then((r) => {
+    const step = () => request<{ step: string }>("POST", using === "perch" ? "/pc-start" : "/start").then((r) => {
       if (stop) return;
       if (r.step === "ready") { setLink(""); setRound((n) => n + 1); reloadList(); return; }
-      setLink(r.step === "waking" ? "Waking your machine…" : "Starting OpenCode…");
+      setLink(r.step === "waking" ? "Waking your machine…" : using === "perch" ? "Starting Perch…" : "Starting OpenCode…");
       if (++tries < 40) timer = window.setTimeout(step, 5000);
     }, (e) => { if (!stop) setLink(reason(e)); });
     step();
     return () => { stop = true; clearTimeout(timer); };
-  }, [open, reloadList]);
-  useEffect(() => { if (open) reloadList(); }, [open, reloadList]);
+  }, [open, reloadList, using]);
+  useEffect(() => { if (open) reloadList(); }, [open, reloadList, using]);
   useEffect(() => { const on = (e: Event) => { setNote((e as CustomEvent).detail); setTimeout(() => setNote(""), 6000); }; addEventListener("toast", on); return () => removeEventListener("toast", on); }, []);
 
   const coming = link.endsWith("…");
@@ -275,13 +278,17 @@ export default function Live() {
 
   const go = (v: typeof view, chat?: string) => { setView(v); if (chat !== undefined) setId(chat); setDrawer(false); };
   const act = (op: "resume" | "suspend") => request("POST", `/ib/v1/machines/${server.machine}/${op}`).then(() => { setMachine(op === "resume" ? "waking" : "paused"); setTimeout(reloadList, 8000); }, (e) => setNote(e.message));
+  const use = (name: Engine) => { engine.name = name; save("engine", name); setUsing(name); setSessions([]); setLink(""); go("chat", ""); };
   const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-card";
   const nav = (
     <nav className="flex h-full w-72 flex-col gap-1 overflow-auto border-r border-line bg-side p-2">
       <p className="px-3 py-2 font-display text-2xl">0.5</p>
+      <div role="group" aria-label="Agent in use" className="grid grid-cols-2 gap-1">
+        {([["opencode", "OpenCode"], ["perch", "Perch"]] as const).map(([name, label]) => <button key={name} aria-pressed={using === name} onClick={() => use(name)} className={`min-h-11 rounded-lg border text-sm ${using === name ? "border-accent bg-card" : "border-line text-dim"}`}>{label}</button>)}
+      </div>
       <button className={item + " bg-card"} onClick={() => go("chat", "")}>New chat</button>
       <button className={item} onClick={() => go("instabox")}>InstaBox</button>
-      <button className={item} onClick={() => go("opencode")}>OpenCode</button>
+      <button className={item} onClick={() => go(using)}>{using === "perch" ? "Perch" : "OpenCode"} settings</button>
       <button className={item} onClick={() => { setDrawer(false); turnOnNotifications().then(() => setNote("Notifications are on"), (e) => setNote(e.message)); }}>Turn on notifications</button>
       <button className={item} onClick={() => { setDrawer(false); setLinking(true); }}>Connection</button>
       <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}>Change password</button>
@@ -299,15 +306,16 @@ export default function Live() {
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex min-h-14 items-center gap-2 px-2">
           <button aria-label="Menu" onClick={() => setDrawer(true)} className="grid size-11 place-items-center md:hidden"><Menu size={20} /></button>
-          <h1 className="min-w-0 flex-1 truncate font-medium">{view === "chat" ? answer(sessions.find((s) => s.id === id)?.title ?? "") : view === "instabox" ? "InstaBox" : "OpenCode"}</h1>
+          <h1 className="min-w-0 flex-1 truncate font-medium">{view === "chat" ? answer(sessions.find((s) => s.id === id)?.title ?? "") : view === "instabox" ? "InstaBox" : view === "perch" ? "Perch" : "OpenCode"}</h1>
           <span className={`rounded-full border px-3 py-2 text-xs ${machine === "on" && !coming ? "border-line" : "border-warn text-warn"}`}>{coming || machine === "waking" ? "Waking…" : machine === "on" ? "Connected" : machine === "paused" ? "Paused" : "Not answering"}</span>
         </header>
         {link && view === "chat" && <p role="status" className="mx-4 break-words rounded-xl border border-warn p-3 text-sm">{link}</p>}
         {!link && machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm">The server is not answering.<Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
         {note && <p role="status" className="mx-4 break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
-        {view === "chat" && <Chat key={round} id={id} setId={setId} reloadList={reloadList} waiting={!!link} />}
+        {view === "chat" && <Chat key={using + round} id={id} setId={setId} reloadList={reloadList} waiting={!!link} />}
         {view === "instabox" && <InstaBox machine={machine} setMachine={(m) => act(m === "paused" ? "suspend" : "resume")} />}
         {view === "opencode" && <OpenCode />}
+        {view === "perch" && <Perch onOpen={(chat) => go("chat", chat)} onChanged={reloadList} />}
       </main>
     </div>
   );
