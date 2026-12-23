@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 import { Changes, Chat, type Demo } from "./Chat";
 import { Composer, type Choice } from "./Composer";
 import { chats, models } from "./data";
-import { InstaBox, machineText, OpenCode, Settings, type Machine } from "./Screens";
+import { InstaBox } from "./InstaBox";
+import { OpenCode } from "./OpenCode";
+import { Actions } from "./ops";
+import { machineText, Settings, type Machine } from "./Screens";
 import { Button, Sheet } from "./ui";
 
 type View = "login" | "chat" | "instabox" | "opencode" | "settings";
@@ -21,6 +24,9 @@ export default function App() {
   const [panel, setPanel] = useState(false);
   const [edit, setEdit] = useState<{ old: string; name: string } | null>(null);
 
+  const [note, setNote] = useState("");
+  const [search, setSearch] = useState("");
+  useEffect(() => { let t = 0; const on = (e: Event) => { setNote((e as CustomEvent).detail); clearTimeout(t); t = window.setTimeout(() => setNote(""), 4000); }; addEventListener("toast", on); return () => removeEventListener("toast", on); }, []);
   useEffect(() => { const on = () => setView(fromHash()); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
   const go = (v: View) => { location.hash = v; setView(v); setDrawer(false); };
   const open = (text: string, d: Demo) => { setTask(text); setDemo(d); go("chat"); };
@@ -51,7 +57,8 @@ export default function App() {
       <button className={item} onClick={() => go("opencode")}><Box size={18} />OpenCode</button>
       <button className={item} onClick={() => go("settings")}><Cog size={18} />Settings</button>
       <p className="px-3 pb-1 pt-4 text-xs text-dim">Chats</p>
-      {list.map((c) => (
+      <input aria-label="Search chats" placeholder="Search chats" value={search} onChange={(e) => setSearch(e.target.value)} className="min-h-11 w-full shrink-0 rounded-lg border border-line bg-bg px-3 text-sm" />
+      {list.filter((c) => c.toLowerCase().includes(search.toLowerCase())).map((c) => (
         <div key={c} className="flex items-center">
           <button className={`${item} min-w-0`} onClick={() => open(c, "done")}><span className="truncate">{c}</span></button>
           <button aria-label={`Options for ${c}`} className="grid size-11 shrink-0 place-items-center text-dim" onClick={() => { setEdit({ old: c, name: c }); setDrawer(false); }}><MoreHorizontal size={16} /></button>
@@ -101,6 +108,7 @@ export default function App() {
         {view === "opencode" && <OpenCode />}
         {view === "settings" && <Settings show={show} lock={() => go("login")} />}
       </main>
+      {note && <p role="status" className="fixed inset-x-3 top-3 z-40 mx-auto max-w-md break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
       {edit && (
         <Sheet title="Chat" onClose={() => setEdit(null)}>
           <input aria-label="Chat name" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} className="mb-3 min-h-11 w-full rounded-lg border border-line bg-bg px-3" />
@@ -108,6 +116,7 @@ export default function App() {
             <Button tone="go" onClick={() => { setList(list.map((x) => (x === edit.old ? edit.name || x : x))); setEdit(null); }}>Rename</Button>
             <Button tone="bad" onClick={() => { setList(list.filter((x) => x !== edit.old)); setEdit(null); }}>Delete chat</Button>
           </div>
+          <div className="mt-4"><Actions about={edit.old} actions={[["Share", "POST /session/{sessionID}/share"], ["Stop sharing", "DELETE /session/{sessionID}/share"], ["Branch", "POST /session/{sessionID}/fork"], ["Shorten", "POST /session/{sessionID}/summarize"], ["Helper chats", "GET /session/{sessionID}/children"], ["Background work", "POST /experimental/session/{sessionID}/background"], ["Set up project notes", "POST /session/{sessionID}/init"]]} /></div>
         </Sheet>
       )}
     </div>
