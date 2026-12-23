@@ -1,5 +1,6 @@
 import { ArrowUp, Menu, Paperclip, Square, X } from "lucide-react";
 import { partsFor } from "./attach";
+import { Mic } from "./Mic";
 import { answer, Reply } from "./Reply";
 import { turnOnNotifications } from "./notify";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -226,6 +227,7 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
             <select aria-label="Agent" value={agent} onChange={(e) => { setAgent(e.target.value); save(key + "agent", e.target.value); }} className="min-h-11 min-w-0 flex-1 rounded-lg bg-side px-2 text-sm">
               {agents.filter((a) => a.mode !== "subagent" && !a.hidden).map((a) => <option key={a.name} value={a.name}>{title(a.name)}</option>)}
             </select>
+            <Mic onText={(words) => setText((now) => (now.trim() ? now.trimEnd() + " " : "") + words)} onError={setError} />
             {busy
               ? <button aria-label="Stop" onClick={() => reply(`/session/${id}/abort`)} className="grid size-11 shrink-0 place-items-center rounded-lg bg-bad text-bg"><Square size={16} fill="currentColor" /></button>
               : <button aria-label="Send" onClick={send} disabled={sending} className="grid disabled:opacity-40 size-11 shrink-0 place-items-center rounded-lg bg-accent text-bg"><ArrowUp size={20} /></button>}
