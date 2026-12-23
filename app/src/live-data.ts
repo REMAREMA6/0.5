@@ -12,7 +12,7 @@ export const sources = {
   mcp: { path: "/oc/mcp", pick: (a) => Object.entries<any>(a ?? {}).map(([name, v]) => row(`${name}  ${v?.status ?? ""}`, { name })) },
   providers: { path: "/oc/config/providers", pick: (a) => list(a.providers).map((p) => row(p.name ?? p.id, { providerID: p.id })) },
   projects: { path: "/oc/project", pick: (a) => list(a).map((p) => row(p.worktree ?? p.id, { projectID: p.id })) },
-  worktrees: { path: "/oc/experimental/worktree", pick: (a) => list(a).map((w) => row(w.directory ?? w)) },
+  worktrees: { path: "/oc/experimental/worktree", pick: (a) => list(a).map((w) => row(w.directory ?? w, { directory: w.directory ?? w })) },
   approvals: { path: "/oc/api/permission/saved", pick: (a) => list(a).map((p) => row(`${p.action ?? p.permission}: ${p.resource ?? p.pattern ?? ""}`, { id: p.id })) },
   snapshots: { path: "/ib/v1/snapshots", pick: (a) => list(a.snapshots).map((s) => row(s.name ?? s.id, { id: s.id })) },
   ports: { path: "/ib/v1/machines/{machine}/ports", pick: (a) => list(a.ports).map((p) => row(`${p.port}  ${p.name ?? ""}`, { port: p.port })) },

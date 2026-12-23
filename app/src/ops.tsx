@@ -19,6 +19,43 @@ const find = (op: string) => {
 };
 
 /** The server takes a file's text as it is, so it has its own form. Open first, so nothing is overwritten unseen. */
+/** Saves a file from the server onto this device. */
+function DownloadSheet({ title, onClose }: { title: string; onClose: () => void }) {
+  const [path, setPath] = useState("");
+  const [answer, setAnswer] = useState("");
+  const get = async () => {
+    if (!server.live) return toast("Sample, nothing read");
+    setAnswer("");
+    try {
+      const r = await fetch(`/api/ib/v1/machines/${server.machine}/files/content?path=${encodeURIComponent(path)}`);
+      if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await r.blob());
+      a.download = path.split("/").pop() || "file";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      setAnswer(`Downloaded ${a.download}`);
+    } catch (e) { setAnswer((e as Error).message); }
+  };
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <label className="mb-2 block text-sm">path<input className={inputClass} placeholder="/data/home/file.txt" value={path} onChange={(e) => { setPath(e.target.value); setAnswer(""); }} /></label>
+      <Button tone="go" disabled={!path} onClick={get}>Download</Button>
+      {answer && <p role="status" className="mt-3 break-all text-sm">{answer}</p>}
+    </Sheet>
+  );
+}
+
+/** Values a question starts with when the server insists on one. */
+const starts: Record<string, Record<string, string>> = { "GET /vcs/diff": { mode: "git" }, "GET /file": { path: "." } };
+
+/** The server's refusals, in words that say what to do. */
+function plainly(message: string) {
+  if (message.includes("use a sign-in session")) return "InstaBox only allows this when you are signed in on its own site.";
+  const missing = message.match(/Missing key[^\[]*\[\\?"(\w+)/);
+  return missing ? `Fill in ${missing[1]}` : message;
+}
+
 function FileSheet({ title, onClose }: { title: string; onClose: () => void }) {
   const [path, setPath] = useState("");
   const [text, setText] = useState<string>();
@@ -72,17 +109,23 @@ function UploadSheet({ title, onClose }: { title: string; onClose: () => void })
 
 export function OpSheet({ title, op, onClose, initial = {}, current }: { title: string; op: string; onClose: () => void; initial?: Record<string, string>; current?: unknown }) {
   const info = find(op);
-  const [params, setParams] = useState<Record<string, string>>(initial);
-  const [body, setBody] = useState<unknown>(current);
+  // A row's details go into the request body where the server expects them there.
+  const inBody = Object.entries(initial).filter(([k]) => k in (info?.b?.properties ?? {}));
+  const [params, setParams] = useState<Record<string, string>>(() => ({ ...starts[op], ...Object.fromEntries(Object.entries(initial).filter(([k]) => !(k in (info?.b?.properties ?? {})))) }));
+  const [body, setBody] = useState<unknown>(current ?? (inBody.length ? Object.fromEntries(inBody) : undefined));
+  // The machine and the team are known already; anything else named in the address gets a box.
+  const own = /^\S+ \/v1\/(machines|orgs)\/\{id\}/.test(op);
+  const fields = [...new Set([...[...op.matchAll(/\{(\w+)\}/g)].map((x) => x[1]), ...(info?.q ?? [])])].filter((q) => !(own && q === "id"));
   const bad = op.startsWith("DELETE");
   const [answer, setAnswer] = useState("");
-  const go = () => run(op, params, current === undefined ? body : (changed(current, body) ?? {})).then((a) => { if (a === null) return onClose(); if (bad) toast("Done"); setAnswer(a); }, (e) => setAnswer(e.message));
+  const go = () => run(op, params, current === undefined ? (info?.b ? (body ?? {}) : body) : (changed(current, body) ?? {})).then((a) => { if (a === null) return onClose(); if (bad) toast("Done"); setAnswer(a); }, (e) => setAnswer(plainly(e.message)));
+  if (op === "GET /v1/machines/{id}/files/content") return <DownloadSheet title={title} onClose={onClose} />;
   if (op === "PUT /v1/machines/{id}/files") return <FileSheet title={title} onClose={onClose} />;
   if (op === "POST /v1/machines/{id}/files/upload-url") return <UploadSheet title={title} onClose={onClose} />;
   return (
     <Sheet title={title} onClose={onClose}>
       {info?.s && <p className="mb-3 text-sm text-dim">{info.s}</p>}
-      {info?.q.map((q) => (
+      {fields.map((q) => (
         <label key={q} className="mb-2 block text-sm">{q}
           <input className={inputClass} value={params[q] ?? ""} onChange={(e) => setParams({ ...params, [q]: e.target.value })} />
         </label>

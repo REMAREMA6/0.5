@@ -71,7 +71,7 @@ function Entries({ title, items, schema, note, at, from }: { title: string; item
           <Button tone="bad" onClick={remove}>Confirm</Button>
         </Sheet>
       )}
-      <div className="mt-3"><Button onClick={() => setOpen({ title: `New in ${title}`, named: true, item: "" })}>Add</Button></div>
+      <div className="mt-3"><Button onClick={() => setOpen({ title: `New in ${title}`, named: keyed, item: "" })}>Add</Button></div>
       {open && <Editor title={open.title} named={open.named} schema={schema} onClose={() => setOpen(null)}
         pick={(c) => (keyed ? (open.named ? undefined : c[at]?.[open.item]) : c[at])}
         patch={(name, value) => (keyed ? { [at]: { [name || open.item]: value } } : { [at]: value })} />}

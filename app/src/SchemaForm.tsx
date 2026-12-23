@@ -13,6 +13,13 @@ const fits = (s: Schema, v: unknown): boolean =>
   : typeof v === s.type || (s.type === "integer" && typeof v === "number");
 const kind = (s: Schema) => (s.enum ? s.enum.join(" / ") : s.properties?.type?.enum ? String(s.properties.type.enum[0]) : s.type === "object" ? "detailed" : (s.type ?? "other"));
 
+/** Anything without its own fields is typed as JSON and sent as what it says, not as a piece of text. */
+function JsonBox({ name, value, onChange }: { name: string; value: unknown; onChange: (v: unknown) => void }) {
+  const [typed, setTyped] = useState(() => (value === undefined ? "" : typeof value === "string" ? value : JSON.stringify(value, null, 2)));
+  const take = (t: string) => { setTyped(t); try { onChange(JSON.parse(t)); } catch { onChange(t || undefined); } };
+  return <textarea aria-label={name} rows={3} placeholder="JSON" className={inputClass} value={typed} onChange={(e) => take(e.target.value)} />;
+}
+
 /** A form for any setting or request body, so new fields show up without new screens. */
 export function SchemaForm({ schema: s, value, onChange, name = "value" }: Props) {
   const [pick, setPick] = useState(() => Math.max(0, s.anyOf?.findIndex((a) => value !== undefined && fits(a, value)) ?? 0));
@@ -42,19 +49,21 @@ export function SchemaForm({ schema: s, value, onChange, name = "value" }: Props
   if (s.type === "number" || s.type === "integer")
     return <input aria-label={name} type="number" className={inputClass} value={(value as number) ?? ""} onChange={(e) => onChange(e.target.value === "" ? undefined : +e.target.value)} />;
   if (s.type === "string")
-    return ["prompt", "template", "text", "content", "cmd", "command"].includes(name)
+    return ["prompt", "template", "text", "content", "cmd", "command", "patch", "detail"].includes(name)
       ? <textarea aria-label={name} rows={3} className={inputClass} value={text} onChange={(e) => onChange(e.target.value)} />
-      : <input aria-label={name} className={inputClass} value={text} onChange={(e) => onChange(e.target.value)} />;
-  if (s.type === "array" && s.items?.type === "string")
+      : <input aria-label={name} type={name === "key" ? "password" : "text"} autoComplete="off" className={inputClass} value={text} onChange={(e) => onChange(e.target.value)} />;
+  if (s.type === "array" && (!s.items || s.items.type === "string" || s.items.anyOf?.some((a) => a.type === "string")) && ((value as unknown[]) ?? []).every((v) => typeof v === "string"))
     return <textarea aria-label={name} rows={3} placeholder="One per line" className={inputClass} value={((value as string[]) ?? []).join("\n")} onChange={(e) => onChange(e.target.value.split("\n"))} />;
   const obj = (value ?? {}) as Obj;
-  const set = (k: string, v: unknown) => onChange({ ...obj, [k]: v });
+  // A needed field with only one possible value is filled in, so nobody has to pick it.
+  const fixed = Object.fromEntries(Object.entries(s.properties ?? {}).filter(([k, c]) => s.required?.includes(k) && c.enum?.length === 1).map(([k, c]) => [k, c.enum![0]]));
+  const set = (k: string, v: unknown) => onChange({ ...fixed, ...obj, [k]: v });
   if (s.properties)
     return (
       <div className="grid gap-1">
         {Object.entries(s.properties).map(([k, child]) => {
           const label = <>{k}{s.required?.includes(k) && <span className="text-warn"> (needed)</span>}</>;
-          const field = <SchemaForm schema={child} value={obj[k]} onChange={(v) => set(k, v)} name={k} />;
+          const field = <SchemaForm schema={child} value={obj[k] ?? fixed[k]} onChange={(v) => set(k, v)} name={k} />;
           return child.properties || child.additionalProperties || child.anyOf
             ? <details key={k} className="rounded-lg border border-line px-3"><summary className="min-h-11 cursor-pointer py-3 text-sm">{label}</summary><div className="pb-3">{field}</div></details>
             : <label key={k} className="block text-sm">{label}{field}</label>;
@@ -76,5 +85,5 @@ export function SchemaForm({ schema: s, value, onChange, name = "value" }: Props
         </div>
       </div>
     );
-  return <textarea aria-label={name} rows={3} placeholder="JSON" className={inputClass} value={typeof value === "string" ? value : ""} onChange={(e) => onChange(e.target.value)} />;
+  return <JsonBox name={name} value={value} onChange={onChange} />;
 }

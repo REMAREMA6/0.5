@@ -57,6 +57,10 @@ export async function run(op: string, params: Record<string, string> = {}, body?
   const [method, template] = op.split(" ");
   const instabox = template.startsWith("/v1/");
   const used = new Set<string>();
+  if (template.startsWith("/v1/orgs/{id}") && !params.id) {
+    const { orgs } = await request<{ orgs: { id: string }[] }>("GET", "/ib/v1/orgs");
+    params = { ...params, id: orgs[0]?.id ?? "" };
+  }
   const path = template.replace(/\{(\w+)\}/g, (_, name) => {
     used.add(name);
     const value = params[name] || (name === "id" && template.startsWith("/v1/machines/") ? server.machine : "");
