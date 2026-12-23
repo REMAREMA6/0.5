@@ -1,0 +1,8 @@
+schema: spec-driven
+skillsScope: project
+context: |
+  0.5 is the owner's phone app for operating and changing OpenCode on InstaBox, and InstaBox itself.
+  Entries in tasks.md are OUTCOMES (what must be true). The developer breaks them into tasks and does not rewrite them.
+  This repository is public: never commit passwords, keys, the server's address or machine ids.
+  Commits must not name an AI as author or co-author.
+  Free services only. Do not over-engineer.

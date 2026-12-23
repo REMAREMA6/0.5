@@ -1,0 +1,198 @@
+{
+ "schemaVersion": "0.2.0",
+ "captureId": "05-architecture-001",
+ "createdAt": "2026-12-23T05:30:00Z",
+ "purpose": "Intended behaviour of 0.5, declared by the architect. None of it is built or proven.",
+ "target": {
+  "targetId": "app-0.5",
+  "systemName": "0.5",
+  "boundary": {
+   "description": "The 0.5 app as planned; nothing is built"
+  }
+ },
+ "scope": {
+  "description": "First version",
+  "facetIds": [
+   "behavior"
+  ]
+ },
+ "collector": {
+  "name": "openspec-architect"
+ },
+ "declaredContracts": [
+  {
+   "contractId": "c-owner",
+   "contractType": "owner-requirement",
+   "title": "Operate and change OpenCode and InstaBox",
+   "issuer": "owner",
+   "artifact": {
+    "uri": "product-management/recommendation.md"
+   },
+   "scope": "0.5",
+   "statements": [
+    {
+     "statementId": "s-operate",
+     "text": "I should be able to use my app to operate and make changes to OpenCode that is sitting on InstaBox, and also make changes to InstaBox."
+    }
+   ]
+  },
+  {
+   "contractId": "c-arch",
+   "contractType": "architecture",
+   "title": "0.5 first version design",
+   "issuer": "openspec-architect",
+   "artifact": {
+    "uri": "openspec/changes/build-v1/design.md"
+   },
+   "scope": "0.5 first version",
+   "statements": [
+    {
+     "statementId": "s-o1-1",
+     "text": "The app SHALL be installable from the phone browser and open like an app."
+    },
+    {
+     "statementId": "s-o1-2",
+     "text": "Every page and request SHALL require one strong password (16 characters or more), after which the phone stays signed in."
+    },
+    {
+     "statementId": "s-o1-3",
+     "text": "Server, InstaBox and provider keys SHALL stay on the server side."
+    },
+    {
+     "statementId": "s-o2-1",
+     "text": "The OpenCode server SHALL require a password, held only by the server side of 0.5."
+    },
+    {
+     "statementId": "s-o2-2",
+     "text": "The app SHALL show whether the server is on, paused, waking, or unreachable, and why when known."
+    },
+    {
+     "statementId": "s-o2-3",
+     "text": "Opening the app SHALL wake and connect the server without any manual step, whether InstaBox paused it or it was paused by hand."
+    },
+    {
+     "statementId": "s-o3-1",
+     "text": "The app SHALL start and continue chats and show replies as they arrive, with every action the agent takes openable."
+    },
+    {
+     "statementId": "s-o3-2",
+     "text": "The owner SHALL be able to stop running work from the message box."
+    },
+    {
+     "statementId": "s-o3-3",
+     "text": "Past chats SHALL be listed, opened, renamed and deleted."
+    },
+    {
+     "statementId": "s-o3-4",
+     "text": "Work SHALL continue on the server when the phone is closed or offline."
+    },
+    {
+     "statementId": "s-o4-1",
+     "text": "Ordinary actions SHALL run without asking."
+    },
+    {
+     "statementId": "s-o4-2",
+     "text": "The agent SHALL ask before deleting, installing, or changing settings or ports."
+    },
+    {
+     "statementId": "s-o4-3",
+     "text": "The owner SHALL approve once, approve always, or reject, and answer the agent's questions."
+    },
+    {
+     "statementId": "s-o5-1",
+     "text": "The owner SHALL switch agent for the next message and call helper agents."
+    },
+    {
+     "statementId": "s-o5-2",
+     "text": "The owner SHALL switch model in the same chat; a new chat SHALL start with the model used last."
+    },
+    {
+     "statementId": "s-o5-3",
+     "text": "NVIDIA and Kilo models SHALL work through token-proxy so their real keys are not on the server."
+    },
+    {
+     "statementId": "s-o5-4",
+     "text": "token-proxy SHALL be connected to OpenCode as a separate plug-in that can be turned off."
+    },
+    {
+     "statementId": "s-o6-1",
+     "text": "Commands, changed files, to-do list, undo, branch, shorten, terminal, settings, plug-ins and update SHALL each have a control."
+    },
+    {
+     "statementId": "s-o6-2",
+     "text": "Every operation the running server lists SHALL be usable from the app, including ones without their own control."
+    },
+    {
+     "statementId": "s-o6-3",
+     "text": "Delete and settings changes made in the app SHALL ask for confirmation."
+    },
+    {
+     "statementId": "s-o7-1",
+     "text": "The app SHALL show the machine and start, pause, resume it, run commands, work with files and manage ports."
+    },
+    {
+     "statementId": "s-o7-2",
+     "text": "InstaBox control SHALL not depend on OpenCode running."
+    },
+    {
+     "statementId": "s-o7-3",
+     "text": "Every InstaBox operation the account allows SHALL be usable from the app."
+    },
+    {
+     "statementId": "s-o7-4",
+     "text": "Delete, port and settings changes SHALL ask for confirmation; deleting the machine SHALL require typing its name."
+    },
+    {
+     "statementId": "s-o8-1",
+     "text": "The phone SHALL get a notification when a task finishes, fails, or waits for approval or an answer, with the app closed."
+    },
+    {
+     "statementId": "s-o8-2",
+     "text": "The machine SHALL not be paused for idleness while a task is working."
+    },
+    {
+     "statementId": "s-o8-3",
+     "text": "The machine SHALL be left to pause when nothing is working; a task waiting for the owner holds it for at most 30 minutes."
+    },
+    {
+     "statementId": "s-o9-1",
+     "text": "Cooldown, monthly hours used up, and token-proxy waking SHALL be shown in plain words, with no retry loop."
+    },
+    {
+     "statementId": "s-o9-2",
+     "text": "When a model refuses for a limit, the app SHALL say so and offer another model in the same chat."
+    }
+   ]
+  }
+ ],
+ "coverage": [
+  {
+   "facet": "behavior",
+   "status": "planned"
+  }
+ ],
+ "replicationScope": {
+  "scopeId": "05-v1",
+  "description": "0.5 first version",
+  "facets": [
+   "behavior"
+  ],
+  "propertyInventory": [
+   {
+    "propertyId": "p-v1",
+    "facet": "behavior",
+    "subject": "first-version",
+    "dimension": "required behaviour",
+    "requirement": "required",
+    "status": "not-observed",
+    "rationale": "Not built."
+   }
+  ],
+  "completeness": {
+   "status": "incomplete",
+   "assessedAt": "2026-12-23T04:40:00Z",
+   "assessmentMethod": "Nothing exists to observe.",
+   "rationale": "Not built."
+  }
+ }
+}
