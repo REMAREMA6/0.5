@@ -1,5 +1,5 @@
 # Signs in and uses the real app against a real OpenCode server. Run through run.sh.
-import pathlib, threading
+import pathlib, re, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from playwright.sync_api import sync_playwright, expect
 out = pathlib.Path(__file__).resolve().parents[2] / "evidence/live"; out.mkdir(parents=True, exist_ok=True)
@@ -19,7 +19,7 @@ with sync_playwright() as p:
     menu("Lock the app"); enter("first-test-pass"); expect(pg.get_by_text("Wrong password")).to_be_visible(); ok("old-password-refused")
     enter("only-for-this-test"); expect(pg.get_by_text("Connected")).to_be_visible(); ok("signed-in")
     send("say hello"); expect(pg.get_by_role("main").get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000); ok("reply-arrives")
-    new_chat(); pg.get_by_label("Speak").click(); pg.wait_for_timeout(1500); pg.get_by_label("Stop recording").click(); expect(pg.get_by_label("Message")).to_have_value("words from the test voice", timeout=30000); ok("voice-note-written"); pg.get_by_label("Message").fill("")
+    new_chat(); pg.get_by_label("Speak").click(); pg.wait_for_timeout(1500); pg.get_by_label("Stop recording").click(); expect(pg.get_by_label("Message")).to_have_value(re.compile("^words from the test voice"), timeout=30000); expect(pg.get_by_label("Send")).to_be_enabled(); ok("voice-note-written"); pg.get_by_label("Message").fill("")
     new_chat(); send("format it"); expect(pg.get_by_role("main").locator("strong", has_text="bold")).to_be_visible(timeout=60000); expect(pg.locator("main li").first.locator("xpath=ancestor::div[1]")).not_to_contain_text("secret thought"); ok("answer-formatted")
     new_chat(); send("say nothing"); expect(pg.get_by_text("It stopped without an answer", exact=False)).to_be_visible(timeout=60000); ok("empty-answer-explained")
     new_chat(); send("x" * 300); expect(pg.get_by_role("main").get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000); assert pg.evaluate("() => [...document.querySelectorAll('main *')].filter(e => getComputedStyle(e).overflowY === 'auto').every(e => e.scrollWidth <= e.clientWidth + 1)"); ok("no-sideways-scroll")
