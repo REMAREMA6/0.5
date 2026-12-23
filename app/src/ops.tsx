@@ -2,8 +2,8 @@ import { useState } from "react";
 import { changed } from "./changed";
 import api from "./api.json";
 import { SchemaForm, type Schema } from "./SchemaForm";
-import { run } from "./engine";
-import { Button, inputClass, Sheet } from "./ui";
+import { file, run, server } from "./engine";
+import { Button, inputClass, Sheet, toast } from "./ui";
 
 export type Op = { m: string; p: string; s: string; q: string[]; b: Schema | null };
 export const opencodeOps = api.oc as unknown as Op[];
@@ -18,13 +18,37 @@ const find = (op: string) => {
   return (p.startsWith("/v1/") ? instaboxOps : opencodeOps).find((o) => o.m === m && o.p === p);
 };
 
+/** The server takes a file's text as it is, so it has its own form. Open first, so nothing is overwritten unseen. */
+function FileSheet({ title, onClose }: { title: string; onClose: () => void }) {
+  const [path, setPath] = useState("");
+  const [text, setText] = useState<string>();
+  const [answer, setAnswer] = useState("");
+  const fail = (e: Error) => setAnswer(e.message);
+  const open = () => { if (!server.live) return toast("Sample, nothing read"); setAnswer(""); file(path).then(setText, fail); };
+  const save = () => file(path, text).then(() => setAnswer("Saved"), fail);
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <label className="mb-2 block text-sm">path<input className={inputClass} value={path} onChange={(e) => { setPath(e.target.value); setText(undefined); setAnswer(""); }} /></label>
+      <Button disabled={!path} onClick={open}>Open</Button>
+      {text !== undefined && (
+        <>
+          <textarea aria-label="File text" rows={8} className={inputClass + " mt-3 font-mono text-xs"} value={text} onChange={(e) => setText(e.target.value)} />
+          <Button tone="go" onClick={save}>Save</Button>
+        </>
+      )}
+      {answer && <pre role="status" className="mt-3 max-h-64 overflow-auto rounded-lg bg-bg p-3 text-xs">{answer}</pre>}
+    </Sheet>
+  );
+}
+
 export function OpSheet({ title, op, onClose, initial = {}, current }: { title: string; op: string; onClose: () => void; initial?: Record<string, string>; current?: unknown }) {
   const info = find(op);
   const [params, setParams] = useState<Record<string, string>>(initial);
   const [body, setBody] = useState<unknown>(current);
   const bad = op.startsWith("DELETE");
   const [answer, setAnswer] = useState("");
-  const go = () => run(op, params, current === undefined ? body : (changed(current, body) ?? {})).then((a) => (a === null ? onClose() : setAnswer(a)), (e) => setAnswer(e.message));
+  const go = () => run(op, params, current === undefined ? body : (changed(current, body) ?? {})).then((a) => { if (a === null) return onClose(); if (bad) toast("Done"); setAnswer(a); }, (e) => setAnswer(e.message));
+  if (op === "PUT /v1/machines/{id}/files") return <FileSheet title={title} onClose={onClose} />;
   return (
     <Sheet title={title} onClose={onClose}>
       {info?.s && <p className="mb-3 text-sm text-dim">{info.s}</p>}

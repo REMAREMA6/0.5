@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { request, server } from "./engine";
+import { changes, request, server } from "./engine";
 
 export type Row = { label: string; params: Record<string, string> };
 /** Where a list comes from on the real server, and how to read it. */
@@ -29,7 +29,11 @@ export function useLive<T = any>(path?: string) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState("");
   useEffect(() => {
-    if (path && server.live) request<T>("GET", path.replace("{machine}", server.machine)).then(setData, (e: Error) => setError(e.message));
+    if (!path || !server.live) return;
+    const read = () => request<T>("GET", path.replace("{machine}", server.machine)).then((d) => { setData(d); setError(""); }, (e: Error) => setError(e.message));
+    read();
+    changes.addEventListener("change", read);
+    return () => changes.removeEventListener("change", read);
   }, [path]);
   return { data, error };
 }
