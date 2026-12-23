@@ -10,24 +10,23 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
       INSTABOX_KEY: ${{ secrets.INSTABOX_KEY }}
       MACHINE_ID: ${{ secrets.MACHINE_ID }}
       OPENCODE_URL: ${{ secrets.OPENCODE_URL }}
       OPENCODE_PASSWORD: ${{ secrets.OPENCODE_PASSWORD }}
+      PASSWORD_RESET: ${{ secrets.PASSWORD_RESET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check every secret is set
+      - name: Check the needed secrets are set
         run: |
-          for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID APP_PASSWORD INSTABOX_KEY MACHINE_ID OPENCODE_URL OPENCODE_PASSWORD; do
+          for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID INSTABOX_KEY MACHINE_ID OPENCODE_URL; do
             [ -n "${!n}" ] || { echo "Missing secret: $n"; exit 1; }
           done
-          [ ${#APP_PASSWORD} -ge 12 ] || { echo "APP_PASSWORD needs 12 characters or more"; exit 1; }
       - run: cd app && npm install && npm run build
       - name: Deploy
         run: |
-          node -e 'const k=["APP_PASSWORD","INSTABOX_KEY","MACHINE_ID","OPENCODE_URL","OPENCODE_PASSWORD"];require("fs").writeFileSync(process.env.RUNNER_TEMP+"/s.json",JSON.stringify(Object.fromEntries(k.map(n=>[n,process.env[n]]))))'
+          node -e 'const k=["INSTABOX_KEY","MACHINE_ID","OPENCODE_URL","OPENCODE_PASSWORD","PASSWORD_RESET"];require("fs").writeFileSync(process.env.RUNNER_TEMP+"/s.json",JSON.stringify(Object.fromEntries(k.filter(n=>process.env[n]).map(n=>[n,process.env[n]]))))'
           cd gateway && npx -y wrangler@4 deploy --secrets-file "$RUNNER_TEMP/s.json"
