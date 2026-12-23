@@ -16,7 +16,7 @@ function useConfig() {
   const { data, error } = useLive<Config>("/oc/config");
   return { config: data ?? (server.live ? undefined : {}), error };
 }
-const save = (body: unknown) => run("PATCH /config", {}, body).then((a) => a !== null && toast("Saved"), (e) => toast(e.message));
+const save = (body: unknown) => run("PATCH /global/config", {}, body).then((a) => a !== null && toast("Saved"), (e) => toast(e.message));
 
 const settings = configSchema.properties!;
 

@@ -9,5 +9,6 @@ ok rejected
 ok streaming
 ok stopped
 ok past-chats-kept
+ok setting-kept
 ok real-operation-answers
 ok locked
