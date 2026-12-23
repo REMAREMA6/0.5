@@ -24,7 +24,14 @@ with sync_playwright() as p:
     new_chat(); send("go slow"); expect(pg.get_by_text("tick", exact=False).last).to_be_visible(timeout=60000); ok("streaming")
     pg.get_by_label("Stop").click(); expect(pg.get_by_label("Send")).to_be_visible(timeout=30000); ok("stopped")
     pg.reload(); expect(pg.get_by_text("Connected")).to_be_visible(); pg.get_by_label("Menu").click(); expect(pg.locator("nav:visible button").nth(6)).to_be_visible(timeout=30000); ok("past-chats-kept")
-    pg.locator("nav:visible").get_by_role("button", name="OpenCode").click(); pg.get_by_role("button", name="Health", exact=True).click(); pg.get_by_role("button", name="Run").click()
+    def username():
+        pg.get_by_role("tab", name="All settings").click(); pg.get_by_role("button", name="username", exact=True).click()
+        return pg.get_by_role("dialog").get_by_role("textbox", name="username")
+    pg.locator("nav:visible").get_by_role("button", name="OpenCode").click()
+    username().fill("kept-name"); pg.get_by_role("dialog").get_by_role("button", name="Save").click(); expect(pg.get_by_role("status")).to_contain_text("Saved", timeout=30000)
+    pg.reload(); expect(pg.get_by_text("Connected")).to_be_visible(); menu("OpenCode"); expect(username()).to_have_value("kept-name", timeout=30000); ok("setting-kept")
+    pg.get_by_label("Close", exact=True).click(); pg.get_by_role("tab", name="Server", exact=True).click()
+    pg.get_by_role("button", name="Health", exact=True).click(); pg.get_by_role("button", name="Run").click()
     expect(pg.get_by_role("status")).to_contain_text('"healthy": true', timeout=30000); ok("real-operation-answers"); pg.get_by_label("Close", exact=True).click()
     pg.get_by_label("Menu").click(); pg.locator("nav:visible").get_by_role("button", name="Lock the app").click(); expect(pg.get_by_label("Password", exact=True)).to_be_visible(); ok("locked")
     assert not errors, errors
