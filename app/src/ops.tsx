@@ -2,7 +2,7 @@ import { useState } from "react";
 import { changed } from "./changed";
 import api from "./api.json";
 import { SchemaForm, type Schema } from "./SchemaForm";
-import { file, run, server } from "./engine";
+import { changes, exists, file, run, server } from "./engine";
 import { Button, inputClass, Sheet, toast } from "./ui";
 
 export type Op = { m: string; p: string; s: string; q: string[]; b: Schema | null };
@@ -41,6 +41,35 @@ function FileSheet({ title, onClose }: { title: string; onClose: () => void }) {
   );
 }
 
+function UploadSheet({ title, onClose }: { title: string; onClose: () => void }) {
+  const [folder, setFolder] = useState("/data/home");
+  const [picked, setPicked] = useState<File>();
+  const [replace, setReplace] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState("");
+  const target = picked ? `${folder.replace(/\/+$/, "")}/${picked.name}` : "";
+  const reset = () => { setReplace(false); setAnswer(""); };
+  const send = async () => {
+    if (!server.live) return toast("Sample, nothing sent");
+    setBusy(true); setAnswer("");
+    try {
+      if (!replace && await exists(target)) return setReplace(true);
+      await file(target, picked);
+      setReplace(false); setAnswer(`Uploaded to ${target}`);
+      changes.dispatchEvent(new Event("change"));
+    } catch (e) { setAnswer((e as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <label className="mb-2 block text-sm">folder on the server<input className={inputClass} value={folder} onChange={(e) => { setFolder(e.target.value); reset(); }} /></label>
+      <label className="mb-3 block text-sm">file<input type="file" className={inputClass + " py-2"} onChange={(e) => { setPicked(e.target.files?.[0]); reset(); }} /></label>
+      {replace && <p role="alert" className="mb-2 break-all text-sm text-bad">{target} is already there. Replacing it cannot be undone.</p>}
+      <Button tone={replace ? "bad" : "go"} disabled={!picked || !folder || busy} onClick={send}>{busy ? "Sending\u2026" : replace ? "Replace" : "Upload"}</Button>
+      {answer && <p role="status" className="mt-3 break-all text-sm">{answer}</p>}
+    </Sheet>
+  );
+}
+
 export function OpSheet({ title, op, onClose, initial = {}, current }: { title: string; op: string; onClose: () => void; initial?: Record<string, string>; current?: unknown }) {
   const info = find(op);
   const [params, setParams] = useState<Record<string, string>>(initial);
@@ -49,6 +78,7 @@ export function OpSheet({ title, op, onClose, initial = {}, current }: { title: 
   const [answer, setAnswer] = useState("");
   const go = () => run(op, params, current === undefined ? body : (changed(current, body) ?? {})).then((a) => { if (a === null) return onClose(); if (bad) toast("Done"); setAnswer(a); }, (e) => setAnswer(e.message));
   if (op === "PUT /v1/machines/{id}/files") return <FileSheet title={title} onClose={onClose} />;
+  if (op === "POST /v1/machines/{id}/files/upload-url") return <UploadSheet title={title} onClose={onClose} />;
   return (
     <Sheet title={title} onClose={onClose}>
       {info?.s && <p className="mb-3 text-sm text-dim">{info.s}</p>}
