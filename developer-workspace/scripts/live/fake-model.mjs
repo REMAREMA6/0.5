@@ -16,6 +16,6 @@ http.createServer(async (req, res) => {
     for (let i = 0; i < 100 && !res.destroyed; i++) { send({ content: "tick " }); await new Promise((r) => setTimeout(r, 300)); }
     return end("stop");
   }
-  send({ role: "assistant", content: last.role === "tool" ? "The command finished." : "Hello from the test model." });
+  send({ role: "assistant", content: last.role === "tool" ? "The command finished." : text.includes("purple-walrus") ? "I can see the walrus." : "Hello from the test model." });
   end("stop");
 }).listen(4400);
