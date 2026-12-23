@@ -12,7 +12,7 @@ function Rows({ block }: { block: Block }) {
   if (error) return <p role="alert" className="mb-3 break-words text-sm text-bad">{error}</p>;
   if (!rows) return <p className="mb-3 text-sm text-dim">Loading…</p>;
   if (block.from && !rows.length) return <p className="mb-3 text-sm text-dim">Nothing yet.</p>;
-  return <>{rows.map((r) => <div key={r.label} className="mb-3 border-b border-line pb-3"><p className="mb-2 break-all font-mono text-sm">{r.label}</p><Actions actions={block.row!} about={r.label} initial={r.params} /></div>)}</>;
+  return <>{rows.map((r) => <div key={Object.values(r.params)[0] ?? r.label} className="mb-3 border-b border-line pb-3"><p className="mb-2 break-all font-mono text-sm">{r.label}</p><Actions actions={block.row!} about={r.label} initial={r.params} /></div>)}</>;
 }
 
 export function Blocks({ blocks }: { blocks: Block[] }) {

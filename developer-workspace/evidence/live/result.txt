@@ -12,4 +12,5 @@ ok stopped
 ok past-chats-kept
 ok setting-kept
 ok real-operation-answers
+ok mcp-server-added
 ok locked

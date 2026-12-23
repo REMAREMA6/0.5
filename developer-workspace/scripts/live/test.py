@@ -35,6 +35,9 @@ with sync_playwright() as p:
     pg.get_by_label("Close", exact=True).click(); pg.get_by_role("tab", name="Server", exact=True).click()
     pg.get_by_role("button", name="Health", exact=True).click(); pg.get_by_role("button", name="Run").click()
     expect(pg.get_by_role("status")).to_contain_text('"healthy": true', timeout=30000); ok("real-operation-answers"); pg.get_by_label("Close", exact=True).click()
+    pg.get_by_role("tab", name="MCP servers").click(); pg.get_by_role("button", name="Add a server").click(); box = pg.get_by_role("dialog")
+    box.get_by_label("name", exact=True).fill("test-mcp"); box.get_by_text("config").first.click(); box.get_by_label("command", exact=True).fill("true"); box.get_by_role("button", name="Run").click()
+    expect(box.get_by_role("status")).to_contain_text("test-mcp", timeout=60000); ok("mcp-server-added"); box.get_by_label("Close").click()
     pg.get_by_label("Menu").click(); pg.locator("nav:visible").get_by_role("button", name="Lock the app").click(); expect(pg.get_by_label("Password", exact=True)).to_be_visible(); ok("locked")
     assert not errors, errors
     b.close()
