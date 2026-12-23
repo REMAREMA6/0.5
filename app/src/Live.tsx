@@ -57,6 +57,26 @@ function ChangePassword({ onClose }: { onClose: () => void }) {
   );
 }
 
+function Connection({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+  const [now, setNow] = useState<{ opencode: string; token: boolean; instabox: boolean }>();
+  const [link, setLink] = useState("");
+  const [instabox, setInstabox] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => { request<NonNullable<typeof now>>("GET", "/connection").then(setNow, (x) => setError(reason(x))); }, []);
+  return (
+    <Sheet title="Connection" onClose={onClose}>
+      <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); request("POST", "/connection", { link, instabox }).then(() => { toast("Saved"); onSaved(); }, (x) => setError(reason(x))); }}>
+        <p className="break-words text-sm text-dim">OpenCode: {now?.opencode || "not set"}{now?.token ? " (token saved)" : ""}</p>
+        <input aria-label="OpenCode link" type="password" autoComplete="off" placeholder="Private OpenCode link (with ?_token=)" value={link} onChange={(e) => setLink(e.target.value)} className={inputClass} />
+        <p className="text-sm text-dim">InstaBox key: {now?.instabox ? "saved" : "not set"}</p>
+        <input aria-label="InstaBox key" type="password" autoComplete="off" placeholder="InstaBox key" value={instabox} onChange={(e) => setInstabox(e.target.value)} className={inputClass} />
+        <Button tone="go">Save</Button>
+        {error && <p role="alert" className="text-sm text-bad">{error}</p>}
+      </form>
+    </Sheet>
+  );
+}
+
 function Chat({ id, setId, reloadList }: { id: string; setId: (id: string) => void; reloadList: () => void }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [asks, setAsks] = useState<Permission[]>([]);
@@ -164,7 +184,7 @@ function Chat({ id, setId, reloadList }: { id: string; setId: (id: string) => vo
             </div>
           ))}
           {busy && <p className="animate-pulse text-sm text-accent">Working…</p>}
-          {error && <p role="alert" className="break-words text-sm text-bad">{error}</p>}
+          {error && <p role="alert" className="break-words text-sm text-bad">{error.includes("URL is private") ? "Your OpenCode link is private. Open the menu, then Connection, and paste the link." : error}</p>}
           <div ref={end} />
         </div>
       </div>
@@ -199,6 +219,7 @@ export default function Live() {
   const [note, setNote] = useState("");
   const [setup, setSetup] = useState(false);
   const [changing, setChanging] = useState(false);
+  const [linking, setLinking] = useState(false);
 
   const check = useCallback(() => {
     request<{ machine: string }>("GET", "/me").then((me) => { server.machine = me.machine; setOpen(true); }, (e) => { setSetup(e.message.includes('"setup":true')); setOpen(false); });
@@ -222,6 +243,7 @@ export default function Live() {
       <button className={item + " bg-card"} onClick={() => go("chat", "")}>New chat</button>
       <button className={item} onClick={() => go("instabox")}>InstaBox</button>
       <button className={item} onClick={() => go("opencode")}>OpenCode</button>
+      <button className={item} onClick={() => { setDrawer(false); setLinking(true); }}>Connection</button>
       <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}>Change password</button>
       <button className={item} onClick={() => { setDrawer(false); request("POST", "/logout").then(check); }}>Lock the app</button>
       <p className="px-3 pb-1 pt-4 text-xs text-dim">Chats</p>
@@ -230,6 +252,7 @@ export default function Live() {
   );
   return (
     <div className="flex h-full">
+      {linking && <Connection onClose={() => setLinking(false)} onSaved={() => location.reload()} />}
       {changing && <ChangePassword onClose={() => setChanging(false)} />}
       <aside className="hidden md:block">{nav}</aside>
       {drawer && <div className="fixed inset-0 z-20 flex bg-black/60 md:hidden" onClick={() => setDrawer(false)}><div onClick={(e) => e.stopPropagation()}>{nav}</div></div>}

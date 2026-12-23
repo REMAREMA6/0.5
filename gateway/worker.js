@@ -27,7 +27,7 @@ export class Auth {
   constructor(state) { this.state = state; }
   fetch(request) { return this.state.blockConcurrencyWhile(() => this.handle(request)); }
   async handle(request) {
-    const { op, password = "", next = "", reset = "" } = await request.json();
+    const { op, password = "", next = "", reset = "", set } = await request.json();
     const store = this.state.storage;
     let rec = await store.get("owner");
     // A new PASSWORD_RESET value forgets the old password.
@@ -39,6 +39,12 @@ export class Auth {
       await store.put("owner", fresh);
       return json({ key: fresh.key });
     };
+    // The addresses and keys the owner typed into the app. Never sent back to the browser.
+    if (op === "links") {
+      const links = { ...(await store.get("links")), ...set };
+      if (set) await store.put("links", links);
+      return json(links);
+    }
     if (op === "setup") return rec ? json({ error: "A password is already set" }, 409) : save(password);
     if (!rec) return json({ setup: true }, 404);
     if (op === "key") return json({ key: rec.key });
@@ -69,6 +75,14 @@ async function enter(url, answer) {
   const until = String(Date.now() + 30 * DAY);
   const secure = url.protocol === "https:" ? "; Secure" : "";
   return json({ ok: true }, 200, { "set-cookie": `s=${until}.${await sign(until, body.key)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${secure}` });
+}
+
+/** Splits a private link into the address and its token. */
+function readLink(text) {
+  let u;
+  try { u = new URL(text.trim()); } catch { return null; }
+  if (u.protocol !== "https:") return null;
+  return { url: u.origin + u.pathname.replace(/\/$/, ""), token: u.searchParams.get("_token") ?? "" };
 }
 
 async function forward(request, url, headers) {
@@ -111,12 +125,30 @@ export default {
     }
     if (path === "/api/me") return json({ machine: env.MACHINE_ID ?? "" });
 
+    const links = await (await auth(env, { op: "links" })).json();
+    const shown = () => json({ opencode: links.url ?? env.OPENCODE_URL ?? "", token: !!links.token, instabox: !!(links.instabox || env.INSTABOX_KEY) });
+    if (path === "/api/connection" && request.method === "GET") return shown();
+    if (path === "/api/connection" && request.method === "POST") {
+      const { link = "", instabox = "" } = await input();
+      const set = {};
+      if (String(link).trim()) {
+        const read = readLink(String(link));
+        if (!read) return json({ error: "Paste the full https link" }, 400);
+        Object.assign(set, read);
+      }
+      if (String(instabox).trim()) set.instabox = String(instabox).trim();
+      Object.assign(links, await (await auth(env, { op: "links", set })).json());
+      return shown();
+    }
+
     if (path.startsWith("/api/oc/")) {
-      const headers = env.OPENCODE_PASSWORD ? { authorization: "Basic " + btoa("opencode:" + env.OPENCODE_PASSWORD) } : {};
-      return forward(request, env.OPENCODE_URL.replace(/\/$/, "") + path.slice(7) + url.search, headers);
+      const headers = links.token ? { authorization: "Bearer " + links.token } : env.OPENCODE_PASSWORD ? { authorization: "Basic " + btoa("opencode:" + env.OPENCODE_PASSWORD) } : {};
+      return forward(request, (links.url ?? env.OPENCODE_URL).replace(/\/$/, "") + path.slice(7) + url.search, headers);
     }
     if (path.startsWith("/api/ib/v1/")) {
-      const headers = { authorization: "Bearer " + env.INSTABOX_KEY };
+      const key = links.instabox || env.INSTABOX_KEY;
+      if (!key) return json({ error: "Add your InstaBox key: menu, then Connection" }, 400);
+      const headers = { authorization: "Bearer " + key };
       if (request.method !== "GET") headers["idempotency-key"] = crypto.randomUUID();
       if (request.headers.get("x-confirm-delete")) headers["x-confirm-delete"] = request.headers.get("x-confirm-delete");
       return forward(request, "https://api.instabox.sh" + path.slice(7) + url.search, headers);

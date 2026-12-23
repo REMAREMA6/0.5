@@ -60,3 +60,17 @@ test("a reset value lets the owner choose again", async () => {
   assert.equal((await (await call("/api/me", {}, e)).json()).setup, true);
   assert.equal((await post("/api/setup", { password: first }, "", e)).status, 200);
 });
+test("the owner can give the private link and key inside the app", async () => {
+  const e = { ...env, AUTH: memoryAuth(), INSTABOX_KEY: undefined };
+  const c = cookieOf(await post("/api/setup", { password: first }, "", e));
+  assert.equal((await call("/api/ib/v1/machines", { headers: { cookie: c } }, e)).status, 400);
+  assert.equal((await post("/api/connection", { link: "not a link" }, c, e)).status, 400);
+  const saved = await (await post("/api/connection", { link: "https://box.test/?_token=abc", instabox: "ib-test" }, c, e)).json();
+  assert.deepEqual(saved, { opencode: "https://box.test", token: true, instabox: true });
+  await call("/api/oc/session", { headers: { cookie: c } }, e);
+  assert.equal(sent.url, "https://box.test/session");
+  assert.equal(sent.headers.get("authorization"), "Bearer abc");
+  await call("/api/ib/v1/machines", { headers: { cookie: c } }, e);
+  assert.equal(sent.headers.get("authorization"), "Bearer ib-test");
+  assert.equal((await call("/api/connection", {}, e)).status, 401);
+});
