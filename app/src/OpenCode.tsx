@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { run } from "./engine";
+import { removeSaved, run } from "./engine";
 import { changed } from "./changed";
 import { agents, commands } from "./data";
 import { Actions, configSchema, opencodeOps } from "./ops";
@@ -56,10 +56,21 @@ function Entries({ title, items, schema, note, at, from }: { title: string; item
   const shown = server.live && from ? (data === undefined ? [] : from.pick(data).map((r) => r.label)) : items;
   const [open, setOpen] = useState<{ title: string; named: boolean; item: string } | null>(null);
   const keyed = ["agent", "command", "mcp", "provider"].includes(at);
+  const { config } = useConfig();
+  const [removing, setRemoving] = useState("");
+  // Only what is written in the settings can be taken out, so built-in entries get no button.
+  const saved = (item: string) => (keyed ? !!config?.[at]?.[item] : Array.isArray(config?.[at]) && config[at].includes(item));
+  const remove = () => removeSaved(at, removing).then(() => toast("Removed"), (e) => toast(e.message)).finally(() => setRemoving(""));
   return (
     <Card title={title}>
       {note && <p className="mb-3 text-sm text-dim">{note}</p>}
-      {shown.map((i) => <div key={i} className="flex min-h-11 items-center justify-between gap-3 border-b border-line py-1"><span className="font-mono text-sm">{i}</span><Button onClick={() => setOpen({ title: `Edit ${i}`, named: false, item: i.replace(/^\//, "") })}>Edit</Button></div>)}
+      {shown.map((i) => <div key={i} className="flex min-h-11 items-center justify-between gap-3 border-b border-line py-1"><span className="min-w-0 flex-1 break-all font-mono text-sm">{i}</span><Button onClick={() => setOpen({ title: `Edit ${i}`, named: false, item: i.replace(/^\//, "") })}>Edit</Button>{saved(i) && <Button tone="bad" onClick={() => setRemoving(i)}>Remove</Button>}</div>)}
+      {removing && (
+        <Sheet title={`Remove ${removing}`} onClose={() => setRemoving("")}>
+          <p className="mb-2 text-sm text-bad">This takes it out of the saved settings. It cannot be undone.</p>
+          <Button tone="bad" onClick={remove}>Confirm</Button>
+        </Sheet>
+      )}
       <div className="mt-3"><Button onClick={() => setOpen({ title: `New in ${title}`, named: true, item: "" })}>Add</Button></div>
       {open && <Editor title={open.title} named={open.named} schema={schema} onClose={() => setOpen(null)}
         pick={(c) => (keyed ? (open.named ? undefined : c[at]?.[open.item]) : c[at])}
