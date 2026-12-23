@@ -160,12 +160,16 @@ Object.assign(Auth.prototype, {
   async alarm() {
     const store = this.state.storage;
     const watch = (await store.get("watch")) ?? {};
-    const { url, headers } = target(this.env, (await store.get("links")) ?? {});
-    const read = async (path) => { const r = await fetch(url + path, { headers, redirect: "manual" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
-    let busy, waiting;
-    try { [busy, waiting] = await Promise.all([read("/session/status"), read("/permission")]); } catch (error) { await this.note("could not ask the server: " + error.message); }
+    const links = (await store.get("links")) ?? {};
+    // Perch chats are named pc_..., so each task is asked about where it runs.
+    const at = (id) => (id.startsWith("pc_") ? perch(links) : target(this.env, links));
+    const get = async ({ url, headers }, path) => { const r = await fetch(url + path, { headers, redirect: "manual" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
+    const states = new Map();
+    const state = (to) => { if (!states.has(to.url)) states.set(to.url, Promise.all([get(to, "/session/status"), get(to, "/permission")]).catch((error) => this.note("could not ask the server: " + error.message).then(() => []))); return states.get(to.url); };
     const done = [], news = [];
     for (const [id, task] of Object.entries(watch)) {
+      const read = (path) => get(at(id), path);
+      const [busy, waiting] = await state(at(id));
       const title = async () => (await read("/session/" + encodeURIComponent(id)).catch(() => ({}))).title || "Your task";
       if (!busy) {
         if (++task.missed >= 20) { done.push(id); news.push({ title: "Lost contact with the server", body: "Open 0.5 to check on your task.", chat: id }); }
@@ -206,8 +210,15 @@ async function enter(url, answer) {
   return json({ ok: true }, 200, { "set-cookie": `s=${until}.${await sign(until, body.key)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${secure}` });
 }
 
+const up = (port, path, begin) => `up() { curl -s -o /dev/null http://127.0.0.1:${port}${path}; }; up || { ${begin} </dev/null & for i in $(seq 30); do sleep 1; up && break; done; }; up`;
+const ENGINES = {
+  opencode: { port: 4096, saved: (l) => ({ url: l.url, token: l.token }), cmd: up(4096, "", "cd $HOME && nohup opencode serve --hostname 0.0.0.0 --port 4096 >/tmp/opencode-05.log 2>&1") },
+  perch: { port: 4097, saved: (l) => ({ url: l.pcUrl, token: l.pcToken }), cmd: "[ -f $HOME/.05/perch-bridge.mjs ] || exit 3; " + up(4097, "/health", "cd $HOME && nohup node $HOME/.05/perch-bridge.mjs >/tmp/perch-05.log 2>&1") },
+};
+const perch = (links) => ({ url: links.pcUrl ?? "http://127.0.0.1:1", headers: { authorization: "Bearer " + (links.pcToken ?? "") } });
+
 /** Wakes the machine, starts OpenCode if it is not running, and fetches a private link to it. */
-async function start(env, links) {
+async function start(env, links, engine) {
   const key = links.instabox || env.INSTABOX_KEY;
   if (!key) return json({ error: "Add your InstaBox key: menu, then Connection" }, 400);
   const api = async (method, path, body) => {
@@ -228,14 +239,17 @@ async function start(env, links) {
       if (machine.desiredState !== "running") await api("POST", at + "/resume");
       return json({ step: "waking" });
     }
-    const ran = await api("POST", at + "/exec", { cmd: "up() { curl -s -o /dev/null http://127.0.0.1:4096; }; up || { cd $HOME && nohup opencode serve --hostname 0.0.0.0 --port 4096 >/tmp/opencode-05.log 2>&1 </dev/null & for i in $(seq 30); do sleep 1; up && break; done; }; up", timeoutSeconds: 60 });
+    const { port: number, cmd, saved } = ENGINES[engine];
+    const ran = await api("POST", at + "/exec", { cmd, timeoutSeconds: 60 });
+    if (ran.exitCode === 3) return json({ error: "Perch is not set up on this machine yet" }, 400);
     if (ran.exitCode !== 0) return json({ step: "starting" });
-    const works = links.token && (await fetch(links.url + "/session/status", { headers: { authorization: "Bearer " + links.token }, redirect: "manual" })).ok;
+    const link = saved(links);
+    const works = link.token && (await fetch(link.url + "/session/status", { headers: { authorization: "Bearer " + link.token }, redirect: "manual" })).ok;
     if (!works) {
       const { ports } = await api("GET", at + "/ports");
-      if (ports.some((p) => p.port === 4096)) await api("DELETE", at + "/ports/4096");
-      const port = await api("POST", at + "/ports", { port: 4096, access: "private" });
-      await auth(env, { op: "links", set: { url: port.url, token: port.token } });
+      if (ports.some((p) => p.port === number)) await api("DELETE", at + "/ports/" + number);
+      const made = await api("POST", at + "/ports", { port: number, access: "private" });
+      await auth(env, { op: "links", set: engine === "perch" ? { pcUrl: made.url, pcToken: made.token } : { url: made.url, token: made.token } });
     }
     return json({ step: "ready" });
   } catch (e) {
@@ -295,7 +309,15 @@ export default {
       return shown();
     }
 
-    if (path === "/api/start" && request.method === "POST") return start(env, links);
+    if (path === "/api/start" && request.method === "POST") return start(env, links, "opencode");
+    if (path === "/api/pc-start" && request.method === "POST") return start(env, links, "perch");
+    if (path.startsWith("/api/pc/")) {
+      const to = perch(links);
+      const answer = await forward(request, to.url + path.slice(7) + url.search, to.headers);
+      const sent = request.method === "POST" && /^\/api\/pc\/session\/([^/]+)\/prompt_async$/.exec(path);
+      if (sent && answer.ok) await auth(env, { op: "push-watch", set: sent[1] });
+      return answer;
+    }
     if (path === "/api/push/key") return auth(env, { op: "push-key" });
     if (path === "/api/push/last") return auth(env, { op: "push-news" });
     if (path === "/api/push/log") return auth(env, { op: "push-log" });
