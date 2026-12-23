@@ -1,5 +1,6 @@
 import { ArrowUp, Menu, Paperclip, Square, X } from "lucide-react";
 import { partsFor } from "./attach";
+import { answer, Reply } from "./Reply";
 import { turnOnNotifications } from "./notify";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { oc, request, server } from "./engine";
@@ -18,6 +19,11 @@ type Provider = { id: string; name: string; models: Record<string, { name: strin
 const saved = (k: string) => { try { return localStorage.getItem(k) ?? ""; } catch { return ""; } };
 /** The plain message inside an error from the gateway. */
 const reason = (x: Error) => /"error":"([^"]+)"/.exec(x.message)?.[1] ?? x.message;
+/** True when the last turn ended with nothing to read. */
+function silent(messages: Message[]) {
+  const turn = messages.slice(messages.map((m) => m.info.role).lastIndexOf("user") + 1);
+  return turn.length > 0 && turn.every((m) => !m.info.error && !m.parts.some((p) => p.type === "text" && answer(p.text ?? "")));
+}
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* not kept */ } };
 
 function Login({ setup, onDone }: { setup: boolean; onDone: () => void }) {
@@ -154,14 +160,14 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex-1 overflow-auto">
-        <div className="mx-auto grid w-full max-w-3xl content-start gap-3 p-4">
+        <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] content-start gap-3 p-4">
           {!id && <h2 className="py-16 text-center font-display text-3xl">What are we changing today?</h2>}
           {messages.map((m) => (
-            <div key={m.info.id} className={m.info.role === "user" ? "ml-auto max-w-[85%] rounded-2xl bg-card px-4 py-2" : "grid gap-2"}>
-              {m.parts.map((p) => p.synthetic ? null : p.type === "file" ? (p.mime?.startsWith("image/") ? <img key={p.id} src={p.url} alt={p.filename} className="max-h-64 rounded-lg" /> : <p key={p.id} className="flex items-center gap-2 break-all text-sm text-dim"><Paperclip size={14} />{p.filename}</p>) : p.type === "text" ? <p key={p.id} className="whitespace-pre-wrap break-words">{p.text || live[p.id]}</p> : p.type === "tool" ? (
+            <div key={m.info.id} className={m.info.role === "user" ? "ml-auto min-w-0 max-w-[85%] rounded-2xl bg-card px-4 py-2" : "grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2"}>
+              {m.parts.map((p) => p.synthetic ? null : p.type === "file" ? (p.mime?.startsWith("image/") ? <img key={p.id} src={p.url} alt={p.filename} className="max-h-64 rounded-lg" /> : <p key={p.id} className="flex items-center gap-2 break-all text-sm text-dim"><Paperclip size={14} />{p.filename}</p>) : p.type === "text" ? (m.info.role === "user" ? <p key={p.id} className="whitespace-pre-wrap break-words">{p.text}</p> : <Reply key={p.id} text={answer(p.text || live[p.id] || "")} />) : p.type === "tool" ? (
                 <details key={p.id} className="rounded-lg border border-line px-3">
-                  <summary className="min-h-11 cursor-pointer py-3 text-sm text-dim">{p.tool}: {p.state?.title || p.state?.status}</summary>
-                  <pre className="overflow-auto pb-3 text-xs">{JSON.stringify(p.state?.input, null, 2)}{"\n"}{p.state?.output ?? p.state?.error}</pre>
+                  <summary className="min-h-11 cursor-pointer break-all py-3 text-sm text-dim">{p.tool}: {p.state?.title || p.state?.status}</summary>
+                  <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-all pb-3 text-xs">{JSON.stringify(p.state?.input, null, 2)}{"\n"}{p.state?.output ?? p.state?.error}</pre>
                 </details>
               ) : null)}
               {m.info.error?.name === "MessageAbortedError" ? <p className="text-sm text-warn">Stopped.</p> : m.info.error && <p className="text-sm text-warn">{m.info.error.data?.message ?? m.info.error.name}. Your chat is safe: pick another model and send again.</p>}
@@ -188,6 +194,7 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
             </div>
           ))}
           {busy && <p className="animate-pulse text-sm text-accent">Working…</p>}
+          {!busy && !sending && !asks.length && !questions.length && silent(messages) && <p className="text-sm text-warn">It stopped without an answer. Send again, or pick another model.</p>}
           {error && !waiting && <p role="alert" className="break-words text-sm text-bad">{error.includes("URL is private") ? "Not connected yet." : error}</p>}
           <div ref={end} />
         </div>
@@ -276,7 +283,7 @@ export default function Live() {
       <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}>Change password</button>
       <button className={item} onClick={() => { setDrawer(false); request("POST", "/logout").then(check); }}>Lock the app</button>
       <p className="px-3 pb-1 pt-4 text-xs text-dim">Chats</p>
-      {sessions.map((s) => <button key={s.id} className={item} onClick={() => go("chat", s.id)}><span className="truncate">{s.title}</span></button>)}
+      {sessions.map((s) => <button key={s.id} className={item} onClick={() => go("chat", s.id)}><span className="truncate">{answer(s.title)}</span></button>)}
     </nav>
   );
   return (
@@ -288,7 +295,7 @@ export default function Live() {
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex min-h-14 items-center gap-2 px-2">
           <button aria-label="Menu" onClick={() => setDrawer(true)} className="grid size-11 place-items-center md:hidden"><Menu size={20} /></button>
-          <h1 className="min-w-0 flex-1 truncate font-medium">{view === "chat" ? sessions.find((s) => s.id === id)?.title : view === "instabox" ? "InstaBox" : "OpenCode"}</h1>
+          <h1 className="min-w-0 flex-1 truncate font-medium">{view === "chat" ? answer(sessions.find((s) => s.id === id)?.title ?? "") : view === "instabox" ? "InstaBox" : "OpenCode"}</h1>
           <span className={`rounded-full border px-3 py-2 text-xs ${machine === "on" && !coming ? "border-line" : "border-warn text-warn"}`}>{coming || machine === "waking" ? "Waking…" : machine === "on" ? "Connected" : machine === "paused" ? "Paused" : "Not answering"}</span>
         </header>
         {link && view === "chat" && <p role="status" className="mx-4 break-words rounded-xl border border-warn p-3 text-sm">{link}</p>}
