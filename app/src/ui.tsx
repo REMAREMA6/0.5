@@ -6,6 +6,10 @@ export function Button({ children, tone = "plain", onClick, disabled }: { childr
   return <button disabled={disabled} onClick={onClick} className={`min-h-11 rounded-lg border px-4 text-sm disabled:opacity-40 ${tones[tone]}`}>{children}</button>;
 }
 
+export const inputClass = "min-h-11 w-full min-w-0 rounded-lg border border-line bg-bg px-3 text-sm";
+
+export const toast = (text: string) => dispatchEvent(new CustomEvent("toast", { detail: text }));
+
 /** Bottom sheet on a phone, centred box on a PC. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (

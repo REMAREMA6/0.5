@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { Button, inputClass } from "./ui";
+
+export type Schema = { type?: string; enum?: unknown[]; required?: string[]; properties?: Record<string, Schema>; additionalProperties?: Schema; items?: Schema; anyOf?: Schema[] };
+type Props = { schema: Schema; value: unknown; onChange: (v: unknown) => void; name?: string };
+type Obj = Record<string, unknown>;
+
+const kind = (s: Schema) => (s.enum ? s.enum.join(" / ") : s.properties?.type?.enum ? String(s.properties.type.enum[0]) : s.type === "object" ? "detailed" : (s.type ?? "other"));
+
+/** A form for any setting or request body, so new fields show up without new screens. */
+export function SchemaForm({ schema: s, value, onChange, name = "value" }: Props) {
+  const [pick, setPick] = useState(0);
+  const [key, setKey] = useState("");
+  const text = (value as string) ?? "";
+  if (s.anyOf) {
+    const choices = s.anyOf.every((a) => a.enum) ? [...new Set(s.anyOf.flatMap((a) => a.enum!))] : null;
+    if (choices) return <SchemaForm schema={{ enum: choices }} value={value} onChange={onChange} name={name} />;
+    return (
+      <div className="grid gap-2">
+        <select aria-label={`${name}: kind`} className={inputClass} value={pick} onChange={(e) => { setPick(+e.target.value); onChange(undefined); }}>
+          {s.anyOf.map((a, i) => <option key={i} value={i}>{kind(a)}</option>)}
+        </select>
+        <SchemaForm key={pick} schema={s.anyOf[pick]} value={value} onChange={onChange} name={name} />
+      </div>
+    );
+  }
+  if (s.enum || s.type === "boolean") {
+    const options = s.enum ?? [true, false];
+    return (
+      <select aria-label={name} className={inputClass} value={value === undefined ? "" : String(value)} onChange={(e) => onChange(options.find((o) => String(o) === e.target.value))}>
+        <option value="">not set</option>
+        {options.map((o) => <option key={String(o)} value={String(o)}>{o === true ? "yes" : o === false ? "no" : String(o)}</option>)}
+      </select>
+    );
+  }
+  if (s.type === "number" || s.type === "integer")
+    return <input aria-label={name} type="number" className={inputClass} value={(value as number) ?? ""} onChange={(e) => onChange(e.target.value === "" ? undefined : +e.target.value)} />;
+  if (s.type === "string")
+    return ["prompt", "template", "text", "content", "cmd", "command"].includes(name)
+      ? <textarea aria-label={name} rows={3} className={inputClass} value={text} onChange={(e) => onChange(e.target.value)} />
+      : <input aria-label={name} className={inputClass} value={text} onChange={(e) => onChange(e.target.value)} />;
+  if (s.type === "array" && s.items?.type === "string")
+    return <textarea aria-label={name} rows={3} placeholder="One per line" className={inputClass} value={((value as string[]) ?? []).join("\n")} onChange={(e) => onChange(e.target.value.split("\n"))} />;
+  const obj = (value ?? {}) as Obj;
+  const set = (k: string, v: unknown) => onChange({ ...obj, [k]: v });
+  if (s.properties)
+    return (
+      <div className="grid gap-1">
+        {Object.entries(s.properties).map(([k, child]) => {
+          const label = <>{k}{s.required?.includes(k) && <span className="text-warn"> (needed)</span>}</>;
+          const field = <SchemaForm schema={child} value={obj[k]} onChange={(v) => set(k, v)} name={k} />;
+          return child.properties || child.additionalProperties || child.anyOf
+            ? <details key={k} className="rounded-lg border border-line px-3"><summary className="min-h-11 cursor-pointer py-3 text-sm">{label}</summary><div className="pb-3">{field}</div></details>
+            : <label key={k} className="block text-sm">{label}{field}</label>;
+        })}
+      </div>
+    );
+  if (s.additionalProperties)
+    return (
+      <div className="grid gap-2">
+        {Object.keys(obj).map((k) => (
+          <div key={k} className="rounded-lg border border-line p-2">
+            <div className="mb-1 flex items-center justify-between text-sm"><b>{k}</b><button className="min-h-11 px-2 text-bad" onClick={() => { const rest = { ...obj }; delete rest[k]; onChange(rest); }}>Remove</button></div>
+            <SchemaForm schema={s.additionalProperties!} value={obj[k]} onChange={(v) => set(k, v)} name={k} />
+          </div>
+        ))}
+        <div className="flex gap-2">
+          <input aria-label={`${name}: new name`} className={inputClass} placeholder="New name" value={key} onChange={(e) => setKey(e.target.value)} />
+          <Button onClick={() => { if (key) { set(key, undefined); setKey(""); } }}>Add</Button>
+        </div>
+      </div>
+    );
+  return <textarea aria-label={name} rows={3} placeholder="JSON" className={inputClass} value={typeof value === "string" ? value : ""} onChange={(e) => onChange(e.target.value)} />;
+}

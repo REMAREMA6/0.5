@@ -1,6 +1,7 @@
 import { ChevronRight, GitBranch, Undo2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button } from "./ui";
+import { Actions } from "./ops";
+import { Button, toast } from "./ui";
 
 export type Demo = "new" | "running" | "approval" | "question" | "done" | "model-limit" | "stopped" | "rejected";
 
@@ -21,6 +22,7 @@ function Ask({ title, children }: { title: string; children: ReactNode }) {
 
 export function Chat({ demo, setDemo, task }: { demo: Demo; setDemo: (d: Demo) => void; task: string }) {
   const [answer, setAnswer] = useState("");
+  const [undone, setUndone] = useState(false);
   return (
     <div className="mx-auto grid w-full max-w-3xl content-start gap-3 p-4">
       <p className="ml-auto max-w-[85%] rounded-2xl bg-card px-4 py-2">{task}</p>
@@ -44,6 +46,7 @@ export function Chat({ demo, setDemo, task }: { demo: Demo; setDemo: (d: Demo) =
           <div className="grid gap-2">
             {["Under the password box", "At the top of the form"].map((o) => <Button key={o} onClick={() => { setAnswer(o); setDemo("running"); }}>{o}</Button>)}
             <input aria-label="Your own answer" placeholder="Or type your answer" className="min-h-11 rounded-lg border border-line bg-bg px-3" />
+            <Button tone="bad" onClick={() => setDemo("stopped")}>Don't answer</Button>
           </div>
         </Ask>
       )}
@@ -59,10 +62,11 @@ export function Chat({ demo, setDemo, task }: { demo: Demo; setDemo: (d: Demo) =
       {demo === "done" && (
         <>
           <p>Done. An empty password now shows an error, and both tests pass.</p>
-          <div className="flex gap-2 text-dim">
-            <button className="flex min-h-11 items-center gap-1 text-sm"><Undo2 size={16} />Undo this change</button>
-            <button className="flex min-h-11 items-center gap-1 text-sm"><GitBranch size={16} />Branch chat</button>
+          <div className="flex flex-wrap gap-2 text-dim">
+            <button className="flex min-h-11 items-center gap-1 text-sm" onClick={() => { setUndone(!undone); toast(`Sample. Would call POST /session/{sessionID}/${undone ? "unrevert" : "revert"}`); }}><Undo2 size={16} />{undone ? "Bring the change back" : "Undo this change"}</button>
+            <button className="flex min-h-11 items-center gap-1 text-sm" onClick={() => toast("Sample. Would call POST /session/{sessionID}/fork")}><GitBranch size={16} />Branch chat</button>
           </div>
+          <Actions actions={[["Delete this message", "DELETE /session/{sessionID}/message/{messageID}"], ["Edit this message", "PATCH /session/{sessionID}/message/{messageID}/part/{partID}"]]} />
         </>
       )}
     </div>
@@ -77,7 +81,7 @@ export function Changes() {
         <details><summary className="cursor-pointer py-1">src/login.tsx <span className="text-accent">+6</span> <span className="text-bad">−1</span></summary>
           <pre className="overflow-auto rounded-lg bg-bg p-2 text-xs">+ if (!password) return showError()</pre></details>
       </div>
-      <p className="text-dim">Chat is 18% full. <button className="underline">Shorten</button></p>
+      <p className="text-dim">Chat is 18% full. <button className="min-h-11 underline" onClick={() => toast("Sample. Would call POST /session/{sessionID}/summarize")}>Shorten</button></p>
     </div>
   );
 }
