@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { run } from "./engine";
+import { run, server } from "./engine";
+import { useLive } from "./live-data";
 import { Actions, instaboxOps } from "./ops";
 import { instaboxPanels } from "./panels";
 import { Blocks, Tabs } from "./Panels";
@@ -11,10 +12,13 @@ export function InstaBox({ machine, setMachine }: { machine: Machine; setMachine
   const [name, setName] = useState("");
   const close = () => { setDeleting(false); setName(""); };
   const M = "/v1/machines/{id}";
+  const { data: box } = useLive(server.live ? "/ib/v1/machines/{machine}" : undefined);
+  const boxName: string = box?.name ?? "box";
+  const size = box?.spec ? `${box.spec.vcpus} vCPU · ${box.spec.memMiB / 1024} GB · ${box.spec.persistentDiskGiB} GB disk` : server.live ? "" : "4 vCPU · 8 GB · 20 GB disk";
   const overview = (
     <>
-      <Card title="Machine (sample)">
-        <p className="mb-3">{machineText[machine]} · 4 vCPU · 8 GB · 20 GB disk</p>
+      <Card title={server.live ? boxName : "Machine (sample)"}>
+        <p className="mb-3">{machineText[machine]}{size && ` · ${size}`}</p>
         <div className="mb-2 flex flex-wrap gap-2">
           <Button tone="go" disabled={machine === "on"} onClick={() => setMachine("on")}>Start / resume</Button>
           <Button disabled={machine !== "on"} onClick={() => setMachine("paused")}>Pause</Button>
@@ -29,9 +33,9 @@ export function InstaBox({ machine, setMachine }: { machine: Machine; setMachine
       <Card title="Danger"><Button tone="bad" onClick={() => setDeleting(true)}>Delete machine</Button></Card>
       {deleting && (
         <Sheet title="Delete the machine?" onClose={close}>
-          <p className="mb-3 text-sm">Everything on it is lost. Type <b>box</b> to confirm.</p>
+          <p className="mb-3 text-sm">Everything on it is lost. Type <b>{boxName}</b> to confirm.</p>
           <input aria-label="Machine name" value={name} onChange={(e) => setName(e.target.value)} className="mb-3 min-h-11 w-full rounded-lg border border-line bg-bg px-3" />
-          <Button tone="bad" disabled={name !== "box"} onClick={() => { run(`DELETE ${M}`).then((a) => a !== null && toast("Machine deleted"), (e) => toast(e.message)); close(); }}>Delete</Button>
+          <Button tone="bad" disabled={name !== boxName} onClick={() => { run(`DELETE ${M}`).then((a) => a !== null && toast("Machine deleted"), (e) => toast(e.message)); close(); }}>Delete</Button>
         </Sheet>
       )}
     </>
