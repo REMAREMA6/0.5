@@ -3,6 +3,9 @@ ok password-changed
 ok old-password-refused
 ok signed-in
 ok reply-arrives
+ok answer-formatted
+ok empty-answer-explained
+ok no-sideways-scroll
 ok attachment-read
 ok installable
 ok notifications-on
