@@ -1,5 +1,6 @@
 # Signs in and uses the real app against a real OpenCode server. Run through run.sh.
-import pathlib
+import pathlib, threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from playwright.sync_api import sync_playwright, expect
 out = pathlib.Path(__file__).resolve().parents[2] / "evidence/live"; out.mkdir(parents=True, exist_ok=True)
 passed = []
@@ -20,6 +21,21 @@ with sync_playwright() as p:
     send("say hello"); expect(pg.get_by_role("main").get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000); ok("reply-arrives")
     new_chat(); pg.get_by_label("Attach files").set_input_files(files=[{"name": "note.txt", "mimeType": "text/plain", "buffer": b"purple-walrus"}])
     send("what is in the file"); expect(pg.get_by_role("main").get_by_text("I can see the walrus.").last).to_be_visible(timeout=60000); expect(pg.get_by_role("main").get_by_text("note.txt")).to_be_visible(); expect(pg.get_by_role("main").get_by_text("Read tool", exact=False)).to_have_count(0); ok("attachment-read")
+    assert pg.request.get("http://127.0.0.1:4500/manifest.webmanifest").json()["display"] == "standalone" and "showNotification" in pg.request.get("http://127.0.0.1:4500/sw.js").text(); ok("installable")
+    rings = []
+    class Phone(BaseHTTPRequestHandler):
+        def do_POST(self): rings.append(self.headers["authorization"]); self.send_response(201); self.end_headers()
+        def log_message(self, *a): pass
+    phone = HTTPServer(("127.0.0.1", 4700), Phone); threading.Thread(target=phone.serve_forever, daemon=True).start()
+    def news(title):
+        for _ in range(120):
+            got = pg.request.get("http://127.0.0.1:4500/api/push/last").json()
+            if got.get("title") == title: return got
+            pg.wait_for_timeout(500)
+        raise AssertionError(f"no notification: {title}, last {got}, rings {len(rings)}")
+    assert pg.request.post("http://127.0.0.1:4500/api/push/subscribe", data={"endpoint": "http://127.0.0.1:4700/phone"}).ok and rings[0].startswith("vapid t="); ok("notifications-on")
+    new_chat(); send("say hello again"); assert news("Task finished")["chat"].startswith("ses_"); ok("notified-finished")
+    new_chat(); send("remove one more"); news("Needs your approval"); pg.get_by_role("button", name="Allow once").click(); news("Task finished"); ok("notified-approval")
     new_chat(); send("remove the file"); expect(pg.get_by_text("Needs your approval: bash")).to_be_visible(timeout=60000); ok("approval-asked")
     pg.get_by_role("button", name="Allow once").click(); expect(pg.get_by_role("main").get_by_text("The command finished.").last).to_be_visible(timeout=60000); ok("approved-and-ran")
     new_chat(); send("remove it again"); pg.get_by_role("button", name="Reject").click(timeout=60000); expect(pg.get_by_text("Needs your approval")).to_have_count(0); ok("rejected")

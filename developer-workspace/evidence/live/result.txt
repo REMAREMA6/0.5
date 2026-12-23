@@ -4,6 +4,10 @@ ok old-password-refused
 ok signed-in
 ok reply-arrives
 ok attachment-read
+ok installable
+ok notifications-on
+ok notified-finished
+ok notified-approval
 ok approval-asked
 ok approved-and-ran
 ok rejected

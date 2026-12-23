@@ -1,5 +1,6 @@
 import { ArrowUp, Menu, Paperclip, Square, X } from "lucide-react";
 import { partsFor } from "./attach";
+import { turnOnNotifications } from "./notify";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { oc, request, server } from "./engine";
 import { InstaBox } from "./InstaBox";
@@ -223,7 +224,8 @@ export default function Live() {
   const [open, setOpen] = useState<boolean | null>(null);
   const [view, setView] = useState<"chat" | "instabox" | "opencode">("chat");
   const [sessions, setSessions] = useState<Session[]>([]);
-  const [id, setId] = useState("");
+  // A tapped notification opens its chat.
+  const [id, setId] = useState(() => new URLSearchParams(location.search).get("chat") ?? "");
   const [drawer, setDrawer] = useState(false);
   const [machine, setMachine] = useState<Machine>("on");
   const [note, setNote] = useState("");
@@ -269,6 +271,7 @@ export default function Live() {
       <button className={item + " bg-card"} onClick={() => go("chat", "")}>New chat</button>
       <button className={item} onClick={() => go("instabox")}>InstaBox</button>
       <button className={item} onClick={() => go("opencode")}>OpenCode</button>
+      <button className={item} onClick={() => { setDrawer(false); turnOnNotifications().then(() => setNote("Notifications are on"), (e) => setNote(e.message)); }}>Turn on notifications</button>
       <button className={item} onClick={() => { setDrawer(false); setLinking(true); }}>Connection</button>
       <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}>Change password</button>
       <button className={item} onClick={() => { setDrawer(false); request("POST", "/logout").then(check); }}>Lock the app</button>
