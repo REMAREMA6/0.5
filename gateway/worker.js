@@ -257,6 +257,22 @@ async function start(env, links, engine) {
   }
 }
 
+/** Turns a voice note into words with Whisper, on the owner's own Cloudflare account. */
+async function transcribe(request, env) {
+  if (!env.AI) return json({ error: "Voice typing is not set up" }, 503);
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (!bytes.length) return json({ error: "Nothing was recorded" }, 400);
+  if (bytes.length > 10e6) return json({ error: "That recording is too long" }, 413);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  try {
+    const out = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(binary), language: "en", vad_filter: true });
+    return json({ text: (out.text ?? "").trim() });
+  } catch (e) {
+    return json({ error: "Could not write that down: " + String(e.message).slice(0, 150) }, 502);
+  }
+}
+
 async function forward(request, url, headers) {
   const h = new Headers(headers);
   for (const name of ["content-type", "accept"]) if (request.headers.get(name)) h.set(name, request.headers.get(name));
@@ -296,6 +312,7 @@ export default {
       // A wrong current password must not look like being signed out.
       return answer.status === 401 ? json({ error: "Current password is wrong" }, 400) : enter(url, answer);
     }
+    if (path === "/api/transcribe" && request.method === "POST") return transcribe(request, env);
     if (path === "/api/me") return json({ machine: env.MACHINE_ID ?? "" });
 
     const links = await (await auth(env, { op: "links" })).json();
