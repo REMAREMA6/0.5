@@ -1,6 +1,11 @@
 # 0.5: product recommendation (first version)
 
-2026-12-23. Product management agent method (CIRCLES). **Proposed, not approved.**
+2026-12-23. Product management agent method (CIRCLES). **Proposed, not approved**, except the owner's requirement below.
+
+## Owner's requirement
+> I should be able to use my app to operate and make changes to OpenCode that is sitting on InstaBox, and also make changes to InstaBox.
+
+This is not limited to any examples or lists in these documents.
 
 ## C. Situation
 - **Goal:** do real tasks from my phone, in my own app, including what is hard in ChatGPT or Claude, without babysitting it. New product.
@@ -9,53 +14,54 @@
 - **Assumption:** one user (me).
 
 ## I. Who
-Me, on my phone, away from the laptop, wanting a task done on my InstaBox machine. Other parties: InstaBox, the AI model provider, and services reached through token-proxy.
+Me, on my phone, away from the laptop, operating and changing OpenCode and my InstaBox machine. Other parties: InstaBox, the AI model providers, and services reached through token-proxy.
 
 ## R. Need
-"A Claude-like app" is the want. The need (my inference from the owner's words): *hand a task to my own server from my phone, see what it is doing and stop or correct it, and find the result later, without setting anything up each time.*
+"A Claude-like app" is the want. The need: *operate and change my own server from my phone, see what is happening, stop or correct it, and find the result later, without setting anything up each time.*
 
 ## C. Priority
 | Need | How often | Cost if missing | Fits goal |
 |---|---|---|---|
+| Operate and change OpenCode and InstaBox | every session | high: owner's requirement | high |
 | See and steer the work | every task | high: the owner says the app has failed | high |
 | Connect with no setup steps | every session | high | high |
 | Come back without losing work | often | high | high |
 | Reach other services (token-proxy) | some tasks | medium | high |
 | Organise (projects, library) | sometimes | low | low |
 
-**Chosen:** see and steer the work. Connecting comes with it, because nothing works without it. **Cut for now:** organising, and matching Claude feature for feature.
+**Chosen:** operate, change, see and steer. Connecting comes with it, because nothing works without it. **Cut for now:** organising, and matching Claude feature for feature.
 
 ## L. Options
 - **A. Quick win:** chat screen only, on a server I start by hand.
-- **B. Core:** app wakes the server, chats, shows each action, stop, approve, past chats.
-- **C. Later horizon:** close to Claude: projects, library, files panel, voice, several engines.
+- **B. Core:** app operates and changes OpenCode and InstaBox, and shows everything.
+- **C. Later horizon:** close to Claude as well: projects, library, voice, several engines.
 
 ## E. Trade-offs
 | | A | B | C |
 |---|---|---|---|
-| Meets the need | no, setup stays | yes | yes |
+| Meets the need | no | yes | yes |
 | Comfortable on phone | partly | yes | yes |
 | Running cost | free | free | likely hits free limits sooner |
-| Drawback | I would still babysit | more to build and test | long before anything is usable |
+| Drawback | I would still need other screens | much more to build and test; more to protect | long before anything is usable |
 
 ## S. Recommendation: B
 **First version**
 - Installable phone app with a login
-- Wake and connect to the server from the app; show its state
-- New chat and past chats
-- Replies as they are written; each action shown and openable
-- Stop, approve or deny, answer questions
-- Model picker and permission mode
-- Attach a file and download a file
-- token-proxy connected (it is a setting on the server)
+- Operate and make changes to OpenCode on InstaBox
+- Make changes to InstaBox
+- See what is happening, stop, approve and answer
+- Past chats
+- NVIDIA and Kilo models; token-proxy connected
 
-**Later:** projects, library, search, pinned chats, chat/task switch, quick starters, voice button (the phone keyboard can already type by voice), side panel, other engines.
+**Later:** projects, library, search, pinned chats, chat/task switch, quick starters, voice button, other engines.
 
 **Success test:** in the first two weeks, at least 5 real tasks finished from the phone without opening code-server, OpenCode's web screen or the InstaBox dashboard (today: 0).
 
 **Given up:** it will not feel like all of Claude at first.
 
 ## Free limits it must live within (checked 2026-12-23)
+See also [real-world-limits.md](real-world-limits.md).
+
 | Service | Limit | Effect |
 |---|---|---|
 | InstaBox | 1 machine, 4 vCPU / 8 GiB, 20 GiB disk, 100 GiB traffic a month | enough for one user |
@@ -68,12 +74,12 @@ Me, on my phone, away from the laptop, wanting a task done on my InstaBox machin
 
 Sources: https://instabox.sh/docs/account/limits , https://instabox.sh/docs/machines/auto-pause , https://opencode.ai/docs/zen , https://render.com/articles/do-render-apps-sleep-or-have-cold-starts
 
-**Privacy:** big-pickle, the model used in testing, may use chats to improve the model. Recommended default: a free model listed as zero-retention (today DeepSeek V4.1 Flash Free). Never put tokens in a chat.
+**Privacy:** big-pickle, the model used in testing, may use chats to improve the model. Never put tokens in a chat.
 
-**For system design:** InstaBox says an HTTP request to a public port wakes a paused machine. That might remove the need for a separate always-on control service. It needs testing, and a strong password if used.
+**For system design:** InstaBox changes must still work when OpenCode is stopped or broken. InstaBox says an HTTP request to a public port wakes a paused machine; this needs testing, with a strong password if used.
 
 ## Handoff
-- **Approved:** feature list of what Claude's screens show; own front end; OpenCode on InstaBox first; token-proxy stays separate.
-- **Proposed:** everything in this recommendation, and the rules in `rules/product.capture.json`.
+- **Approved:** the owner's requirement above; feature list of what Claude's screens show; own front end; OpenCode on InstaBox first; token-proxy stays separate.
+- **Proposed:** the rest of this recommendation.
 - **Deferred:** the "Later" list.
 - **Open:** approval of the first version; which model may see my data.
