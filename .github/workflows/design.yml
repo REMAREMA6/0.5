@@ -1,0 +1,26 @@
+name: design
+on:
+  push:
+    branches: [design/system]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  build:
+    if: github.event.head_commit.message == 'Add design generator'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npx -y @fission-ai/openspec@2.4.2 init . --tools opencode --scope project
+          python3 _gen/gen.py
+          npx -y @fission-ai/openspec@2.4.2 validate --all --strict
+          python3 _gen/issues.py
+      - run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add openspec .agents
+          git commit -m "System design and outcomes (#4)"
+          git push
