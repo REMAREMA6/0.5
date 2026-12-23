@@ -1,0 +1,22 @@
+name: inventory
+on:
+  push:
+    branches: [docs/coverage]
+    paths: [".github/workflows/inventory.yml"]
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p developer-workspace/evidence/inventory && cd developer-workspace/evidence/inventory
+          curl -sS https://api.instabox.sh/v1/openapi.json > /tmp/ib.json
+          jq -r '.paths|to_entries[]|.key as $p|.value|to_entries[]|select(.key|IN("get","post","put","patch","delete"))|"\(.key|ascii_upcase) \($p) | \(.value.summary//"")"' /tmp/ib.json > instabox-operations.txt
+          curl -sSL https://instabox.sh/llms.txt | head -c 40000 > instabox-docs-index.txt || true
+      - run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add developer-workspace/evidence/inventory
+          git commit -m "InstaBox operation list" && git push

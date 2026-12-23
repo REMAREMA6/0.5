@@ -1,0 +1,197 @@
+GET /.well-known/oauth-authorization-server | OAuth authorization server metadata (RFC 8414).
+GET /.well-known/oauth-protected-resource | OAuth protected resource metadata of the API (RFC 9728).
+GET /.well-known/oauth-protected-resource/mcp | OAuth protected resource metadata of the MCP server (RFC 9728).
+GET /auth/cli/provider-choice | Whether a loopback sign-in that names a provider goes through that provider only.
+GET /auth/cli/start | Native client (loopback) sign-in; open in the user's browser.
+GET /auth/github/callback | GitHub web flow callback; sets the `instabox_session` cookie and redirects to `/`, or for a native client sign-in redirects to its loopback URI.
+GET /auth/github/login | Browser sign-in; redirects to GitHub (web flow with state and PKCE S256), through Better Auth, or to WorkOS's sign-in page when WorkOS is the default.
+GET /auth/google/callback | Google OAuth callback.
+GET /auth/google/complete | Exchange the verified identity for an Instabox session or CLI code.
+GET /auth/google/login | Start Google sign-in through Better Auth, or open WorkOS's sign-in page when WorkOS is the default (docs/workos.md).
+GET /auth/notice | Why the last browser sign-in was refused, once.
+GET /auth/providers | List configured sign-in providers.
+GET /auth/workos/callback | WorkOS callback; sets the `instabox_session` cookie, or for a native client sign-in redirects to its loopback URI.
+GET /auth/workos/login | Open WorkOS's hosted sign-in page, where the person picks GitHub or Google (docs/workos.md).
+GET /oauth/authorize | An app sends the browser here to ask a person for access.
+POST /oauth/register | Register a public client (RFC 7591), for MCP clients.
+POST /oauth/revoke | Revoke a token and with it the whole grant (RFC 7009).
+POST /oauth/token | Trade a code or a refresh token for an access token (RFC 6749).
+GET /v1/app-templates | List released app templates for the workspace.
+POST /v1/auth/agent | Register an agent that has no browser and no person at the keyboard (docs/agent-auth.md).
+GET /v1/auth/agent/claim | What an agent registration asks for, by its user code, for the signed-in person to check before approving.
+POST /v1/auth/agent/claim | Approve or deny an agent registration as the signed-in person.
+POST /v1/auth/agent/token | Poll for the API key of an agent registration.
+POST /v1/auth/cli/authorize | Approve or deny CLI access as the displayed browser account.
+GET /v1/auth/cli/request | Validate a pending CLI sign-in request for account confirmation.
+POST /v1/auth/cli/token | Exchange a native client sign-in code for tokens.
+POST /v1/auth/device | Start a device login (WorkOS CLI Auth when WorkOS is the default, docs/workos.md, else the GitHub device flow, through instabox).
+POST /v1/auth/device/token | Poll for the tokens of a device login.
+POST /v1/auth/logout | Revoke the presented access token and its refresh token.
+POST /v1/auth/refresh | Exchange a refresh token for new tokens.
+GET /v1/exports/{id} | Get an export.
+GET /v1/exports/{id}/download | Download a ready export.
+POST /v1/feedback | File an `instabox feedback` report, which opens the account's support ticket.
+POST /v1/github/webhook | The instabox GitHub App's webhook endpoint (not for clients).
+GET /v1/gpu-queue | List an org's GPU queue entries.
+DELETE /v1/gpu-queue/{id} | Cancel a live GPU queue entry.
+GET /v1/images | Deprecated: GET /v1/snapshots.
+DELETE /v1/images/{id} | Deprecated: DELETE /v1/snapshots/{id}.
+GET /v1/images/{id} | Deprecated: GET /v1/snapshots/{id}.
+GET /v1/images/{id}/files | Deprecated: GET /v1/snapshots/{id}/files.
+POST /v1/invites/redeem | Activate the signed-in account with an invite code.
+GET /v1/keys | List your personal org's API keys (expired ones included, revoked ones not), as `GET /v1/orgs/{id}/keys` for it. Signed-in sessions only.
+POST /v1/keys | Create an API key. Signed-in sessions only; an API key gets 403 permission_denied.
+DELETE /v1/keys/{id} | Revoke one of your personal org's API keys. Signed-in sessions only.
+DELETE /v1/mac-queue/{id} | Cancel a waiting Mac request.
+GET /v1/machines | List the sandboxes of your orgs.
+POST /v1/machines | Create a sandbox.
+DELETE /v1/machines/{id} | Delete a sandbox, its system files and its storage.
+GET /v1/machines/{id} | Get a sandbox.
+PATCH /v1/machines/{id} | Rename, resize (vCPUs, memory, disk) a stopped sandbox, or set its idle pause and metadata.
+POST /v1/machines/{id}/access | Get a Terminal or VNC connection URL and short-lived admission ticket.
+DELETE /v1/machines/{id}/activity-leases/{leaseID} | Release a task's activity lease.
+PUT /v1/machines/{id}/activity-leases/{leaseID} | Keep a task's machine awake for a bounded period.
+GET /v1/machines/{id}/app | Get app preparation status.
+POST /v1/machines/{id}/app/open | Grant private access to the running app.
+POST /v1/machines/{id}/app/retry | Retry preparation of a failed app.
+GET /v1/machines/{id}/connection-info | How to reach the sandbox over SSH. No side effects.
+POST /v1/machines/{id}/connections | Issue a short-lived SSH user certificate for the sandbox.
+POST /v1/machines/{id}/desktop | The state of a running machine's desktop; install or start it.
+DELETE /v1/machines/{id}/desktop/stream | Revoke every desktop link of the machine and end their open sessions.
+POST /v1/machines/{id}/desktop/stream | A short-lived link to watch (or use) the machine's desktop in a browser.
+GET /v1/machines/{id}/desktop/stream/state | Whether a desktop link would connect now, and if not why.
+GET /v1/machines/{id}/desktop/watch | The desktop's status, streamed while the caller's VNC session is open.
+GET /v1/machines/{id}/disk | How full the running sandbox's disks are (/data and /), with a near-full warning.
+POST /v1/machines/{id}/exec | Run a command in the sandbox and return its output.
+GET /v1/machines/{id}/files | Read a file or directory of a running sandbox.
+PUT /v1/machines/{id}/files | Write (upload) a file to a running sandbox.
+GET /v1/machines/{id}/files/content | Download a file's raw bytes from a running sandbox.
+POST /v1/machines/{id}/files/upload-url | Get a short-lived signed URL that uploads one file.
+POST /v1/machines/{id}/fork | Create a copy of a sandbox on its host, without a snapshot.
+GET /v1/machines/{id}/history | The commands run in the sandbox through exec, newest first.
+GET /v1/machines/{id}/history/{execId} | One past command with its stored output.
+GET /v1/machines/{id}/identities | Read a sandbox's machine identity selection and whether its proxy adds the header.
+PUT /v1/machines/{id}/identities | Replace a sandbox's machine identity selection.
+POST /v1/machines/{id}/images | Deprecated: POST /v1/machines/{id}/snapshots.
+GET /v1/machines/{id}/logs | The sandbox's console log and recent operations, to see why it did not boot or is unreachable.
+GET /v1/machines/{id}/metrics | The sandbox's recent CPU, memory, network and disk I/O, one sample per 30 seconds.
+POST /v1/machines/{id}/oom/claim | The OOM kill of a background job's processes (instabox jobs wait).
+POST /v1/machines/{id}/orca-connections | Authorize one WebSocket to the sandbox's Orca runtime.
+POST /v1/machines/{id}/port-agent | Install instabox-port in a running sandbox and rotate its credential.
+GET /v1/machines/{id}/ports | List a sandbox's public ports.
+POST /v1/machines/{id}/ports | Give one HTTP port of a sandbox an HTTPS URL, public or private.
+DELETE /v1/machines/{id}/ports/{port} | Remove a port's public URL and close its active connections.
+GET /v1/machines/{id}/processes | The sandbox's processes, live or as last seen.
+POST /v1/machines/{id}/restore | Put a sandbox's disks back to a snapshot's, in place.
+POST /v1/machines/{id}/resume | Resume a paused sandbox where it left off.
+GET /v1/machines/{id}/secrets | Read a sandbox's Secret selections and delivery status.
+PATCH /v1/machines/{id}/secrets | Replace supplied Secret selections for a sandbox.
+POST /v1/machines/{id}/secrets | Refresh managed Secret delivery in a running sandbox.
+POST /v1/machines/{id}/snapshots | Save a sandbox's system files and storage as a snapshot.
+DELETE /v1/machines/{id}/ssh-tokens | Revoke every SSH token of the sandbox and close their connections.
+GET /v1/machines/{id}/ssh-tokens | List SSH token metadata, including revoked and recently expired tokens.
+POST /v1/machines/{id}/ssh-tokens | Issue an SSH token, for a plain `ssh` command without a key.
+DELETE /v1/machines/{id}/ssh-tokens/{tokenID} | Revoke one SSH token and close its SSH and mosh connections.
+POST /v1/machines/{id}/start | Start a stopped or paused sandbox.
+POST /v1/machines/{id}/stop | Stop a running sandbox (shuts it down; running programs end, files are kept).
+POST /v1/machines/{id}/suspend | Pause a running sandbox, keeping its running programs.
+GET /v1/machines/{id}/terminal | Open a terminal on a running sandbox, over a WebSocket.
+GET /v1/machines/{id}/usage | What the sandbox used over a window, for billing.
+GET /v1/machines/{id}/vault | What the Vault writes into this machine (docs/vault.md).
+POST /v1/machines/{id}/vault | Write the current Vault items into the running machine now.
+GET /v1/machines/{id}/vnc | The desktop of a running machine, over VNC in a WebSocket.
+POST /v1/machines/{id}/wake | Resume an idle-suspended machine before using it.
+GET /v1/me | The signed-in user and the sandbox size they get.
+POST /v1/me/card-check | Open the page that adds a card, for a new account the free plan's card gate holds back.
+DELETE /v1/me/discord | Unlink the signed-in account's Discord account.
+GET /v1/me/discord | The Discord account linked to the signed-in account.
+PUT /v1/me/terms | Record that the signed-in user agreed to a version of the rules of the road.
+GET /v1/oauth/authorize | What the consent page shows for a pending request.
+POST /v1/oauth/authorize | Approve or deny an app's request as the displayed browser account.
+GET /v1/openapi.json | This document as JSON.
+GET /v1/operations/{id} | Get an operation (the progress of a sandbox change).
+GET /v1/orca/keys | Keys that sign Orca runtime assertions. No authentication.
+POST /v1/org-invites/redeem | Join an org with an invite code. Signed-in sessions only.
+GET /v1/orgs | The orgs you belong to, your personal org first.
+POST /v1/orgs | Buy a workspace through Stripe Checkout. Signed-in sessions only.
+POST /v1/orgs/move-personal | Move your personal plan, sandboxes and credits into a new workspace.
+DELETE /v1/orgs/{id} | Delete a workspace. The owner, naming it; signed-in sessions only.
+GET /v1/orgs/{id} | An org you belong to, with its limits and this month's usage.
+PATCH /v1/orgs/{id} | Rename an org. The owner and admins.
+PATCH /v1/orgs/{id}/billing | Set a paid org's spend cap, usage alerts or extra starts. The owner and admins; signed-in sessions only.
+GET /v1/orgs/{id}/billing/change-preview | What moving a subscribed org to another paid plan would charge now. The owner; signed-in sessions only.
+POST /v1/orgs/{id}/billing/checkout | Put an org on a paid plan, its credits first and a card for the rest. The owner; signed-in sessions only.
+POST /v1/orgs/{id}/billing/credits/subscribe | Put an org on a paid plan paid from its credits. The owner; signed-in sessions only.
+POST /v1/orgs/{id}/billing/move-personal | Move your personal plan, sandboxes and credits into a workspace you own.
+POST /v1/orgs/{id}/billing/plan | Move a subscribed org between the paid plans. The owner; signed-in sessions only.
+POST /v1/orgs/{id}/billing/portal | Open the Stripe customer portal (invoices, the card). The owner and admins; signed-in sessions only.
+DELETE /v1/orgs/{id}/billing/subscription | End the org's subscription at the end of the current period. The owner; signed-in sessions only.
+POST /v1/orgs/{id}/billing/subscription/resume | Take back a cancellation before the period ends. The owner; signed-in sessions only.
+GET /v1/orgs/{id}/billing/topup | What a top-up of the org allows, and the card on file it charges. The owner and admins; signed-in sessions only.
+POST /v1/orgs/{id}/billing/topup | Buy credits for an org on Pro, Builder or Team. The owner and admins; signed-in sessions only.
+GET /v1/orgs/{id}/exports | List what you can export from a workspace.
+POST /v1/orgs/{id}/exports | Export a sandbox's or a snapshot's /data.
+GET /v1/orgs/{id}/github/installations | The instabox GitHub App installs linked to an org. The owner and admins; signed-in sessions only.
+DELETE /v1/orgs/{id}/github/installations/{installationId} | Unlink an install of the GitHub App from an org; its jobs then start no boxes. The App stays installed on GitHub, so Connect GitHub can link it again, here or in another workspace. The owner and admins; signed-in sessions only.
+GET /v1/orgs/{id}/github/jobs | The org's GitHub Actions jobs run in CI boxes, with why a job waits or did not start.
+GET /v1/orgs/{id}/github/jobs/{job} | One of the org's GitHub Actions jobs, with where its wait went and its branch, commit and failed step.
+GET /v1/orgs/{id}/github/stats | The org's GitHub Actions jobs of the last 7 days, today included, or of a time range, for the CI page.
+GET /v1/orgs/{id}/identities | List an org's machine identities.
+DELETE /v1/orgs/{id}/identities/{name} | Delete a machine identity and its sandbox selections.
+PUT /v1/orgs/{id}/identities/{name} | Create or replace a machine identity.
+GET /v1/orgs/{id}/invite-code | A paid org's invite code for people outside it. The owner and admins.
+POST /v1/orgs/{id}/invite-code/regenerate | Replace a paid workspace's invite code. The owner and admins.
+GET /v1/orgs/{id}/invites | An org's invites, newest first. The owner and admins.
+POST /v1/orgs/{id}/invites | Email an invite to join the org. The owner and admins.
+DELETE /v1/orgs/{id}/invites/{inviteId} | Revoke an unredeemed invite. The owner and admins.
+POST /v1/orgs/{id}/invites/{inviteId}/resend | Email an open invite again. The owner and admins.
+GET /v1/orgs/{id}/keys | An org's API keys (expired ones included, revoked ones not). The owner and admins (a personal org's owner); signed-in sessions only.
+POST /v1/orgs/{id}/keys | Create an API key of an org. The owner and admins (a personal org's owner); signed-in sessions only.
+DELETE /v1/orgs/{id}/keys/{keyId} | Revoke an org's API key. The owner and admins (a personal org's owner); signed-in sessions only.
+GET /v1/orgs/{id}/members | The members of an org you belong to, the owner first.
+DELETE /v1/orgs/{id}/members/{userId} | Remove a member, or leave (your own user ID).
+PATCH /v1/orgs/{id}/members/{userId} | Change a member's role. The owner and admins.
+GET /v1/orgs/{id}/oauth/apps | The OAuth apps of a workspace. Its owner and admins.
+POST /v1/orgs/{id}/oauth/apps | Register an OAuth app for a workspace. Its owner and admins.
+DELETE /v1/orgs/{id}/oauth/apps/{appId} | Delete an OAuth app and revoke its grants. Its workspace's owner and admins.
+PATCH /v1/orgs/{id}/oauth/apps/{appId} | Edit an OAuth app. Its workspace's owner and admins.
+POST /v1/orgs/{id}/oauth/apps/{appId}/invalidate | Revoke every grant of an OAuth app. Its workspace's owner and admins.
+POST /v1/orgs/{id}/oauth/apps/{appId}/secret | Make a new client secret for a confidential app. Its workspace's owner and admins.
+GET /v1/orgs/{id}/oauth/grants | The apps authorized in a workspace. Every member.
+DELETE /v1/orgs/{id}/oauth/grants/{grantId} | Revoke an app's access to a workspace. The owner, the admins and the person who approved it.
+GET /v1/orgs/{id}/secrets | List an org's Secret metadata, never values.
+POST /v1/orgs/{id}/secrets/import | Atomically create or replace a batch of org Secrets.
+DELETE /v1/orgs/{id}/secrets/{name} | Delete an org Secret and its explicit sandbox grants.
+PUT /v1/orgs/{id}/secrets/{name} | Create or replace an org Secret.
+GET /v1/orgs/{id}/webhooks | List an org's webhook endpoints.
+POST /v1/orgs/{id}/webhooks | Register a webhook endpoint.
+DELETE /v1/orgs/{id}/webhooks/{webhookId} | Delete a webhook endpoint with its pending deliveries and delivery log.
+GET /v1/orgs/{id}/webhooks/{webhookId} | Get a webhook endpoint.
+PATCH /v1/orgs/{id}/webhooks/{webhookId} | Change a webhook endpoint.
+GET /v1/orgs/{id}/webhooks/{webhookId}/deliveries | List an endpoint's deliveries, newest first, with their attempts.
+POST /v1/orgs/{id}/webhooks/{webhookId}/deliveries/{deliveryId}/retry | Send a finished (succeeded or failed) delivery once more.
+POST /v1/orgs/{id}/webhooks/{webhookId}/rotate | Give an endpoint a new signing secret.
+POST /v1/orgs/{id}/webhooks/{webhookId}/test | Queue a `webhook.test` event to an enabled endpoint.
+GET /v1/ports | List the public ports of all your sandboxes.
+GET /v1/sessions | List your active sign-ins (CLI and browser sessions).
+DELETE /v1/sessions/{id} | Sign out one of your sessions (revokes all its tokens).
+GET /v1/snapshots | List the snapshots of your orgs.
+DELETE /v1/snapshots/{id} | Delete a snapshot.
+GET /v1/snapshots/{id} | Get a snapshot of one of your orgs.
+GET /v1/snapshots/{id}/files | Read a file or directory of a snapshot's system files.
+GET /v1/stats | Public figures, such as how many sandboxes are running right now.
+POST /v1/stripe/webhook | Stripe's webhook endpoint (not for clients).
+GET /v1/support/tickets | The signed-in account's support tickets, newest activity first.
+GET /v1/support/tickets/{id} | One of the account's tickets and its messages.
+POST /v1/support/tickets/{id}/close | Close one of the account's tickets.
+POST /v1/support/tickets/{id}/messages | Answer one of the account's open tickets.
+GET /v1/templates | List the templates a sandbox can start from.
+GET /v1/tunnels/{ticket} | WebSocket upgrade proxied to the sandbox's Orca runtime.
+GET /v1/usage | Your storage use, limits, this month's cost and credit balance.
+GET /v1/usage/machines | Compute, disk and egress use and list price by sandbox over a window, deleted sandboxes included.
+GET /v1/vault | The caller's Vault items, by name. Sign-in sessions only.
+POST /v1/vault/import | Atomically import environment variables into the per-user Vault.
+DELETE /v1/vault/{name} | Delete a Vault item. Sign-in sessions only.
+PATCH /v1/vault/{name} | Change a Vault item's selector without resending its value. Sign-in sessions only.
+PUT /v1/vault/{name} | Create or replace a Vault item. Sign-in sessions only.
+POST /v1/vault/{name}/export | Recover one retained legacy item as a private JSON download.
