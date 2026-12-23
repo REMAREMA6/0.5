@@ -75,7 +75,7 @@ function Connection({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
   );
 }
 
-function Chat({ id, setId, reloadList }: { id: string; setId: (id: string) => void; reloadList: () => void }) {
+function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: string) => void; reloadList: () => void; waiting: boolean }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [asks, setAsks] = useState<Permission[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -182,7 +182,7 @@ function Chat({ id, setId, reloadList }: { id: string; setId: (id: string) => vo
             </div>
           ))}
           {busy && <p className="animate-pulse text-sm text-accent">Working…</p>}
-          {error && <p role="alert" className="break-words text-sm text-bad">{error.includes("URL is private") ? "Not connected yet." : error}</p>}
+          {error && !waiting && <p role="alert" className="break-words text-sm text-bad">{error.includes("URL is private") ? "Not connected yet." : error}</p>}
           <div ref={end} />
         </div>
       </div>
@@ -244,6 +244,7 @@ export default function Live() {
   useEffect(() => { if (open) reloadList(); }, [open, reloadList]);
   useEffect(() => { const on = (e: Event) => { setNote((e as CustomEvent).detail); setTimeout(() => setNote(""), 6000); }; addEventListener("toast", on); return () => removeEventListener("toast", on); }, []);
 
+  const coming = link.endsWith("…");
   if (open === null) return null;
   if (!open) return <Login key={String(setup)} setup={setup} onDone={check} />;
 
@@ -273,12 +274,12 @@ export default function Live() {
         <header className="flex min-h-14 items-center gap-2 px-2">
           <button aria-label="Menu" onClick={() => setDrawer(true)} className="grid size-11 place-items-center md:hidden"><Menu size={20} /></button>
           <h1 className="min-w-0 flex-1 truncate font-medium">{view === "chat" ? sessions.find((s) => s.id === id)?.title : view === "instabox" ? "InstaBox" : "OpenCode"}</h1>
-          <span className={`rounded-full border px-3 py-2 text-xs ${machine === "on" ? "border-line" : "border-warn text-warn"}`}>{machine === "on" ? "Connected" : machine === "waking" ? "Waking…" : machine === "paused" ? "Paused" : "Not answering"}</span>
+          <span className={`rounded-full border px-3 py-2 text-xs ${machine === "on" && !coming ? "border-line" : "border-warn text-warn"}`}>{coming || machine === "waking" ? "Waking…" : machine === "on" ? "Connected" : machine === "paused" ? "Paused" : "Not answering"}</span>
         </header>
         {link && view === "chat" && <p role="status" className="mx-4 break-words rounded-xl border border-warn p-3 text-sm">{link}</p>}
         {!link && machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm">The server is not answering.<Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
         {note && <p role="status" className="mx-4 break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
-        {view === "chat" && <Chat key={round} id={id} setId={setId} reloadList={reloadList} />}
+        {view === "chat" && <Chat key={round} id={id} setId={setId} reloadList={reloadList} waiting={!!link} />}
         {view === "instabox" && <InstaBox machine={machine} setMachine={(m) => act(m === "paused" ? "suspend" : "resume")} />}
         {view === "opencode" && <OpenCode />}
       </main>
