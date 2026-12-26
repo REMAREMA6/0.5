@@ -26,8 +26,10 @@ export function Mic({ setText, onBusy, onError }: { setText: (change: (now: stri
 
   async function write(audio: Blob) {
     const r = await fetch("/api/transcribe", { method: "POST", body: audio, credentials: "same-origin" });
-    const out = await r.json().catch(() => ({})) as { text?: string; error?: string };
+    const out = await r.json().catch(() => ({})) as { text?: string; error?: string; note?: string };
     if (!r.ok) throw new Error(out.error || "Could not write that down. Say it again.");
+    // Words still arrive when Groq fails, but say so.
+    if (out.note && !gone.current) onError(`${out.note}. Cloudflare wrote this instead.`);
     return out.text ?? "";
   }
 
