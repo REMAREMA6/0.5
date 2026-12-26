@@ -11,6 +11,8 @@ const WHERE: Record<string, [string, string]> = {
   github: ["https://github.com/settings/applications/new", "New OAuth App"],
   google: ["https://console.cloud.google.com/apis/credentials", "Create credentials → OAuth client ID → Web application"],
 };
+/** Every permission GitHub offers an OAuth app. */
+const FULL: Record<string, string> = { github: "repo workflow write:packages delete:packages admin:org admin:public_key admin:repo_hook admin:org_hook gist notifications user delete_repo write:discussion admin:enterprise read:audit_log codespace copilot project admin:gpg_key admin:ssh_signing_key" };
 const reason = (x: Error) => /"error":"([^"]+)"/.exec(x.message)?.[1] ?? x.message;
 const act = (body: unknown) => request<{ url?: string }>("POST", "/connections", body);
 
@@ -27,6 +29,12 @@ function Setup({ service, onSaved, onError }: { service: OAuth; onSaved: () => v
       {field("clientId", "Client ID")}
       {field("clientSecret", "Client secret", "password")}
       {service.slug ? field("slug", "Integration URL slug") : field("scope", "Permissions (scopes)")}
+      {FULL[service.id] && (
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="checkbox" className="size-5" checked={data.scope === FULL[service.id]} onChange={(e) => setData({ ...data, scope: e.target.checked ? FULL[service.id] : service.scope })} />
+          Full access, including deleting repositories
+        </label>
+      )}
       <Button tone="go">Save</Button>
     </form>
   );
