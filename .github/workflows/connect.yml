@@ -22,7 +22,7 @@ jobs:
           for f in developer-workspace/scripts/one_off*.py; do
             if [ -f "$f" ]; then python3 "$f" && git rm -q "$f"; fi
           done
-      - run: node --test gateway/test.mjs
+      - run: node --test gateway/test.mjs gateway/connect.test.mjs
       - run: cd app && npm install && npm run build
       - run: mkdir /tmp/oc && cd /tmp/oc && npm i opencode-ai@1.19.6
       - run: pip install playwright && playwright install --with-deps chromium

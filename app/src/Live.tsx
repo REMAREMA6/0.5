@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { engine, oc, request, server, type Engine } from "./engine";
 import { Perch } from "./Perch";
 import { InstaBox } from "./InstaBox";
+import { Connections } from "./Connections";
 import { OpenCode } from "./OpenCode";
 import type { Machine } from "./Screens";
 import { Button, inputClass, Sheet, toast } from "./ui";
@@ -73,11 +74,11 @@ function Connection({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
   const [error, setError] = useState("");
   useEffect(() => { request<NonNullable<typeof now>>("GET", "/connection").then(setNow, (x) => setError(reason(x))); }, []);
   return (
-    <Sheet title="Connection" onClose={onClose}>
+    <Sheet title="InstaBox key" onClose={onClose}>
       <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); request("POST", "/connection", { instabox }).then(() => { toast("Saved"); onSaved(); }, (x) => setError(reason(x))); }}>
         <p className="break-words text-sm text-dim">0.5 wakes your machine, starts OpenCode and connects by itself. It only needs the key.</p>
         <p className="text-sm text-dim">InstaBox key: {now?.instabox ? "saved" : "not set"}</p>
-        <input aria-label="InstaBox key" type="password" autoComplete="off" placeholder="InstaBox proxy key" value={instabox} onChange={(e) => setInstabox(e.target.value)} className={inputClass} />
+        <input aria-label="InstaBox key" type="password" autoComplete="off" placeholder="InstaBox API key" value={instabox} onChange={(e) => setInstabox(e.target.value)} className={inputClass} />
         <Button tone="go">Save</Button>
         {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       </form>
@@ -255,6 +256,8 @@ export default function Live() {
   const [setup, setSetup] = useState(false);
   const [changing, setChanging] = useState(false);
   const [linking, setLinking] = useState(false);
+  // Back from a service's sign-in page: open Connections and say how it went.
+  const [connecting, setConnecting] = useState(() => /[?&]connect(ed|_error)=/.test(location.search));
 
   const check = useCallback(() => {
     request<{ machine: string }>("GET", "/me").then((me) => { server.machine = me.machine; setOpen(true); }, (e) => { setSetup(e.message.includes('"setup":true')); setOpen(false); });
@@ -299,7 +302,8 @@ export default function Live() {
       <button className={item} onClick={() => go("instabox")}>InstaBox</button>
       <button className={item} onClick={() => go(using)}>{using === "perch" ? "Perch" : "OpenCode"} settings</button>
       <button className={item} onClick={() => { setDrawer(false); turnOnNotifications().then(() => setNote("Notifications are on"), (e) => setNote(e.message)); }}>Turn on notifications</button>
-      <button className={item} onClick={() => { setDrawer(false); setLinking(true); }}>Connection</button>
+      <button className={item} onClick={() => { setDrawer(false); setLinking(true); }}>InstaBox key</button>
+      <button className={item} onClick={() => { setDrawer(false); setConnecting(true); }}>Connections</button>
       <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}>Change password</button>
       <button className={item} onClick={() => { setDrawer(false); request("POST", "/logout").then(check); }}>Lock the app</button>
       <p className="px-3 pb-1 pt-4 text-xs text-dim">Chats</p>
@@ -309,6 +313,7 @@ export default function Live() {
   return (
     <div className="flex h-full">
       {linking && <Connection onClose={() => setLinking(false)} onSaved={() => location.reload()} />}
+      {connecting && <Connections onClose={() => { setConnecting(false); history.replaceState(null, "", "/"); }} />}
       {changing && <ChangePassword onClose={() => setChanging(false)} />}
       <aside className="hidden md:block">{nav}</aside>
       {drawer && <div className="fixed inset-0 z-20 flex bg-black/60 md:hidden" onClick={() => setDrawer(false)}><div onClick={(e) => e.stopPropagation()}>{nav}</div></div>}

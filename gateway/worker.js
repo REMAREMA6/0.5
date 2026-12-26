@@ -1,6 +1,7 @@
 // The door between the app and the server: checks the password, then passes requests to OpenCode and InstaBox.
 // Secrets (set by the owner, never in the repo): INSTABOX_KEY, MACHINE_ID, OPENCODE_URL, OPENCODE_PASSWORD.
 // The app password is chosen in the app on first open. Only a salted hash of it is kept.
+import { connections, handOver, newKey, use } from "./connect.js";
 const DAY = 86400000;
 const enc = new TextEncoder();
 const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -63,8 +64,10 @@ export class Auth {
   constructor(state, env) { this.state = state; this.env = env ?? {}; }
   fetch(request) { return this.state.blockConcurrencyWhile(() => this.handle(request)); }
   async handle(request) {
-    const { op, password = "", next = "", reset = "", set } = await request.json();
+    const input = await request.json();
+    const { op, password = "", next = "", reset = "", set } = input;
     const store = this.state.storage;
+    if (op === "connections") return connections(store, input);
     if (op.startsWith("push-")) return this.push(op, set);
     let rec = await store.get("owner");
     // A new PASSWORD_RESET value forgets the old password.
@@ -218,7 +221,7 @@ const ENGINES = {
 const perch = (links) => ({ url: links.pcUrl ?? "http://127.0.0.1:1", headers: { authorization: "Bearer " + (links.pcToken ?? "") } });
 
 /** Wakes the machine, starts OpenCode if it is not running, and fetches a private link to it. */
-async function start(env, links, engine) {
+async function start(env, links, engine, origin) {
   const key = links.instabox || env.INSTABOX_KEY;
   if (!key) return json({ error: "Add your InstaBox key: menu, then Connection" }, 400);
   const api = async (method, path, body) => {
@@ -240,6 +243,11 @@ async function start(env, links, engine) {
       return json({ step: "waking" });
     }
     const { port: number, cmd, saved } = ENGINES[engine];
+    const agent = links.agent ?? newKey();
+    if (!links.agent) await auth(env, { op: "links", set: { agent } });
+    const { oauth, keys } = await (await auth(env, { op: "connections", act: "list", origin })).json();
+    // Written before the engine starts, so it reads the instructions. A failure here must not stop the chat.
+    await api("POST", at + "/exec", { cmd: handOver(origin, agent, [...oauth.filter((c) => c.connected), ...keys].map((c) => c.id)), timeoutSeconds: 30 }).catch(() => {});
     const ran = await api("POST", at + "/exec", { cmd, timeoutSeconds: 60 });
     if (ran.exitCode === 3) return json({ error: "Perch is not set up on this machine yet" }, 400);
     if (ran.exitCode !== 0) return json({ step: "starting" });
@@ -297,6 +305,21 @@ export default {
     const origin = request.headers.get("origin");
     if (origin && origin !== url.origin) return json({ error: "wrong origin" }, 403);
     const input = async () => (await request.json().catch(() => ({}))) ?? {};
+    const conn = (body) => auth(env, { op: "connections", origin: url.origin, ...body });
+
+    // The server comes with its own key, not the owner's cookie.
+    if (path.startsWith("/api/use/")) {
+      const { agent } = await (await auth(env, { op: "links" })).json();
+      if (!agent || !same(request.headers.get("authorization") ?? "", "Bearer " + agent)) return json({ error: "wrong key" }, 401);
+      return use(request, url, conn);
+    }
+    // The service sends the browser back here. The cookie is not sent on that trip, so the one-time state proves it.
+    const back = /^\/api\/connect\/([a-z]+)\/callback$/.exec(path);
+    if (back && request.method === "GET") {
+      const answer = await conn({ act: "finish", name: back[1], data: { code: url.searchParams.get("code"), state: url.searchParams.get("state") } });
+      const said = answer.ok ? "connected=" + back[1] : "connect_error=" + encodeURIComponent((await answer.json()).error);
+      return new Response(null, { status: 302, headers: { location: "/?" + said } });
+    }
 
     if (request.method === "POST" && (path === "/api/setup" || path === "/api/login")) {
       const { password = "" } = await input();
@@ -326,8 +349,14 @@ export default {
       return shown();
     }
 
-    if (path === "/api/start" && request.method === "POST") return start(env, links, "opencode");
-    if (path === "/api/pc-start" && request.method === "POST") return start(env, links, "perch");
+    if (path === "/api/connections" && request.method === "GET") return conn({ act: "list" });
+    if (path === "/api/connections" && request.method === "POST") {
+      const { act, name, data } = await input();
+      return ["app", "key", "remove", "begin"].includes(act) ? conn({ act, name, data }) : json({ error: "not found" }, 404);
+    }
+
+    if (path === "/api/start" && request.method === "POST") return start(env, links, "opencode", url.origin);
+    if (path === "/api/pc-start" && request.method === "POST") return start(env, links, "perch", url.origin);
     if (path.startsWith("/api/pc/")) {
       const to = perch(links);
       const answer = await forward(request, to.url + path.slice(7) + url.search, to.headers);
