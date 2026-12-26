@@ -1,0 +1,36 @@
+# Nothing goes live unless this passes: every test, the build, and every button pressed in a real browser.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  everything:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: node --test gateway/test.mjs gateway/connect.test.mjs
+      - run: cd app && npm install && npm run build
+      - run: mkdir /tmp/oc && cd /tmp/oc && npm i opencode-ai@1.19.6
+      - run: pip install playwright && playwright install --with-deps chromium
+      - name: Use the real app, then press every button
+        run: bash developer-workspace/scripts/live/run.sh /tmp/oc/node_modules/.bin/opencode
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            developer-workspace/evidence/live
+            developer-workspace/evidence/clicks

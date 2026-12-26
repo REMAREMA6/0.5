@@ -12,6 +12,10 @@ http.createServer(async (req, res) => {
   res.writeHead(200, { "content-type": "text/event-stream" });
   const send = (delta, finish = null) => res.write(`data: ${JSON.stringify({ id: "x", object: "chat.completion.chunk", created: 0, model: "test", choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`);
   const end = (finish) => { send({}, finish); res.end("data: [DONE]\n\n"); };
+  if (tools && last.role === "user" && text.includes("ask me")) {
+    send({ role: "assistant", tool_calls: [{ index: 0, id: "q1", type: "function", function: { name: "question", arguments: JSON.stringify({ questions: [{ header: "Colour", question: "Which colour?", options: [{ label: "Blue", description: "Blue" }, { label: "Red", description: "Red" }] }] }) } }] });
+    return end("tool_calls");
+  }
   if (tools && last.role === "user" && text.includes("remove")) {
     send({ role: "assistant", tool_calls: [{ index: 0, id: "c1", type: "function", function: { name: "bash", arguments: JSON.stringify({ command: "rm -f nothing-here.txt", description: "Remove a file" }) } }] });
     return end("tool_calls");

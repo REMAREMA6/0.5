@@ -81,7 +81,7 @@ export function SchemaForm({ schema: s, value, onChange, name = "value" }: Props
         ))}
         <div className="flex gap-2">
           <input aria-label={`${name}: new name`} className={inputClass} placeholder="New name" value={key} onChange={(e) => setKey(e.target.value)} />
-          <Button onClick={() => { if (key) { set(key, undefined); setKey(""); } }}>Add</Button>
+          <Button disabled={!key} onClick={() => { set(key, undefined); setKey(""); }}>Add</Button>
         </div>
       </div>
     );

@@ -115,7 +115,7 @@ export function OpSheet({ title, op, onClose, initial = {}, current }: { title: 
   const [body, setBody] = useState<unknown>(current ?? (inBody.length ? Object.fromEntries(inBody) : undefined));
   // The machine and the team are known already; anything else named in the address gets a box.
   const own = /^\S+ \/v1\/(machines|orgs)\/\{id\}/.test(op);
-  const fields = [...new Set([...[...op.matchAll(/\{(\w+)\}/g)].map((x) => x[1]), ...(info?.q ?? [])])].filter((q) => !(own && q === "id"));
+  const fields = [...new Set([...[...op.replace(/\*$/, "{path}").matchAll(/\{(\w+)\}/g)].map((x) => x[1]), ...(info?.q ?? [])])].filter((q) => !(own && q === "id"));
   const bad = op.startsWith("DELETE");
   const [answer, setAnswer] = useState("");
   const go = () => run(op, params, current === undefined ? (info?.b ? (body ?? {}) : body) : (changed(current, body) ?? {})).then((a) => { if (a === null) return onClose(); if (bad) toast("Done"); setAnswer(a); }, (e) => setAnswer(plainly(e.message)));
