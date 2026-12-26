@@ -265,17 +265,36 @@ async function start(env, links, engine, origin) {
   }
 }
 
-/** Turns a voice note into words with Whisper, on the owner's own Cloudflare account. */
+/** Whisper on Groq, with the key the owner saved in Connections under the name "groq". */
+async function groqWords(key, bytes, type) {
+  const form = new FormData();
+  const ending = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "webm";
+  form.append("file", new Blob([bytes], { type }), "voice." + ending);
+  form.append("model", "whisper-large-v3-turbo");
+  form.append("language", "en");
+  const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { authorization: "Bearer " + key }, body: form, signal: AbortSignal.timeout(30000) });
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok || typeof out.text !== "string") throw new Error(out.error?.message || `refused (${r.status})`);
+  return out.text.trim();
+}
+
+/** Turns a voice note into words: Groq when its key is saved, otherwise (or if Groq fails) the owner's own Cloudflare account. */
 async function transcribe(request, env) {
-  if (!env.AI) return json({ error: "Voice typing is not set up" }, 503);
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (!bytes.length) return json({ error: "Nothing was recorded" }, 400);
   if (bytes.length > 10e6) return json({ error: "That recording is too long" }, 413);
+  const saved = await auth(env, { op: "connections", act: "token", name: "groq" });
+  let note;
+  if (saved.ok) {
+    try { return json({ text: await groqWords((await saved.json()).token, bytes, request.headers.get("content-type") || "audio/webm") }); }
+    catch (e) { note = "Groq did not work: " + String(e.message).slice(0, 150); }
+  }
+  if (!env.AI) return json({ error: note ?? "Voice typing is not set up" }, 503);
   let binary = "";
   for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
   try {
     const out = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(binary), language: "en", vad_filter: true });
-    return json({ text: (out.text ?? "").trim() });
+    return json({ text: (out.text ?? "").trim(), note });
   } catch (e) {
     return json({ error: "Could not write that down: " + String(e.message).slice(0, 150) }, 502);
   }

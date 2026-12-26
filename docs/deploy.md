@@ -30,3 +30,7 @@ On every push, against a real OpenCode 1.19.6 and a stand-in model: password, ch
 On the real server: chat, running a command, approval, stop, pause and wake, the menu lists, and saving a setting.
 
 Not tested on the real server: most other buttons that change things. Not built: phone notifications.
+
+## Voice
+
+Save a Groq key under Connections, "Other services, by key", with the name `groq`, and the mic uses Groq Whisper. Without it, or if Groq fails, Cloudflare Whisper is used.
