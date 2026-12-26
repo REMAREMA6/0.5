@@ -39,7 +39,7 @@ export function Perch({ onOpen, onChanged }: { onOpen: (id: string) => void; onC
         </div>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); run(words(command.replace(/^\s*perch\s+/, ""))); }}>
           <input aria-label="Perch command" value={command} onChange={(e) => setCommand(e.target.value)} placeholder="skills new my-skill" autoCapitalize="none" className={inputClass} />
-          <Button tone="go" disabled={busy}>Run</Button>
+          <Button tone="go" disabled={busy || !command.trim()}>Run</Button>
         </form>
         {output && <pre aria-label="Output" className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-bg p-3 text-xs">{output}</pre>}
       </Card>
