@@ -71,3 +71,19 @@ test("an expired token is refreshed before use", async () => {
   assert.equal(sent[1].url, "https://gmail.googleapis.com/gmail/v1/users/me/profile");
   assert.equal(sent[1].headers.get("authorization"), "Bearer NEW");
 });
+test("voice goes to Groq when its key is saved, and to Cloudflare if Groq fails", async () => {
+  env.AI = { run: async () => ({ text: "from cloudflare" }) };
+  const say = async () => (await call("/api/transcribe", { method: "POST", headers: { cookie, "content-type": "audio/webm" }, body: "sound" })).json();
+  assert.equal((await say()).text, "from cloudflare");
+  await act({ act: "key", data: { name: "groq", base: "https://api.groq.com/openai/v1", key: "GROQKEY" } });
+  answer = () => ({ text: " from groq " });
+  sent.length = 0;
+  assert.deepEqual(await say(), { text: "from groq" });
+  assert.equal(sent[0].url, "https://api.groq.com/openai/v1/audio/transcriptions");
+  assert.equal(sent[0].headers.authorization, "Bearer GROQKEY");
+  assert.equal(sent[0].body.get("model"), "whisper-large-v3-turbo");
+  answer = () => ({ error: { message: "bad key" } });
+  const back = await say();
+  assert.equal(back.text, "from cloudflare");
+  assert.match(back.note, /bad key/);
+});
