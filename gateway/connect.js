@@ -56,6 +56,7 @@ export async function connections(store, { act, origin, name = "", data = {} }) 
   if (act === "begin") {
     const c = all[name];
     if (!provider || !c?.clientId) return reply({ error: "Add the app's ID and secret first" }, 400);
+    if (typeof data.scope === "string" && data.scope.trim()) { c.scope = data.scope.trim(); await keep(); }
     const state = random(), verifier = random();
     await store.put("pending", { state, verifier, name, until: Date.now() + 600000 });
     const url = new URL(provider.auth.replace("{slug}", c.slug));

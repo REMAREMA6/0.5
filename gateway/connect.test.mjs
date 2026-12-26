@@ -28,6 +28,9 @@ test("sign-in: a wrong state is refused, the right one stores the token once", a
   const q = new URL(url).searchParams;
   assert.equal(q.get("redirect_uri"), "https://app.test/api/connect/github/callback");
   assert.ok(q.get("code_challenge"));
+  const picked = await (await act({ act: "begin", name: "github", data: { scope: "repo delete_repo" } })).json();
+  assert.equal(new URL(picked.url).searchParams.get("scope"), "repo delete_repo");
+  q.set("state", new URL(picked.url).searchParams.get("state"));
   assert.match((await call("/api/connect/github/callback?code=c&state=wrong")).headers.get("location"), /connect_error/);
   answer = () => ({ access_token: "GHTOKEN" });
   const good = "/api/connect/github/callback?code=c&state=" + q.get("state");
