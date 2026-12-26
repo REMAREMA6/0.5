@@ -66,11 +66,11 @@ export async function run(op: string, params: Record<string, string> = {}, body?
     const { orgs } = await request<{ orgs: { id: string }[] }>("GET", "/ib/v1/orgs");
     params = { ...params, id: orgs[0]?.id ?? "" };
   }
-  const path = template.replace(/\{(\w+)\}/g, (_, name) => {
+  const path = template.replace(/\*$/, "{path}").replace(/\{(\w+)\}/g, (_, name) => {
     used.add(name);
     const value = params[name] || (name === "id" && template.startsWith("/v1/machines/") ? server.machine : "");
     if (!value) throw new Error(`Fill in ${name}`);
-    return encodeURIComponent(value);
+    return template.endsWith("*") && name === "path" ? value.split("/").map(encodeURIComponent).join("/") : encodeURIComponent(value);
   });
   const query = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && !used.has(k))).toString();
   const headers: Record<string, string> = method === "DELETE" && /^\/v1\/machines\/\{id\}$/.test(template) ? { "x-confirm-delete": server.machine } : {};

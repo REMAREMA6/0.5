@@ -89,7 +89,7 @@ function Connection({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
 /** "take_the_wheel" reads as "Take the wheel". */
 const title = (name: string) => (name.charAt(0).toUpperCase() + name.slice(1)).replace(/_/g, " ");
 
-function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: string) => void; reloadList: () => void; waiting: boolean }) {
+function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: string; setId: (id: string) => void; reloadList: () => void; waiting: boolean }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [asks, setAsks] = useState<Permission[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -132,7 +132,8 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
   useEffect(() => {
     oc<typeof agents>("GET", "/agent").then(setAgents, fail);
     oc<{ providers: Provider[] }>("GET", "/config/providers").then((r) => setProviders(r.providers), fail);
-  }, []);
+    // round goes up when the server becomes ready: read everything again, but keep what is being typed.
+  }, [round]);
   useEffect(() => { latest.current = load; load(); }, [load]);
   // One event stream for the whole chat screen. Words arrive as "delta" events before they are saved.
   useEffect(() => {
@@ -145,7 +146,7 @@ function Chat({ id, setId, reloadList, waiting }: { id: string; setId: (id: stri
     };
     events.onopen = () => { setError(""); latest.current(); };
     return () => { events.close(); clearTimeout(timer); };
-  }, [reloadList]);
+  }, [reloadList, round]);
   useEffect(() => { end.current?.scrollIntoView(); }, [messages, asks, questions, live]);
 
   const [files, setFiles] = useState<File[]>([]);
@@ -325,8 +326,8 @@ export default function Live() {
         </header>
         {link && view === "chat" && <p role="status" className="mx-4 break-words rounded-xl border border-warn p-3 text-sm">{link}</p>}
         {!link && machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm">The server is not answering.<Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
-        {note && <p role="status" className="mx-4 break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
-        {view === "chat" && <Chat key={using + round} id={id} setId={setId} reloadList={reloadList} waiting={!!link} />}
+        {note && <p role="status" className="fixed inset-x-3 top-3 z-40 mx-auto max-w-md break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
+        {view === "chat" && <Chat key={using} round={round} id={id} setId={setId} reloadList={reloadList} waiting={!!link} />}
         {view === "instabox" && <InstaBox machine={machine} setMachine={(m) => act(m === "paused" ? "suspend" : "resume")} />}
         {view === "opencode" && <OpenCode />}
         {view === "perch" && <Perch onOpen={(chat) => go("chat", chat)} onChanged={reloadList} />}
