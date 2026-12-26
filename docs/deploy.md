@@ -5,7 +5,9 @@ The app is a Cloudflare Worker (`gateway/worker.js`) that keeps the password and
 ## Using it
 
 1. Open your app and choose a password (8 characters or more). Whoever opens it first chooses it.
-2. Menu, then **Connection**: paste your InstaBox proxy key.
+2. Menu, then **InstaBox key**: paste your InstaBox API key.
+
+Menu, then **Connections**: connect Cloudflare, Vercel, GitHub and Google, or save a key for another service. They stay on Cloudflare; the server asks 0.5 to make each call.
 3. From then on, opening the app wakes the server, starts OpenCode and connects.
 
 Change the password under Menu, **Change password**. If you forget it, set the Worker variable `PASSWORD_RESET` to a new word and deploy again.
