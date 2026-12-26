@@ -12,7 +12,7 @@ const WHERE: Record<string, [string, string]> = {
   google: ["https://console.cloud.google.com/apis/credentials", "Create credentials → OAuth client ID → Web application"],
 };
 /** Every permission GitHub offers an OAuth app. */
-const FULL: Record<string, string> = { github: "repo workflow write:packages delete:packages admin:org admin:public_key admin:repo_hook admin:org_hook gist notifications user delete_repo write:discussion admin:enterprise audit_log codespace copilot project admin:gpg_key admin:ssh_signing_key" };
+const FULL: Record<string, string> = { github: "repo workflow write:packages delete:packages admin:org admin:public_key admin:repo_hook admin:org_hook gist notifications user delete_repo write:discussion admin:enterprise read:audit_log codespace copilot project admin:gpg_key admin:ssh_signing_key" };
 const reason = (x: Error) => /"error":"([^"]+)"/.exec(x.message)?.[1] ?? x.message;
 const act = (body: unknown) => request<{ url?: string }>("POST", "/connections", body);
 
