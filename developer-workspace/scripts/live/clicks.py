@@ -174,7 +174,7 @@ def flows():
     send("say hello"); expect(main.get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000)
     trash = pg.get_by_role("button", name="Delete chat", exact=True)
     press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Close"), "chat > Delete chat > Close"); expect(trash).to_be_visible()
-    press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Confirm"), "chat > Delete chat > Confirm"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(timeout=30000); expect(trash).to_have_count(0)
+    press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Confirm"), "chat > Delete chat > Confirm"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(timeout=30000); expect(trash).to_have_count(0); pg.wait_for_timeout(2000); expect(pg.get_by_role("alert")).to_have_count(0); expect(main.get_by_text("Hello from the test model.")).to_have_count(0)
     found.update(["chat > Delete chat", "chat > sheet Delete chat > Close", "chat > sheet Delete chat > Confirm"])
     # InstaBox key.
     home(); menu("InstaBox key"); dialog().get_by_label("InstaBox key").fill("test-key"); press(dialog().get_by_role("button", name="Save"), "InstaBox key > Save"); expect(pg.get_by_text("Connected", exact=True)).to_be_visible(timeout=30000)
