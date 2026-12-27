@@ -4,7 +4,8 @@ import { GithubScopes } from "./GithubScopes";
 import { Button, inputClass, Sheet } from "./ui";
 
 type OAuth = { id: string; label: string; callback: string; slug: boolean; scope: string; ready: boolean; connected: boolean };
-type List = { oauth: OAuth[]; keys: { id: string; base: string }[] };
+type Model = { id: string; label: string; get: string; saved: boolean };
+type List = { oauth: OAuth[]; keys: { id: string; base: string }[]; models: Model[] };
 
 const WHERE: Record<string, [string, string]> = {
   cloudflare: ["https://dash.cloudflare.com/?to=/:account/oauth-clients", "Manage account → OAuth clients → Create client"],
@@ -33,6 +34,26 @@ function Setup({ service, onSaved, onError }: { service: OAuth; onSaved: () => v
   );
 }
 
+function ModelKey({ model, onChange, onError }: { model: Model; onChange: () => void; onError: (e: string) => void }) {
+  const [key, setKey] = useState("");
+  const [saving, setSaving] = useState(false);
+  const send = (body: unknown) => { setSaving(true); act(body).then(() => { setKey(""); onError(""); onChange(); }, (x) => onError(reason(x))).finally(() => setSaving(false)); };
+  return (
+    <section aria-label={model.label} className="rounded-xl border border-line p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <b className="flex-1 text-sm">{model.label}{model.saved && <span className="ml-2 font-normal text-accent">Saved</span>}</b>
+        {model.saved ? <Button tone="bad" disabled={saving} onClick={() => send({ act: "remove", name: model.id })}>Remove</Button> : <a className="text-sm underline" href={model.get} target="_blank" rel="noreferrer">Get a key</a>}
+      </div>
+      {!model.saved && (
+        <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); send({ act: "key", data: { name: model.id, key } }); }}>
+          <input aria-label={`${model.label} key`} type="password" autoComplete="off" placeholder="Key" value={key} onChange={(e) => setKey(e.target.value)} className={inputClass + " min-w-0 flex-1"} />
+          <Button tone="go" disabled={saving || !key.trim()}>{saving ? "Saving…" : "Save"}</Button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export function Connections({ onClose }: { onClose: () => void }) {
   const [list, setList] = useState<List>();
   const [setting, setSetting] = useState("");
@@ -48,6 +69,10 @@ export function Connections({ onClose }: { onClose: () => void }) {
       {picking && <GithubScopes saved={picking.scope} onBack={() => setPicking(undefined)} onContinue={(scope) => connect(picking.id, scope)} />}
       <div className={picking ? "hidden" : "grid gap-3"}>
         {error && <p role="alert" className="break-words text-sm text-bad">{error}</p>}
+        <h3 className="text-sm font-medium">Models</h3>
+        {list?.models.map((m) => <ModelKey key={m.id} model={m} onChange={load} onError={setError} />)}
+        {list?.models.some((m) => m.id === "groq") && <p className="text-xs text-dim">The Groq key also writes your voice notes.</p>}
+        <h3 className="mt-2 text-sm font-medium">Sign-ins</h3>
         {list?.oauth.map((s) => (
           <section key={s.id} aria-label={s.label} className="rounded-xl border border-line p-3">
             <div className="flex flex-wrap items-center gap-2">

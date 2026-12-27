@@ -8,6 +8,19 @@ export const PROVIDERS = {
   google: { label: "Google", auth: "https://accounts.google.com/o/oauth2/v2/auth", token: "https://oauth2.googleapis.com/token", api: "https://www.googleapis.com", hosts: ".googleapis.com", scope: "https://www.googleapis.com/auth/drive", pkce: true, extra: { access_type: "offline", prompt: "consent" } },
 };
 
+// Model providers. Their addresses are fixed here, so only the key is asked for, once, for chat and voice alike.
+// "as" is what OpenCode calls the provider.
+export const MODELS = {
+  // Go serves three styles of model under one address; upstream() picks the right one by the request.
+  "opencode-go": { label: "OpenCode Go", as: "opencode-go", base: "https://opencode.ai/inference/go", get: "https://opencode.ai/auth", own: true },
+  nvidia: { label: "NVIDIA", as: "nvidia", base: "https://integrate.api.nvidia.com/v1", get: "https://build.nvidia.com/settings/api-keys" },
+  kilo: { label: "Kilo", as: "kilo", base: "https://api.kilo.ai/api/gateway", get: "https://app.kilo.ai" },
+  groq: { label: "Groq", as: "groq", base: "https://api.groq.com/openai/v1", get: "https://console.groq.com/keys" },
+  gemini: { label: "Gemini", as: "google", base: "https://generativelanguage.googleapis.com/v1beta", get: "https://aistudio.google.com/apikey", header: "x-goog-api-key" },
+};
+
+const upstream = (path) => (path.startsWith("/messages") ? ["/anthropic/v1", "x-api-key"] : path.startsWith("/models/") ? ["/google/v1beta", "x-goog-api-key"] : ["/openai/v1", ""]);
+
 const enc = new TextEncoder();
 const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const challenge = async (verifier) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(verifier))))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -30,7 +43,8 @@ export async function connections(store, { act, origin, name = "", data = {} }) 
   if (act === "list") {
     return reply({
       oauth: Object.entries(PROVIDERS).map(([id, p]) => ({ id, label: p.label, callback: callback(origin, id), slug: !!p.slug, scope: all[id]?.scope ?? p.scope, ready: !!all[id]?.clientId, connected: !!all[id]?.tokens })),
-      keys: Object.entries(all).filter(([, c]) => c.key).map(([id, c]) => ({ id, base: c.base })),
+      keys: Object.entries(all).filter(([id, c]) => c.key && !MODELS[id]).map(([id, c]) => ({ id, base: c.base })),
+      models: Object.entries(MODELS).map(([id, m]) => ({ id, label: m.label, get: m.get, saved: !!all[id]?.key })),
     });
   }
   if (act === "app") {
@@ -44,7 +58,7 @@ export async function connections(store, { act, origin, name = "", data = {} }) 
   if (act === "key") {
     const id = String(data.name ?? "").trim().toLowerCase(), key = String(data.key ?? "").trim();
     let base;
-    try { base = new URL(String(data.base ?? "").trim()); } catch { return reply({ error: "That address is not valid" }, 400); }
+    try { base = new URL(MODELS[id]?.base ?? String(data.base ?? "").trim()); } catch { return reply({ error: "That address is not valid" }, 400); }
     if (!/^[a-z0-9-]{1,40}$/.test(id) || PROVIDERS[id]) return reply({ error: "Use a different name: small letters, numbers and dashes" }, 400);
     if (base.protocol !== "https:" || !key) return reply({ error: "Give an https address and a key" }, 400);
     all[id] = { base: base.origin + base.pathname.replace(/\/$/, ""), key };
@@ -85,7 +99,7 @@ export async function connections(store, { act, origin, name = "", data = {} }) 
   }
   if (act === "token") {
     const c = all[name];
-    if (c?.key) return reply({ token: c.key, base: c.base });
+    if (c?.key) return reply({ token: c.key, base: MODELS[name]?.base ?? c.base, header: MODELS[name]?.header, own: MODELS[name]?.own });
     if (!provider || !c?.tokens) return reply({ error: `${name} is not connected. Connect it in 0.5 under Connections.` }, 404);
     let t = c.tokens;
     if (t.until && t.until < Date.now() + 60000) {
@@ -107,20 +121,46 @@ export async function use(request, url, ask) {
   const [, name, rest = "/"] = found;
   const answer = await ask({ act: "token", name });
   if (!answer.ok) return answer;
-  const { token, base, hosts } = await answer.json();
-  let path = rest, root = base;
+  const { token, base, hosts, header: fixed, own } = await answer.json();
+  let path = rest, root = base, header = fixed;
+  if (own) { const [prefix, signs] = upstream(rest); path = prefix + rest; header = signs; }
   // Google has many hosts: /api/use/google/gmail.googleapis.com/gmail/v1/...
   const host = hosts && /^\/([a-z0-9-]+(?:\.[a-z0-9-]+)*)(\/.*)?$/.exec(rest);
   if (host && host[1].endsWith(hosts)) { root = "https://" + host[1]; path = host[2] ?? "/"; }
   const to = new URL(root + path + url.search);
   if (to.origin !== new URL(root).origin) return reply({ error: "wrong host" }, 400);
-  const headers = new Headers({ authorization: "Bearer " + token, "user-agent": "0.5" });
-  for (const h of ["content-type", "accept", "x-github-api-version", "idempotency-key", "x-goog-user-project", "range"]) if (request.headers.get(h)) headers.set(h, request.headers.get(h));
+  const headers = new Headers({ "user-agent": "0.5", ...(header ? { [header]: token } : { authorization: "Bearer " + token }) });
+  for (const h of [...(own ? ["user-agent", "anthropic-version", "anthropic-beta", ...[...request.headers.keys()].filter((k) => k.startsWith("x-opencode-") || k.startsWith("x-session-"))] : []), "content-type", "accept", "x-github-api-version", "idempotency-key", "x-goog-user-project", "range"]) if (request.headers.get(h)) headers.set(h, request.headers.get(h));
   const body = ["GET", "HEAD"].includes(request.method) ? undefined : await request.arrayBuffer();
   const r = await fetch(to.href, { method: request.method, headers, body, redirect: "manual" });
   const out = new Headers({ "cache-control": "no-store" });
   for (const h of ["content-type", "location", "link", "content-range"]) if (r.headers.get(h)) out.set(h, r.headers.get(h));
   return new Response(r.body, { status: r.status, headers: out });
+}
+
+/**
+ * Puts the saved model providers into OpenCode, pointed back here, so the real keys never reach the server.
+ * It only writes when something differs, and not while a task runs, because OpenCode reloads after a change.
+ */
+export async function giveModels(engine, origin, agentKey, saved) {
+  const ask = async (path, method = "GET", body) => {
+    const r = await fetch(engine.url + path, { method, headers: { ...engine.headers, "content-type": "application/json" }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error(`OpenCode refused (${r.status})`);
+    return r.json();
+  };
+  const now = await ask("/global/config");
+  const off = new Set(now.disabled_providers ?? []), provider = {};
+  for (const [id, m] of Object.entries(MODELS)) {
+    const has = now.provider?.[m.as]?.options ?? {}, baseURL = `${origin}/api/use/${id}`, ours = has.baseURL === baseURL;
+    if (!saved.includes(id)) { if (ours) off.add(m.as); continue; }
+    off.delete(m.as);
+    // Gemini's library signs with its own header, so the server's key is also given the usual way.
+    if (!ours || has.apiKey !== agentKey) provider[m.as] = { options: { baseURL, apiKey: agentKey, ...(m.header || m.own ? { headers: { authorization: "Bearer " + agentKey } } : {}) } };
+  }
+  const disabled = [...off];
+  if (!Object.keys(provider).length && String(disabled) === String(now.disabled_providers ?? [])) return;
+  if (Object.keys(await ask("/session/status")).length) return;
+  await ask("/global/config", "PATCH", { provider, disabled_providers: disabled });
 }
 
 /** Leaves the server the address, its agent key and how to use them, where OpenCode reads its standing instructions. */
