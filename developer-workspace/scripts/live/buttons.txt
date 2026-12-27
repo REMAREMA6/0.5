@@ -1008,9 +1008,12 @@ Perch settings > Skills
 Perch settings > Usage
 Perch settings > typed command > Run
 chat > Always allow
+chat > Delete chat
 chat > Don't answer
 chat > Remove attachment
 chat > a question's answer
+chat > sheet Delete chat > Close
+chat > sheet Delete chat > Confirm
 menu > Change password
 menu > Connections
 menu > InstaBox
