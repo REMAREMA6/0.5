@@ -56,6 +56,8 @@ def inside_sheet(where):
     """Every button in an open sheet, then the one that does the work."""
     sheet = pg.get_by_role("dialog").last
     title = sheet.get_attribute("aria-label").split(":")[0]
+    # A sheet that looks something up at once has its own buttons only when the answer is in.
+    expect(sheet.get_by_role("button", name="Working\u2026")).to_have_count(0, timeout=60000)
     # "Add" wants a name first.
     for box in sheet.get_by_label(re.compile(": new name$")).all():
         if box.is_visible(): box.fill("test")
