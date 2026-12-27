@@ -5,6 +5,8 @@ Connections > Cloudflare > Reconnect
 Connections > Cloudflare > Remove
 Connections > Cloudflare > Save
 Connections > Cloudflare > Set up
+Connections > Gemini > Remove
+Connections > Gemini > Save
 Connections > GitHub > Back
 Connections > GitHub > Connect
 Connections > GitHub > Continue
@@ -18,6 +20,14 @@ Connections > Google > Reconnect
 Connections > Google > Remove
 Connections > Google > Save
 Connections > Google > Set up
+Connections > Groq > Remove
+Connections > Groq > Save
+Connections > Kilo > Remove
+Connections > Kilo > Save
+Connections > NVIDIA > Remove
+Connections > NVIDIA > Save
+Connections > OpenCode Go > Remove
+Connections > OpenCode Go > Save
 Connections > Vercel > Connect
 Connections > Vercel > Reconnect
 Connections > Vercel > Remove
@@ -918,14 +928,30 @@ OpenCode settings > Providers > sheet Connect with a key > Close
 OpenCode settings > Providers > sheet Connect with a key > Run
 OpenCode settings > Providers > sheet Edit fake > Close
 OpenCode settings > Providers > sheet Edit fake > Save
+OpenCode settings > Providers > sheet Edit google > Close
+OpenCode settings > Providers > sheet Edit google > Save
+OpenCode settings > Providers > sheet Edit groq > Close
+OpenCode settings > Providers > sheet Edit groq > Save
+OpenCode settings > Providers > sheet Edit kilo > Close
+OpenCode settings > Providers > sheet Edit kilo > Save
+OpenCode settings > Providers > sheet Edit nvidia > Close
+OpenCode settings > Providers > sheet Edit nvidia > Save
 OpenCode settings > Providers > sheet List > Close
 OpenCode settings > Providers > sheet List > Run
 OpenCode settings > Providers > sheet New in Provider settings > Close
 OpenCode settings > Providers > sheet New in Provider settings > Save
 OpenCode settings > Providers > sheet Remove fake > Close
 OpenCode settings > Providers > sheet Remove fake > Confirm
+OpenCode settings > Providers > sheet Remove google > Close
+OpenCode settings > Providers > sheet Remove google > Confirm
+OpenCode settings > Providers > sheet Remove groq > Close
+OpenCode settings > Providers > sheet Remove groq > Confirm
 OpenCode settings > Providers > sheet Remove key > Close
 OpenCode settings > Providers > sheet Remove key > Confirm
+OpenCode settings > Providers > sheet Remove kilo > Close
+OpenCode settings > Providers > sheet Remove kilo > Confirm
+OpenCode settings > Providers > sheet Remove nvidia > Close
+OpenCode settings > Providers > sheet Remove nvidia > Confirm
 OpenCode settings > Providers > sheet Set key > Close
 OpenCode settings > Providers > sheet Set key > Run
 OpenCode settings > Providers > sheet Sign in > Close
