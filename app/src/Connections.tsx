@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { request } from "./engine";
 import { GithubScopes } from "./GithubScopes";
-import { Button, inputClass, Sheet } from "./ui";
+import { Button, inputClass, Sheet, Twice } from "./ui";
 
 type OAuth = { id: string; label: string; callback: string; slug: boolean; scope: string; ready: boolean; connected: boolean };
 type Model = { id: string; label: string; get: string; saved: boolean };
@@ -19,12 +19,12 @@ const act = (body: unknown) => request<{ url?: string }>("POST", "/connections",
 function Setup({ service, onSaved, onError }: { service: OAuth; onSaved: () => void; onError: (e: string) => void }) {
   const [data, setData] = useState({ clientId: "", clientSecret: "", slug: "", scope: service.scope });
   const field = (key: keyof typeof data, label: string, type = "text") => (
-    <input aria-label={`${service.label} ${label}`} type={type} autoComplete="off" placeholder={label} value={data[key]} onChange={(e) => setData({ ...data, [key]: e.target.value })} className={inputClass} />
+    <label className="block text-sm">{label}<input aria-label={`${service.label} ${label}`} type={type} autoComplete="off" value={data[key]} onChange={(e) => setData({ ...data, [key]: e.target.value })} className={inputClass} /></label>
   );
   const [link, how] = WHERE[service.id];
   return (
     <form className="mt-2 grid gap-2" onSubmit={(e) => { e.preventDefault(); act({ act: "app", name: service.id, data }).then(onSaved, (x) => onError(reason(x))); }}>
-      <p className="text-sm text-dim">Once only: <a className="underline" href={link} target="_blank" rel="noreferrer">{how}</a>, with this redirect URL:</p>
+      <p className="text-sm text-dim">Once only: <a className="inline-block py-2 underline" href={link} target="_blank" rel="noreferrer">{how}</a>, with this redirect URL:</p>
       <p className="select-all break-all rounded-lg border border-line p-2 text-xs">{service.callback}</p>
       {field("clientId", "Client ID")}
       {field("clientSecret", "Client secret", "password")}
@@ -42,11 +42,11 @@ function ModelKey({ model, onChange, onError }: { model: Model; onChange: () => 
     <section aria-label={model.label} className="rounded-xl border border-line p-3">
       <div className="flex flex-wrap items-center gap-2">
         <b className="flex-1 text-sm">{model.label}{model.saved && <span className="ml-2 font-normal text-accent">Saved</span>}</b>
-        {model.saved ? <Button tone="bad" disabled={saving} onClick={() => send({ act: "remove", name: model.id })}>Remove</Button> : <a className="text-sm underline" href={model.get} target="_blank" rel="noreferrer">Get a key</a>}
+        {model.saved ? <Twice disabled={saving} onClick={() => send({ act: "remove", name: model.id })}>Remove</Twice> : <a className="inline-flex min-h-11 items-center text-sm underline" href={model.get} target="_blank" rel="noreferrer">Get a key</a>}
       </div>
       {!model.saved && (
-        <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); send({ act: "key", data: { name: model.id, key } }); }}>
-          <input aria-label={`${model.label} key`} type="password" autoComplete="off" placeholder="Key" value={key} onChange={(e) => setKey(e.target.value)} className={inputClass + " min-w-0 flex-1"} />
+        <form className="mt-2 flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); send({ act: "key", data: { name: model.id, key } }); }}>
+          <label className="block min-w-0 flex-1 text-sm">Key<input aria-label={`${model.label} key`} type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} className={inputClass} /></label>
           <Button tone="go" disabled={saving || !key.trim()}>{saving ? "Saving…" : "Save"}</Button>
         </form>
       )}
@@ -78,7 +78,7 @@ export function Connections({ onClose }: { onClose: () => void }) {
             <div className="flex flex-wrap items-center gap-2">
               <b className="flex-1 text-sm">{s.label}{s.connected && <span className="ml-2 font-normal text-accent">Connected</span>}</b>
               {s.ready && <Button tone={s.connected ? "plain" : "go"} onClick={() => (s.id === "github" ? setPicking(s) : connect(s.id))}>{s.connected ? "Reconnect" : "Connect"}</Button>}
-              {s.ready ? <Button tone="bad" onClick={() => remove(s.id)}>Remove</Button> : <Button onClick={() => setSetting(setting === s.id ? "" : s.id)}>Set up</Button>}
+              {s.ready ? <Twice onClick={() => remove(s.id)}>Remove</Twice> : <Button onClick={() => setSetting(setting === s.id ? "" : s.id)}>Set up</Button>}
             </div>
             {setting === s.id && !s.ready && <Setup service={s} onSaved={() => { setSetting(""); setError(""); load(); }} onError={setError} />}
           </section>
@@ -87,13 +87,13 @@ export function Connections({ onClose }: { onClose: () => void }) {
         {list?.keys.map((k) => (
           <div key={k.id} className="flex items-center gap-2 rounded-xl border border-line p-3">
             <p className="min-w-0 flex-1 text-sm"><b>{k.id}</b><span className="block truncate text-dim">{k.base}</span></p>
-            <Button tone="bad" onClick={() => remove(k.id)}>Remove</Button>
+            <Twice onClick={() => remove(k.id)}>Remove</Twice>
           </div>
         ))}
         <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); act({ act: "key", data: key }).then(() => { setKey({ name: "", base: "", key: "" }); setError(""); load(); }, (x) => setError(reason(x))); }}>
-          <input aria-label="Service name" placeholder="Name, for example sanity" value={key.name} onChange={(e) => setKey({ ...key, name: e.target.value })} className={inputClass} />
-          <input aria-label="API address" placeholder="API address, https://…" value={key.base} onChange={(e) => setKey({ ...key, base: e.target.value })} className={inputClass} />
-          <input aria-label="Service key" type="password" autoComplete="off" placeholder="Key" value={key.key} onChange={(e) => setKey({ ...key, key: e.target.value })} className={inputClass} />
+          <label className="block text-sm">Name<input aria-label="Service name" placeholder="for example sanity" value={key.name} onChange={(e) => setKey({ ...key, name: e.target.value })} className={inputClass} /></label>
+          <label className="block text-sm">API address<input aria-label="API address" placeholder="https://…" value={key.base} onChange={(e) => setKey({ ...key, base: e.target.value })} className={inputClass} /></label>
+          <label className="block text-sm">Key<input aria-label="Service key" type="password" autoComplete="off" value={key.key} onChange={(e) => setKey({ ...key, key: e.target.value })} className={inputClass} /></label>
           <Button tone="go">Add key</Button>
         </form>
         <p className="text-xs text-dim">Keys and sign-ins stay on Cloudflare. The server gets what is newly connected the next time you open the app.</p>

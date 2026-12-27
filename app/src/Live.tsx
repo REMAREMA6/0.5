@@ -43,8 +43,8 @@ function Login({ setup, onDone }: { setup: boolean; onDone: () => void }) {
       <form className="w-full max-w-xs text-center" onSubmit={submit}>
         <h1 className="font-display text-5xl text-accent">0.5</h1>
         <p className="mb-6 mt-2 text-dim">{setup ? "Choose your password. You can change it later." : "Your server, from anywhere."}</p>
-        <input aria-label="Password" type="password" autoComplete={setup ? "new-password" : "current-password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass + " mb-3"} />
-        {setup && <input aria-label="Repeat password" type="password" autoComplete="new-password" placeholder="Repeat password" value={again} onChange={(e) => setAgain(e.target.value)} className={inputClass + " mb-3"} />}
+        <label className="mb-3 block text-left text-sm">Password<input aria-label="Password" type="password" autoComplete={setup ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} /></label>
+        {setup && <label className="mb-3 block text-left text-sm">Repeat password<input aria-label="Repeat password" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} className={inputClass} /></label>}
         <Button tone="go">{setup ? "Save password" : "Unlock"}</Button>
         {error && <p role="alert" className="mt-3 text-sm text-bad">{error}</p>}
       </form>
@@ -59,9 +59,9 @@ function ChangePassword({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Change password" onClose={onClose}>
       <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); request("POST", "/password", { password, next }).then(() => { toast("Password changed"); onClose(); }, (x) => setError(reason(x))); }}>
-        <input aria-label="Current password" type="password" autoComplete="current-password" placeholder="Current password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
-        <input aria-label="New password" type="password" autoComplete="new-password" placeholder="New password (8 or more)" value={next} onChange={(e) => setNext(e.target.value)} className={inputClass} />
-        <Button tone="go">Change</Button>
+        <label className="mb-3 block text-left text-sm">Current password<input aria-label="Current password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} /></label>
+        <label className="mb-3 block text-left text-sm">New password (8 or more)<input aria-label="New password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} className={inputClass} /></label>
+        <Button tone="go">Change password</Button>
         {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       </form>
     </Sheet>
@@ -78,13 +78,16 @@ function Connection({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
       <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); request("POST", "/connection", { instabox }).then(() => { toast("Saved"); onSaved(); }, (x) => setError(reason(x))); }}>
         <p className="break-words text-sm text-dim">0.5 wakes your machine, starts OpenCode and connects by itself. It only needs the key.</p>
         <p className="text-sm text-dim">InstaBox key: {now?.instabox ? "saved" : "not set"}</p>
-        <input aria-label="InstaBox key" type="password" autoComplete="off" placeholder="InstaBox API key" value={instabox} onChange={(e) => setInstabox(e.target.value)} className={inputClass} />
-        <Button tone="go">Save</Button>
+        <label className="mb-3 block text-left text-sm">InstaBox key<input aria-label="InstaBox key" type="password" autoComplete="off" value={instabox} onChange={(e) => setInstabox(e.target.value)} className={inputClass} /></label>
+        <Button tone="go">Save key</Button>
         {error && <p role="alert" className="text-sm text-bad">{error}</p>}
       </form>
     </Sheet>
   );
 }
+
+/** What the agent wants leave to do. */
+const ASKS: Record<string, string> = { bash: "run a command", edit: "change a file", write: "write a file", read: "read a file", webfetch: "open a web page", external_directory: "use a folder outside the project" };
 
 /** "take_the_wheel" reads as "Take the wheel". */
 const title = (name: string) => (name.charAt(0).toUpperCase() + name.slice(1)).replace(/_/g, " ");
@@ -107,6 +110,7 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
   const latest = useRef(() => {});
   const end = useRef<HTMLDivElement>(null);
   const fail = (e: Error) => setError(e.message);
+  const agentName = key ? "Perch" : "OpenCode";
 
   const loading = useRef(false);
   const again = useRef(false);
@@ -190,7 +194,7 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
           ))}
           {asks.map((a) => (
             <div key={a.id} className="rounded-xl border border-warn bg-side p-4">
-              <p className="mb-2 font-medium text-warn">Needs your approval: {a.permission}</p>
+              <p className="mb-2 font-medium text-warn">Needs your approval: {ASKS[a.permission] ?? a.permission}</p>
               <pre className="mb-3 overflow-auto rounded-lg bg-bg p-3 text-xs">{a.patterns.join("\n")}</pre>
               <div className="flex flex-wrap gap-2">
                 <Button tone="go" onClick={() => reply(`/permission/${a.id}/reply`, { reply: "once" })}>Allow once</Button>
@@ -217,7 +221,8 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
       </div>
       <div className="mx-auto w-full max-w-3xl px-3 pb-3">
         <div className="rounded-2xl border border-line bg-card p-2">
-          <textarea ref={box} aria-label="Message" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="What should I do on your server?" className="max-h-48 min-h-16 w-full resize-none bg-transparent p-2 outline-none [field-sizing:content]" />
+          <label className="block px-2 text-xs text-dim" htmlFor="message">Message to {agentName}</label>
+          <textarea id="message" ref={box} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="What should I do on your server?" className="max-h-48 min-h-16 w-full resize-none bg-transparent p-2 outline-none [field-sizing:content]" />
           {files.map((f, i) => (
             <p key={i} className="flex items-center justify-between gap-2 px-2 text-sm"><span className="min-w-0 break-all">{f.name}</span><button aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, at) => at !== i))} className="grid size-11 shrink-0 place-items-center"><X size={16} /></button></p>
           ))}
@@ -312,27 +317,30 @@ export default function Live() {
       <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}>Change password</button>
       <button className={item} onClick={() => { setDrawer(false); request("POST", "/logout").then(check); }}>Lock the app</button>
       <p className="px-3 pb-1 pt-4 text-xs text-dim">Chats</p>
-      {sessions.map((s) => <button key={s.id} className={item} onClick={() => go("chat", s.id)}><span className="truncate">{answer(s.title)}</span></button>)}
+      {sessions.map((s) => <button key={s.id} className={item} onClick={() => go("chat", s.id)}><span className="truncate">{answer(s.title) || "Untitled chat"}</span></button>)}
     </nav>
   );
   return (
     <div className="flex h-full">
       {linking && <Connection onClose={() => setLinking(false)} onSaved={() => location.reload()} />}
       {connecting && <Connections onClose={() => { setConnecting(false); setRound((n) => n + 1); history.replaceState(null, "", "/"); }} />}
-      {deleting && <Sheet title="Delete chat" onClose={() => setDeleting(false)}><p className="mb-3 text-sm text-dim">This chat will be gone for good.</p><Button tone="bad" onClick={remove}>Confirm</Button></Sheet>}
+      {deleting && <Sheet title="Delete chat" onClose={() => setDeleting(false)}><p className="mb-3 text-sm text-dim">This chat will be gone for good.</p><Button tone="bad" onClick={remove}>Delete chat for good</Button></Sheet>}
       {changing && <ChangePassword onClose={() => setChanging(false)} />}
       <aside className="hidden md:block">{nav}</aside>
       {drawer && <div className="fixed inset-0 z-20 flex bg-black/60 md:hidden" onClick={() => setDrawer(false)}><div onClick={(e) => e.stopPropagation()}>{nav}</div></div>}
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex min-h-14 items-center gap-2 px-2">
           <button aria-label="Menu" onClick={() => setDrawer(true)} className="grid size-11 place-items-center md:hidden"><Menu size={20} /></button>
-          <h1 className="min-w-0 flex-1 truncate font-medium">{view === "chat" ? answer(sessions.find((s) => s.id === id)?.title ?? "") : view === "instabox" ? "InstaBox" : view === "perch" ? "Perch" : "OpenCode"}</h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate font-medium">{view === "chat" ? (answer(sessions.find((s) => s.id === id)?.title ?? "") || "New chat") : view === "instabox" ? "InstaBox" : view === "perch" ? "Perch settings" : "OpenCode settings"}</h1>
+            {view === "chat" && <p className="truncate text-xs text-accent">{using === "perch" ? "Perch" : "OpenCode"} agent</p>}
+          </div>
           {view === "chat" && id && <button aria-label="Delete chat" onClick={() => setDeleting(true)} className="grid size-11 shrink-0 place-items-center"><Trash2 size={18} /></button>}
           <span className={`rounded-full border px-3 py-2 text-xs ${machine === "on" && !coming ? "border-line" : "border-warn text-warn"}`}>{coming || machine === "waking" ? "Waking…" : machine === "on" ? "Connected" : machine === "paused" ? "Paused" : "Not answering"}</span>
         </header>
         {link && view === "chat" && <p role="status" className="mx-4 break-words rounded-xl border border-warn p-3 text-sm">{link}</p>}
-        {!link && machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm">The server is not answering.<Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
-        {note && <p role="status" className="fixed inset-x-3 top-3 z-40 mx-auto max-w-md break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
+        {!link && machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm"><span className="basis-full">The server is not answering.</span><Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
+        {note && <p role="status" className="fixed inset-x-3 top-16 z-40 mx-auto max-w-md break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
         {view === "chat" && <Chat key={`${using}-${deleted}`} round={round} id={id} setId={setId} reloadList={reloadList} waiting={!!link} />}
         {view === "instabox" && <InstaBox machine={machine} setMachine={(m) => act(m === "paused" ? "suspend" : "resume")} />}
         {view === "opencode" && <OpenCode />}

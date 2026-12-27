@@ -35,11 +35,12 @@ export function Perch({ onOpen, onChanged }: { onOpen: (id: string) => void; onC
     <Page>
       <Card title="Commands">
         <div className="mb-3 flex flex-wrap gap-2">
-          {([["Account", ["status"]], ["Usage", ["usage"]], ["Skills", ["skills"]], ["All commands", ["help"]]] as const).map(([label, args]) => <Button key={label} disabled={busy} onClick={() => run([...args])}>{label}</Button>)}
+          {([["Show account", ["status"]], ["Show usage", ["usage"]], ["Show skills", ["skills"]], ["Show all commands", ["help"]]] as const).map(([label, args]) => <Button key={label} disabled={busy} onClick={() => run([...args])}>{label}</Button>)}
         </div>
+        <label className="block text-sm">Type a Perch command</label>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); run(words(command.replace(/^\s*perch\s+/, ""))); }}>
           <input aria-label="Perch command" value={command} onChange={(e) => setCommand(e.target.value)} placeholder="skills new my-skill" autoCapitalize="none" className={inputClass} />
-          <Button tone="go" disabled={busy || !command.trim()}>Run</Button>
+          <Button tone="go" disabled={busy || !command.trim()}>Run command</Button>
         </form>
         {output && <pre aria-label="Output" className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-bg p-3 text-xs">{output}</pre>}
       </Card>
@@ -52,7 +53,7 @@ export function Perch({ onOpen, onChanged }: { onOpen: (id: string) => void; onC
         {chats.map((c) => (
           <div key={c.id} className="flex items-center gap-2 py-1">
             <button className="min-h-11 min-w-0 flex-1 truncate text-left text-sm" onClick={() => onOpen(c.id)}>{c.title}</button>
-            <Button tone="bad" onClick={() => remove(c.id)}>{sure === c.id ? "Confirm" : "Delete"}</Button>
+            <Button tone="bad" onClick={() => remove(c.id)}>{sure === c.id ? "Confirm delete" : "Delete chat"}</Button>
           </div>
         ))}
       </Card>
