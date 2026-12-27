@@ -665,7 +665,6 @@ OpenCode settings > Advanced > sheet > Delete
 OpenCode settings > Advanced > sheet > Refresh
 OpenCode settings > Advanced > sheet > Send
 OpenCode settings > Advanced > sheet > Show
-OpenCode settings > Advanced > sheet > Working…
 OpenCode settings > Advanced > sheet Send > Remove
 OpenCode settings > Agents > Add agent
 OpenCode settings > Agents > Edit
@@ -869,7 +868,7 @@ OpenCode settings > Project > Start git here
 OpenCode settings > Project > sheet Apply patch > Apply patch
 OpenCode settings > Project > sheet Apply patch > Close
 OpenCode settings > Project > sheet Browse files > Close
-OpenCode settings > Project > sheet Browse files > Working…
+OpenCode settings > Project > sheet Browse files > Refresh
 OpenCode settings > Project > sheet Edit project > Close
 OpenCode settings > Project > sheet Edit project > Edit project
 OpenCode settings > Project > sheet Find files > Close
@@ -948,7 +947,7 @@ OpenCode settings > Providers > sheet Set provider key > Set provider key
 OpenCode settings > Providers > sheet Show all models > Close
 OpenCode settings > Providers > sheet Show all models > Refresh
 OpenCode settings > Providers > sheet Show all providers > Close
-OpenCode settings > Providers > sheet Show all providers > Working…
+OpenCode settings > Providers > sheet Show all providers > Refresh
 OpenCode settings > Providers > sheet Show integrations > Close
 OpenCode settings > Providers > sheet Show integrations > Refresh
 OpenCode settings > Providers > sheet Show sign-in methods > Close
@@ -978,7 +977,7 @@ OpenCode settings > Server > sheet Show formatters > Refresh
 OpenCode settings > Server > sheet Show paths > Close
 OpenCode settings > Server > sheet Show paths > Refresh
 OpenCode settings > Server > sheet Show references > Close
-OpenCode settings > Server > sheet Show references > Working…
+OpenCode settings > Server > sheet Show references > Refresh
 OpenCode settings > Server > sheet Show tools > Close
 OpenCode settings > Server > sheet Show tools > Refresh
 OpenCode settings > Server > sheet Update OpenCode > Close
