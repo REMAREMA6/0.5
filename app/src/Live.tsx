@@ -261,6 +261,7 @@ export default function Live() {
   const [connecting, setConnecting] = useState(() => /[?&]connect(ed|_error)=/.test(location.search));
 
   const [deleting, setDeleting] = useState(false);
+  const [deleted, setDeleted] = useState(0);
 
   const check = useCallback(() => {
     request<{ machine: string }>("GET", "/me").then((me) => { server.machine = me.machine; setOpen(true); }, (e) => { setSetup(e.message.includes('"setup":true')); setOpen(false); });
@@ -294,7 +295,7 @@ export default function Live() {
   const go = (v: typeof view, chat?: string) => { setView(v); if (chat !== undefined) setId(chat); setDrawer(false); };
   const act = (op: "resume" | "suspend") => request("POST", `/ib/v1/machines/${server.machine}/${op}`).then(() => { setMachine(op === "resume" ? "waking" : "paused"); setTimeout(reloadList, 8000); }, (e) => setNote(e.message));
   const use = (name: Engine) => { engine.name = name; save("engine", name); setUsing(name); setSessions([]); setLink(""); go("chat", ""); };
-  const remove = () => oc("DELETE", `/session/${id}`).then(() => { setDeleting(false); setSessions((all) => all.filter((s) => s.id !== id)); setId(""); reloadList(); }, (e) => { setDeleting(false); setNote(reason(e)); });
+  const remove = () => oc("DELETE", `/session/${id}`).then(() => { setDeleting(false); setSessions((all) => all.filter((s) => s.id !== id)); setId(""); setDeleted((n) => n + 1); reloadList(); }, (e) => { setDeleting(false); setNote(reason(e)); });
   const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-card";
   const nav = (
     <nav className="flex h-full w-72 flex-col gap-1 overflow-auto border-r border-line bg-side p-2">
@@ -332,7 +333,7 @@ export default function Live() {
         {link && view === "chat" && <p role="status" className="mx-4 break-words rounded-xl border border-warn p-3 text-sm">{link}</p>}
         {!link && machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm">The server is not answering.<Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
         {note && <p role="status" className="fixed inset-x-3 top-3 z-40 mx-auto max-w-md break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
-        {view === "chat" && <Chat key={using} round={round} id={id} setId={setId} reloadList={reloadList} waiting={!!link} />}
+        {view === "chat" && <Chat key={`${using}-${deleted}`} round={round} id={id} setId={setId} reloadList={reloadList} waiting={!!link} />}
         {view === "instabox" && <InstaBox machine={machine} setMachine={(m) => act(m === "paused" ? "suspend" : "resume")} />}
         {view === "opencode" && <OpenCode />}
         {view === "perch" && <Perch onOpen={(chat) => go("chat", chat)} onChanged={reloadList} />}
