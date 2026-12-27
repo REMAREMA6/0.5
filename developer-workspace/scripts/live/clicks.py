@@ -60,8 +60,8 @@ def inside_sheet(where):
     for box in sheet.get_by_label(re.compile(": new name$")).all():
         if box.is_visible(): box.fill("test")
     names = [name(b) for b in sheet.get_by_role("button").all()]
-    main = [n for n in names if n in ("Run", "Confirm", "Save", "Open", "Download", "Upload", "Delete", "Rename", "Change")]
-    for n in names: found.add(f"{where} > sheet {title} > {n}" if not where.endswith("operations") else f"{where} > sheet > {n}")
+    main = [name(b) for b in sheet.locator("button[data-primary]").all()]
+    for n in names: found.add(f"{where} > sheet {title} > {n}" if not where.endswith("Advanced") else f"{where} > sheet > {n}")
     # Every other button in the sheet first, then the one that does the work (it may close the sheet).
     for i, n in enumerate(names):
         if n == "Close" or n in main or not pg.get_by_role("dialog").count(): continue
@@ -91,20 +91,20 @@ def rarely_seen():
     pg.get_by_label("Stop recording").click()
     # Perch: a typed command runs, and a chat is deleted after a second tap.
     home(); menu("Perch"); menu("Perch settings")
-    pg.get_by_label("Perch command").fill("status"); press(pg.get_by_role("button", name="Run", exact=True), "Perch settings > Run"); expect(pg.get_by_label("Output")).to_contain_text("Test output")
-    pg.get_by_role("button", name="Delete", exact=True).click(); press(pg.get_by_role("button", name="Confirm"), "Perch settings > Confirm delete")
+    pg.get_by_label("Perch command").fill("status"); press(pg.get_by_role("button", name="Run command", exact=True), "Perch settings > Run"); expect(pg.get_by_label("Output")).to_contain_text("Test output")
+    pg.get_by_role("button", name="Delete chat", exact=True).click(); press(pg.get_by_role("button", name="Confirm delete"), "Perch settings > Confirm delete")
     menu("OpenCode")
     found.update(["Perch settings > typed command > Run", "Perch settings > Confirm delete"])
     # Deleting the machine needs its name typed first.
     home(); menu("InstaBox"); pg.get_by_role("button", name="Delete machine").click()
-    expect(dialog().get_by_role("button", name="Delete", exact=True)).to_be_disabled()
-    dialog().get_by_label("Machine name").fill("test-box"); press(dialog().get_by_role("button", name="Delete", exact=True), "InstaBox > Delete machine > Delete"); expect(pg.get_by_text("Machine deleted")).to_be_visible()
+    expect(dialog().get_by_role("button", name="Delete machine for good")).to_be_disabled()
+    dialog().get_by_label("Machine name").fill("test-box"); press(dialog().get_by_role("button", name="Delete machine for good"), "InstaBox > Delete machine > Delete"); expect(pg.get_by_text("Machine deleted")).to_be_visible()
     # Files: open then save; upload a file that is already there, then replace it.
-    home(); menu("InstaBox"); pg.get_by_role("tab", name="Files").click(); pg.get_by_role("button", name="Edit", exact=True).click()
-    dialog().get_by_label("path").fill("/data/home/a.txt"); press(dialog().get_by_role("button", name="Open"), "Files > Edit > Open"); press(dialog().get_by_role("button", name="Save"), "Files > Edit > Save"); expect(dialog().get_by_role("status")).to_contain_text("Saved"); close_sheets()
+    home(); menu("InstaBox"); pg.get_by_role("tab", name="Files").click(); pg.get_by_role("button", name="Edit a file", exact=True).click()
+    dialog().get_by_label("File on the server").fill("/data/home/a.txt"); press(dialog().get_by_role("button", name="Open file"), "Files > Edit > Open"); press(dialog().get_by_role("button", name="Save file"), "Files > Edit > Save"); expect(dialog().get_by_role("status")).to_contain_text("Saved"); close_sheets()
     pg.route(re.compile(r".*/files\?path=.*"), lambda r: r.fulfill(json={"ok": True}))
-    pg.get_by_role("button", name="Upload", exact=True).click(); dialog().get_by_label("file", exact=True).set_input_files(files=[{"name": "a.txt", "mimeType": "text/plain", "buffer": b"a"}])
-    press(dialog().get_by_role("button", name="Upload"), "Files > Upload > Upload"); press(dialog().get_by_role("button", name="Replace"), "Files > Upload > Replace"); expect(dialog().get_by_role("status")).to_contain_text("Uploaded"); close_sheets()
+    pg.get_by_role("button", name="Upload a file", exact=True).click(); dialog().get_by_label("File to upload").set_input_files(files=[{"name": "a.txt", "mimeType": "text/plain", "buffer": b"a"}])
+    press(dialog().get_by_role("button", name="Upload", exact=True), "Files > Upload > Upload"); press(dialog().get_by_role("button", name="Replace"), "Files > Upload > Replace"); expect(dialog().get_by_role("status")).to_contain_text("Uploaded"); close_sheets()
     pg.unroute(re.compile(r".*/files\?path=.*"))
     found.update(["Files > Edit > Open", "Files > Edit > Save", "Files > Upload > Upload", "Files > Upload > Replace", "InstaBox > Delete machine > Delete"])
 
@@ -126,6 +126,8 @@ def screen(label, open_it):
         home(); open_it()
         if tab: pg.get_by_role("tab", name=tab, exact=True).click()
         pg.wait_for_timeout(1200)
+        # Long lists are folded: open them so their buttons are pressed too.
+        pg.evaluate("document.querySelectorAll('main details').forEach(d => d.open = true)")
     go(None)
     tabs = [name(t) for t in pg.get_by_role("tab").all()] or [None]
     for tab in tabs:
@@ -174,10 +176,10 @@ def flows():
     send("say hello"); expect(main.get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000)
     trash = pg.get_by_role("button", name="Delete chat", exact=True)
     press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Close"), "chat > Delete chat > Close"); expect(trash).to_be_visible()
-    press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Confirm"), "chat > Delete chat > Confirm"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(timeout=30000); expect(trash).to_have_count(0); pg.wait_for_timeout(2000); expect(pg.get_by_role("alert")).to_have_count(0); expect(main.get_by_text("Hello from the test model.")).to_have_count(0)
+    press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Delete chat for good"), "chat > Delete chat > Confirm"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(timeout=30000); expect(trash).to_have_count(0); pg.wait_for_timeout(2000); expect(pg.get_by_role("alert")).to_have_count(0); expect(main.get_by_text("Hello from the test model.")).to_have_count(0)
     found.update(["chat > Delete chat", "chat > sheet Delete chat > Close", "chat > sheet Delete chat > Confirm"])
     # InstaBox key.
-    home(); menu("InstaBox key"); dialog().get_by_label("InstaBox key").fill("test-key"); press(dialog().get_by_role("button", name="Save"), "InstaBox key > Save"); expect(pg.get_by_text("Connected", exact=True)).to_be_visible(timeout=30000)
+    home(); menu("InstaBox key"); dialog().get_by_label("InstaBox key").fill("test-key"); press(dialog().get_by_role("button", name="Save key"), "InstaBox key > Save"); expect(pg.get_by_text("Connected", exact=True)).to_be_visible(timeout=30000)
     menu("InstaBox key"); expect(dialog().get_by_text("InstaBox key: saved")).to_be_visible(); press(dialog().get_by_role("button", name="Close"), "InstaBox key > Close"); expect(dialog()).to_have_count(0)
     found.update(["InstaBox key > Save", "InstaBox key > Close"])
     # Connections: every provider set up, signed in (the service is pretend), and removed.
@@ -205,7 +207,7 @@ def flows():
                 press(dialog().get_by_role("button", name="Continue"), "Connections > GitHub > Continue")
                 found.update(["Connections > GitHub > Back", "Connections > GitHub > Continue", "Connections > GitHub > Select all"])
             expect(r.get_by_text("Connected")).to_be_visible(timeout=15000)
-        press(r.get_by_role("button", name="Remove"), f"Connections > {label} > Remove"); expect(r.get_by_role("button", name="Set up")).to_be_visible()
+        r.get_by_role("button", name="Remove", exact=True).click(); press(r.get_by_role("button", name="Confirm remove"), f"Connections > {label} > Remove"); expect(r.get_by_role("button", name="Set up")).to_be_visible()
         found.update(f"Connections > {label} > {b}" for b in ("Set up", "Save", "Connect", "Reconnect", "Remove"))
     # Model keys: saved once, chatted with through real OpenCode (the provider is pretend), and removed.
     for label, provider in (("OpenCode Go", "opencode-go"), ("NVIDIA", "nvidia"), ("Kilo", "kilo"), ("Groq", "groq"), ("Gemini", "google")):
@@ -228,14 +230,14 @@ def flows():
         expect(reply).to_have_count(1, timeout=90000)
         models.select_option("")
         home(); menu("Connections"); r = dialog().get_by_role("region", name=label)
-        press(r.get_by_role("button", name="Remove"), f"Connections > {label} > Remove"); expect(r.get_by_label(f"{label} key")).to_be_visible(timeout=60000)
+        r.get_by_role("button", name="Remove", exact=True).click(); press(r.get_by_role("button", name="Confirm remove"), f"Connections > {label} > Remove"); expect(r.get_by_label(f"{label} key")).to_be_visible(timeout=60000)
         press(dialog().get_by_role("button", name="Close"), "Connections > Close")
         expect(models.locator(f'option[value^="{provider}/"]')).to_have_count(0, timeout=60000)
         found.update([f"Connections > {label} > Save", f"Connections > {label} > Remove"])
     home(); menu("Connections"); d = dialog()
     d.get_by_label("Service name").fill("sanity"); d.get_by_label("API address").fill("https://api.sanity.io"); d.get_by_label("Service key").fill("k")
     press(d.get_by_role("button", name="Add key"), "Connections > Add key"); expect(d.get_by_text("https://api.sanity.io")).to_be_visible()
-    press(d.get_by_role("button", name="Remove"), "Connections > key > Remove"); expect(d.get_by_text("https://api.sanity.io")).to_have_count(0)
+    d.get_by_role("button", name="Remove", exact=True).click(); press(d.get_by_role("button", name="Confirm remove"), "Connections > key > Remove"); expect(d.get_by_text("https://api.sanity.io")).to_have_count(0)
     press(d.get_by_role("button", name="Close"), "Connections > Close")
     found.update(["Connections > Add key", "Connections > key > Remove", "Connections > Close"])
 

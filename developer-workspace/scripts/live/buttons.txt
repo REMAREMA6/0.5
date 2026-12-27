@@ -38,445 +38,453 @@ Files > Edit > Open
 Files > Edit > Save
 Files > Upload > Replace
 Files > Upload > Upload
-InstaBox > Access > All ports
+InstaBox > Access > App status
 InstaBox > Access > Close all desktop links
 InstaBox > Access > Install port helper
+InstaBox > Access > Make SSH certificate
 InstaBox > Access > New SSH token
-InstaBox > Access > Open
+InstaBox > Access > Open app
 InstaBox > Access > Open terminal
 InstaBox > Access > Publish a port
-InstaBox > Access > Remove
-InstaBox > Access > Retry
-InstaBox > Access > Revoke all tokens
-InstaBox > Access > SSH certificate
-InstaBox > Access > SSH details
-InstaBox > Access > SSH tokens
+InstaBox > Access > Remove port
+InstaBox > Access > Retry app
+InstaBox > Access > Revoke all SSH tokens
+InstaBox > Access > Show SSH details
+InstaBox > Access > Show SSH tokens
+InstaBox > Access > Show all ports
 InstaBox > Access > Start desktop
-InstaBox > Access > Status
-InstaBox > Access > Watch or use it
-InstaBox > Access > sheet All ports > Close
-InstaBox > Access > sheet All ports > Run
+InstaBox > Access > Watch desktop
+InstaBox > Access > sheet App status > Close
+InstaBox > Access > sheet App status > Refresh
 InstaBox > Access > sheet Close all desktop links > Close
-InstaBox > Access > sheet Close all desktop links > Confirm
+InstaBox > Access > sheet Close all desktop links > Close all desktop links
 InstaBox > Access > sheet Install port helper > Close
-InstaBox > Access > sheet Install port helper > Run
+InstaBox > Access > sheet Install port helper > Install port helper
+InstaBox > Access > sheet Make SSH certificate > Close
+InstaBox > Access > sheet Make SSH certificate > Make SSH certificate
 InstaBox > Access > sheet New SSH token > Close
-InstaBox > Access > sheet New SSH token > Run
-InstaBox > Access > sheet Open > Close
-InstaBox > Access > sheet Open > Run
+InstaBox > Access > sheet New SSH token > New SSH token
+InstaBox > Access > sheet Open app > Close
+InstaBox > Access > sheet Open app > Open app
 InstaBox > Access > sheet Open terminal > Close
-InstaBox > Access > sheet Open terminal > Run
+InstaBox > Access > sheet Open terminal > Open terminal
 InstaBox > Access > sheet Publish a port > Close
-InstaBox > Access > sheet Publish a port > Run
-InstaBox > Access > sheet Remove > Close
-InstaBox > Access > sheet Remove > Confirm
-InstaBox > Access > sheet Retry > Close
-InstaBox > Access > sheet Retry > Run
-InstaBox > Access > sheet Revoke all tokens > Close
-InstaBox > Access > sheet Revoke all tokens > Confirm
-InstaBox > Access > sheet SSH certificate > Close
-InstaBox > Access > sheet SSH certificate > Run
-InstaBox > Access > sheet SSH details > Close
-InstaBox > Access > sheet SSH details > Run
-InstaBox > Access > sheet SSH tokens > Close
-InstaBox > Access > sheet SSH tokens > Run
+InstaBox > Access > sheet Publish a port > Publish a port
+InstaBox > Access > sheet Remove port > Close
+InstaBox > Access > sheet Remove port > Remove port
+InstaBox > Access > sheet Retry app > Close
+InstaBox > Access > sheet Retry app > Retry app
+InstaBox > Access > sheet Revoke all SSH tokens > Close
+InstaBox > Access > sheet Revoke all SSH tokens > Revoke all SSH tokens
+InstaBox > Access > sheet Show SSH details > Close
+InstaBox > Access > sheet Show SSH details > Refresh
+InstaBox > Access > sheet Show SSH tokens > Close
+InstaBox > Access > sheet Show SSH tokens > Refresh
+InstaBox > Access > sheet Show all ports > Close
+InstaBox > Access > sheet Show all ports > Refresh
 InstaBox > Access > sheet Start desktop > Close
-InstaBox > Access > sheet Start desktop > Run
-InstaBox > Access > sheet Status > Close
-InstaBox > Access > sheet Status > Run
-InstaBox > Access > sheet Watch or use it > Close
-InstaBox > Access > sheet Watch or use it > Run
-InstaBox > Account > Apps
-InstaBox > Account > Billing page
+InstaBox > Access > sheet Start desktop > Start desktop
+InstaBox > Access > sheet Watch desktop > Close
+InstaBox > Access > sheet Watch desktop > Watch desktop
 InstaBox > Account > Change plan
-InstaBox > Account > Export data
-InstaBox > Account > GitHub jobs
-InstaBox > Account > Invite
-InstaBox > Account > Keys
-InstaBox > Account > Me
-InstaBox > Account > Members
-InstaBox > Account > My organisations
-InstaBox > Account > New key
+InstaBox > Account > Export my data
+InstaBox > Account > Invite a member
+InstaBox > Account > New API key
 InstaBox > Account > New webhook
-InstaBox > Account > Revoke key
+InstaBox > Account > Open billing page
+InstaBox > Account > Revoke API key
 InstaBox > Account > Send feedback
-InstaBox > Account > Sign one out
-InstaBox > Account > Sign-ins
-InstaBox > Account > Tickets
-InstaBox > Account > Top up
-InstaBox > Account > Usage
-InstaBox > Account > Usage by machine
-InstaBox > Account > Webhooks
-InstaBox > Account > sheet Apps > Close
-InstaBox > Account > sheet Apps > Run
-InstaBox > Account > sheet Billing page > Close
-InstaBox > Account > sheet Billing page > Run
+InstaBox > Account > Show API keys
+InstaBox > Account > Show GitHub jobs
+InstaBox > Account > Show members
+InstaBox > Account > Show my account
+InstaBox > Account > Show organisation apps
+InstaBox > Account > Show organisations
+InstaBox > Account > Show sign-ins
+InstaBox > Account > Show support tickets
+InstaBox > Account > Show usage
+InstaBox > Account > Show usage by machine
+InstaBox > Account > Show webhooks
+InstaBox > Account > Sign out a session
+InstaBox > Account > Top up credit
+InstaBox > Account > sheet Change plan > Change plan
 InstaBox > Account > sheet Change plan > Close
-InstaBox > Account > sheet Change plan > Run
-InstaBox > Account > sheet Export data > Close
-InstaBox > Account > sheet Export data > Run
-InstaBox > Account > sheet GitHub jobs > Close
-InstaBox > Account > sheet GitHub jobs > Run
-InstaBox > Account > sheet Invite > Close
-InstaBox > Account > sheet Invite > Run
-InstaBox > Account > sheet Keys > Close
-InstaBox > Account > sheet Keys > Run
-InstaBox > Account > sheet Me > Close
-InstaBox > Account > sheet Me > Run
-InstaBox > Account > sheet Members > Close
-InstaBox > Account > sheet Members > Run
-InstaBox > Account > sheet My organisations > Close
-InstaBox > Account > sheet My organisations > Run
-InstaBox > Account > sheet New key > Close
-InstaBox > Account > sheet New key > Run
+InstaBox > Account > sheet Export my data > Close
+InstaBox > Account > sheet Export my data > Export my data
+InstaBox > Account > sheet Invite a member > Close
+InstaBox > Account > sheet Invite a member > Invite a member
+InstaBox > Account > sheet New API key > Close
+InstaBox > Account > sheet New API key > New API key
 InstaBox > Account > sheet New webhook > Close
-InstaBox > Account > sheet New webhook > Run
-InstaBox > Account > sheet Revoke key > Close
-InstaBox > Account > sheet Revoke key > Confirm
+InstaBox > Account > sheet New webhook > New webhook
+InstaBox > Account > sheet Open billing page > Close
+InstaBox > Account > sheet Open billing page > Open billing page
+InstaBox > Account > sheet Revoke API key > Close
+InstaBox > Account > sheet Revoke API key > Revoke API key
 InstaBox > Account > sheet Send feedback > Close
-InstaBox > Account > sheet Send feedback > Run
-InstaBox > Account > sheet Sign one out > Close
-InstaBox > Account > sheet Sign one out > Confirm
-InstaBox > Account > sheet Sign-ins > Close
-InstaBox > Account > sheet Sign-ins > Run
-InstaBox > Account > sheet Tickets > Close
-InstaBox > Account > sheet Tickets > Run
-InstaBox > Account > sheet Top up > Close
-InstaBox > Account > sheet Top up > Run
-InstaBox > Account > sheet Usage > Close
-InstaBox > Account > sheet Usage > Run
-InstaBox > Account > sheet Usage by machine > Close
-InstaBox > Account > sheet Usage by machine > Run
-InstaBox > Account > sheet Webhooks > Close
-InstaBox > Account > sheet Webhooks > Run
-InstaBox > All operations > DELETE /v1/gpu-queue/{id}
-InstaBox > All operations > DELETE /v1/images/{id}
-InstaBox > All operations > DELETE /v1/keys/{id}
-InstaBox > All operations > DELETE /v1/mac-queue/{id}
-InstaBox > All operations > DELETE /v1/machines/{id}
-InstaBox > All operations > DELETE /v1/machines/{id}/activity-leases/{leaseID}
-InstaBox > All operations > DELETE /v1/machines/{id}/desktop/stream
-InstaBox > All operations > DELETE /v1/machines/{id}/ports/{port}
-InstaBox > All operations > DELETE /v1/machines/{id}/ssh-tokens
-InstaBox > All operations > DELETE /v1/machines/{id}/ssh-tokens/{tokenID}
-InstaBox > All operations > DELETE /v1/me/discord
-InstaBox > All operations > DELETE /v1/orgs/{id}
-InstaBox > All operations > DELETE /v1/orgs/{id}/billing/subscription
-InstaBox > All operations > DELETE /v1/orgs/{id}/github/installations/{installationId}
-InstaBox > All operations > DELETE /v1/orgs/{id}/identities/{name}
-InstaBox > All operations > DELETE /v1/orgs/{id}/invites/{inviteId}
-InstaBox > All operations > DELETE /v1/orgs/{id}/keys/{keyId}
-InstaBox > All operations > DELETE /v1/orgs/{id}/members/{userId}
-InstaBox > All operations > DELETE /v1/orgs/{id}/oauth/apps/{appId}
-InstaBox > All operations > DELETE /v1/orgs/{id}/oauth/grants/{grantId}
-InstaBox > All operations > DELETE /v1/orgs/{id}/secrets/{name}
-InstaBox > All operations > DELETE /v1/orgs/{id}/webhooks/{webhookId}
-InstaBox > All operations > DELETE /v1/sessions/{id}
-InstaBox > All operations > DELETE /v1/snapshots/{id}
-InstaBox > All operations > DELETE /v1/vault/{name}
-InstaBox > All operations > GET /.well-known/oauth-authorization-server
-InstaBox > All operations > GET /.well-known/oauth-protected-resource
-InstaBox > All operations > GET /.well-known/oauth-protected-resource/mcp
-InstaBox > All operations > GET /auth/cli/provider-choice
-InstaBox > All operations > GET /auth/cli/start
-InstaBox > All operations > GET /auth/github/callback
-InstaBox > All operations > GET /auth/github/login
-InstaBox > All operations > GET /auth/google/callback
-InstaBox > All operations > GET /auth/google/complete
-InstaBox > All operations > GET /auth/google/login
-InstaBox > All operations > GET /auth/notice
-InstaBox > All operations > GET /auth/providers
-InstaBox > All operations > GET /auth/workos/callback
-InstaBox > All operations > GET /auth/workos/login
-InstaBox > All operations > GET /oauth/authorize
-InstaBox > All operations > GET /v1/app-templates
-InstaBox > All operations > GET /v1/auth/agent/claim
-InstaBox > All operations > GET /v1/auth/cli/request
-InstaBox > All operations > GET /v1/exports/{id}
-InstaBox > All operations > GET /v1/exports/{id}/download
-InstaBox > All operations > GET /v1/gpu-queue
-InstaBox > All operations > GET /v1/images
-InstaBox > All operations > GET /v1/images/{id}
-InstaBox > All operations > GET /v1/images/{id}/files
-InstaBox > All operations > GET /v1/keys
-InstaBox > All operations > GET /v1/machines
-InstaBox > All operations > GET /v1/machines/{id}
-InstaBox > All operations > GET /v1/machines/{id}/app
-InstaBox > All operations > GET /v1/machines/{id}/connection-info
-InstaBox > All operations > GET /v1/machines/{id}/desktop/stream/state
-InstaBox > All operations > GET /v1/machines/{id}/desktop/watch
-InstaBox > All operations > GET /v1/machines/{id}/disk
-InstaBox > All operations > GET /v1/machines/{id}/files
-InstaBox > All operations > GET /v1/machines/{id}/files/content
-InstaBox > All operations > GET /v1/machines/{id}/history
-InstaBox > All operations > GET /v1/machines/{id}/history/{execId}
-InstaBox > All operations > GET /v1/machines/{id}/identities
-InstaBox > All operations > GET /v1/machines/{id}/logs
-InstaBox > All operations > GET /v1/machines/{id}/metrics
-InstaBox > All operations > GET /v1/machines/{id}/ports
-InstaBox > All operations > GET /v1/machines/{id}/processes
-InstaBox > All operations > GET /v1/machines/{id}/secrets
-InstaBox > All operations > GET /v1/machines/{id}/ssh-tokens
-InstaBox > All operations > GET /v1/machines/{id}/terminal
-InstaBox > All operations > GET /v1/machines/{id}/usage
-InstaBox > All operations > GET /v1/machines/{id}/vault
-InstaBox > All operations > GET /v1/machines/{id}/vnc
-InstaBox > All operations > GET /v1/me
-InstaBox > All operations > GET /v1/me/discord
-InstaBox > All operations > GET /v1/oauth/authorize
-InstaBox > All operations > GET /v1/openapi.json
-InstaBox > All operations > GET /v1/operations/{id}
-InstaBox > All operations > GET /v1/orca/keys
-InstaBox > All operations > GET /v1/orgs
-InstaBox > All operations > GET /v1/orgs/{id}
-InstaBox > All operations > GET /v1/orgs/{id}/billing/change-preview
-InstaBox > All operations > GET /v1/orgs/{id}/billing/topup
-InstaBox > All operations > GET /v1/orgs/{id}/exports
-InstaBox > All operations > GET /v1/orgs/{id}/github/installations
-InstaBox > All operations > GET /v1/orgs/{id}/github/jobs
-InstaBox > All operations > GET /v1/orgs/{id}/github/jobs/{job}
-InstaBox > All operations > GET /v1/orgs/{id}/github/stats
-InstaBox > All operations > GET /v1/orgs/{id}/identities
-InstaBox > All operations > GET /v1/orgs/{id}/invite-code
-InstaBox > All operations > GET /v1/orgs/{id}/invites
-InstaBox > All operations > GET /v1/orgs/{id}/keys
-InstaBox > All operations > GET /v1/orgs/{id}/members
-InstaBox > All operations > GET /v1/orgs/{id}/oauth/apps
-InstaBox > All operations > GET /v1/orgs/{id}/oauth/grants
-InstaBox > All operations > GET /v1/orgs/{id}/secrets
-InstaBox > All operations > GET /v1/orgs/{id}/webhooks
-InstaBox > All operations > GET /v1/orgs/{id}/webhooks/{webhookId}
-InstaBox > All operations > GET /v1/orgs/{id}/webhooks/{webhookId}/deliveries
-InstaBox > All operations > GET /v1/ports
-InstaBox > All operations > GET /v1/sessions
-InstaBox > All operations > GET /v1/snapshots
-InstaBox > All operations > GET /v1/snapshots/{id}
-InstaBox > All operations > GET /v1/snapshots/{id}/files
-InstaBox > All operations > GET /v1/stats
-InstaBox > All operations > GET /v1/support/tickets
-InstaBox > All operations > GET /v1/support/tickets/{id}
-InstaBox > All operations > GET /v1/templates
-InstaBox > All operations > GET /v1/tunnels/{ticket}
-InstaBox > All operations > GET /v1/usage
-InstaBox > All operations > GET /v1/usage/machines
-InstaBox > All operations > GET /v1/vault
-InstaBox > All operations > PATCH /v1/machines/{id}
-InstaBox > All operations > PATCH /v1/machines/{id}/secrets
-InstaBox > All operations > PATCH /v1/orgs/{id}
-InstaBox > All operations > PATCH /v1/orgs/{id}/billing
-InstaBox > All operations > PATCH /v1/orgs/{id}/members/{userId}
-InstaBox > All operations > PATCH /v1/orgs/{id}/oauth/apps/{appId}
-InstaBox > All operations > PATCH /v1/orgs/{id}/webhooks/{webhookId}
-InstaBox > All operations > PATCH /v1/vault/{name}
-InstaBox > All operations > POST /oauth/register
-InstaBox > All operations > POST /oauth/revoke
-InstaBox > All operations > POST /oauth/token
-InstaBox > All operations > POST /v1/auth/agent
-InstaBox > All operations > POST /v1/auth/agent/claim
-InstaBox > All operations > POST /v1/auth/agent/token
-InstaBox > All operations > POST /v1/auth/cli/authorize
-InstaBox > All operations > POST /v1/auth/cli/token
-InstaBox > All operations > POST /v1/auth/device
-InstaBox > All operations > POST /v1/auth/device/token
-InstaBox > All operations > POST /v1/auth/logout
-InstaBox > All operations > POST /v1/auth/refresh
-InstaBox > All operations > POST /v1/feedback
-InstaBox > All operations > POST /v1/github/webhook
-InstaBox > All operations > POST /v1/invites/redeem
-InstaBox > All operations > POST /v1/keys
-InstaBox > All operations > POST /v1/machines
-InstaBox > All operations > POST /v1/machines/{id}/access
-InstaBox > All operations > POST /v1/machines/{id}/app/open
-InstaBox > All operations > POST /v1/machines/{id}/app/retry
-InstaBox > All operations > POST /v1/machines/{id}/connections
-InstaBox > All operations > POST /v1/machines/{id}/desktop
-InstaBox > All operations > POST /v1/machines/{id}/desktop/stream
-InstaBox > All operations > POST /v1/machines/{id}/exec
-InstaBox > All operations > POST /v1/machines/{id}/files/upload-url
-InstaBox > All operations > POST /v1/machines/{id}/fork
-InstaBox > All operations > POST /v1/machines/{id}/images
-InstaBox > All operations > POST /v1/machines/{id}/oom/claim
-InstaBox > All operations > POST /v1/machines/{id}/orca-connections
-InstaBox > All operations > POST /v1/machines/{id}/port-agent
-InstaBox > All operations > POST /v1/machines/{id}/ports
-InstaBox > All operations > POST /v1/machines/{id}/restore
-InstaBox > All operations > POST /v1/machines/{id}/resume
-InstaBox > All operations > POST /v1/machines/{id}/secrets
-InstaBox > All operations > POST /v1/machines/{id}/snapshots
-InstaBox > All operations > POST /v1/machines/{id}/ssh-tokens
-InstaBox > All operations > POST /v1/machines/{id}/start
-InstaBox > All operations > POST /v1/machines/{id}/stop
-InstaBox > All operations > POST /v1/machines/{id}/suspend
-InstaBox > All operations > POST /v1/machines/{id}/vault
-InstaBox > All operations > POST /v1/machines/{id}/wake
-InstaBox > All operations > POST /v1/me/card-check
-InstaBox > All operations > POST /v1/oauth/authorize
-InstaBox > All operations > POST /v1/org-invites/redeem
-InstaBox > All operations > POST /v1/orgs
-InstaBox > All operations > POST /v1/orgs/move-personal
-InstaBox > All operations > POST /v1/orgs/{id}/billing/checkout
-InstaBox > All operations > POST /v1/orgs/{id}/billing/credits/subscribe
-InstaBox > All operations > POST /v1/orgs/{id}/billing/move-personal
-InstaBox > All operations > POST /v1/orgs/{id}/billing/plan
-InstaBox > All operations > POST /v1/orgs/{id}/billing/portal
-InstaBox > All operations > POST /v1/orgs/{id}/billing/subscription/resume
-InstaBox > All operations > POST /v1/orgs/{id}/billing/topup
-InstaBox > All operations > POST /v1/orgs/{id}/exports
-InstaBox > All operations > POST /v1/orgs/{id}/invite-code/regenerate
-InstaBox > All operations > POST /v1/orgs/{id}/invites
-InstaBox > All operations > POST /v1/orgs/{id}/invites/{inviteId}/resend
-InstaBox > All operations > POST /v1/orgs/{id}/keys
-InstaBox > All operations > POST /v1/orgs/{id}/oauth/apps
-InstaBox > All operations > POST /v1/orgs/{id}/oauth/apps/{appId}/invalidate
-InstaBox > All operations > POST /v1/orgs/{id}/oauth/apps/{appId}/secret
-InstaBox > All operations > POST /v1/orgs/{id}/secrets/import
-InstaBox > All operations > POST /v1/orgs/{id}/webhooks
-InstaBox > All operations > POST /v1/orgs/{id}/webhooks/{webhookId}/deliveries/{deliveryId}/retry
-InstaBox > All operations > POST /v1/orgs/{id}/webhooks/{webhookId}/rotate
-InstaBox > All operations > POST /v1/orgs/{id}/webhooks/{webhookId}/test
-InstaBox > All operations > POST /v1/stripe/webhook
-InstaBox > All operations > POST /v1/support/tickets/{id}/close
-InstaBox > All operations > POST /v1/support/tickets/{id}/messages
-InstaBox > All operations > POST /v1/vault/import
-InstaBox > All operations > POST /v1/vault/{name}/export
-InstaBox > All operations > PUT /v1/machines/{id}/activity-leases/{leaseID}
-InstaBox > All operations > PUT /v1/machines/{id}/files
-InstaBox > All operations > PUT /v1/machines/{id}/identities
-InstaBox > All operations > PUT /v1/me/terms
-InstaBox > All operations > PUT /v1/orgs/{id}/identities/{name}
-InstaBox > All operations > PUT /v1/orgs/{id}/secrets/{name}
-InstaBox > All operations > PUT /v1/vault/{name}
-InstaBox > All operations > sheet > 
-InstaBox > All operations > sheet > Close
-InstaBox > All operations > sheet > Confirm
-InstaBox > All operations > sheet > Download
-InstaBox > All operations > sheet > Open
-InstaBox > All operations > sheet > Run
-InstaBox > All operations > sheet > Upload
+InstaBox > Account > sheet Send feedback > Send feedback
+InstaBox > Account > sheet Show API keys > Close
+InstaBox > Account > sheet Show API keys > Refresh
+InstaBox > Account > sheet Show GitHub jobs > Close
+InstaBox > Account > sheet Show GitHub jobs > Refresh
+InstaBox > Account > sheet Show members > Close
+InstaBox > Account > sheet Show members > Refresh
+InstaBox > Account > sheet Show my account > Close
+InstaBox > Account > sheet Show my account > Refresh
+InstaBox > Account > sheet Show organisation apps > Close
+InstaBox > Account > sheet Show organisation apps > Refresh
+InstaBox > Account > sheet Show organisations > Close
+InstaBox > Account > sheet Show organisations > Refresh
+InstaBox > Account > sheet Show sign-ins > Close
+InstaBox > Account > sheet Show sign-ins > Refresh
+InstaBox > Account > sheet Show support tickets > Close
+InstaBox > Account > sheet Show support tickets > Refresh
+InstaBox > Account > sheet Show usage > Close
+InstaBox > Account > sheet Show usage > Refresh
+InstaBox > Account > sheet Show usage by machine > Close
+InstaBox > Account > sheet Show usage by machine > Refresh
+InstaBox > Account > sheet Show webhooks > Close
+InstaBox > Account > sheet Show webhooks > Refresh
+InstaBox > Account > sheet Sign out a session > Close
+InstaBox > Account > sheet Sign out a session > Sign out a session
+InstaBox > Account > sheet Top up credit > Close
+InstaBox > Account > sheet Top up credit > Top up credit
+InstaBox > Advanced > A paid org's invite code for people outside it. The owner and admins.
+InstaBox > Advanced > A short-lived link to watch (or use) the machine's desktop in a browser.
+InstaBox > Advanced > Activate the signed-in account with an invite code.
+InstaBox > Advanced > An app sends the browser here to ask a person for access.
+InstaBox > Advanced > An org you belong to, with its limits and this month's usage.
+InstaBox > Advanced > An org's API keys (expired ones included, revoked ones not). The owner and admin
+InstaBox > Advanced > An org's invites, newest first. The owner and admins.
+InstaBox > Advanced > Answer one of the account's open tickets.
+InstaBox > Advanced > Approve or deny CLI access as the displayed browser account.
+InstaBox > Advanced > Approve or deny an agent registration as the signed-in person.
+InstaBox > Advanced > Approve or deny an app's request as the displayed browser account.
+InstaBox > Advanced > Atomically create or replace a batch of org Secrets.
+InstaBox > Advanced > Atomically import environment variables into the per-user Vault.
+InstaBox > Advanced > Authorize one WebSocket to the sandbox's Orca runtime.
+InstaBox > Advanced > Browser sign-in; redirects to GitHub (web flow with state and PKCE S256), throug
+InstaBox > Advanced > Buy a workspace through Stripe Checkout. Signed-in sessions only.
+InstaBox > Advanced > Buy credits for an org on Pro, Builder or Team. The owner and admins; signed-in 
+InstaBox > Advanced > Cancel a live GPU queue entry.
+InstaBox > Advanced > Cancel a waiting Mac request.
+InstaBox > Advanced > Change a Vault item's selector without resending its value. Sign-in sessions onl
+InstaBox > Advanced > Change a member's role. The owner and admins.
+InstaBox > Advanced > Change a webhook endpoint.
+InstaBox > Advanced > Close one of the account's tickets.
+InstaBox > Advanced > Compute, disk and egress use and list price by sandbox over a window, deleted sa
+InstaBox > Advanced > Create a copy of a sandbox on its host, without a snapshot.
+InstaBox > Advanced > Create a sandbox.
+InstaBox > Advanced > Create an API key of an org. The owner and admins (a personal org's owner); sign
+InstaBox > Advanced > Create an API key. Signed-in sessions only; an API key gets 403 permission_denie
+InstaBox > Advanced > Create or replace a Vault item. Sign-in sessions only.
+InstaBox > Advanced > Create or replace a machine identity.
+InstaBox > Advanced > Create or replace an org Secret.
+InstaBox > Advanced > Delete a Vault item. Sign-in sessions only.
+InstaBox > Advanced > Delete a machine identity and its sandbox selections.
+InstaBox > Advanced > Delete a sandbox, its system files and its storage.
+InstaBox > Advanced > Delete a snapshot.
+InstaBox > Advanced > Delete a webhook endpoint with its pending deliveries and delivery log.
+InstaBox > Advanced > Delete a workspace. The owner, naming it; signed-in sessions only.
+InstaBox > Advanced > Delete an OAuth app and revoke its grants. Its workspace's owner and admins.
+InstaBox > Advanced > Delete an org Secret and its explicit sandbox grants.
+InstaBox > Advanced > Deprecated: DELETE /v1/snapshots/{id}.
+InstaBox > Advanced > Deprecated: GET /v1/snapshots.
+InstaBox > Advanced > Deprecated: GET /v1/snapshots/{id}.
+InstaBox > Advanced > Deprecated: GET /v1/snapshots/{id}/files.
+InstaBox > Advanced > Deprecated: POST /v1/machines/{id}/snapshots.
+InstaBox > Advanced > Download a file's raw bytes from a running sandbox.
+InstaBox > Advanced > Download a ready export.
+InstaBox > Advanced > Edit an OAuth app. Its workspace's owner and admins.
+InstaBox > Advanced > Email an invite to join the org. The owner and admins.
+InstaBox > Advanced > Email an open invite again. The owner and admins.
+InstaBox > Advanced > End the org's subscription at the end of the current period. The owner; signed-i
+InstaBox > Advanced > Exchange a native client sign-in code for tokens.
+InstaBox > Advanced > Exchange a refresh token for new tokens.
+InstaBox > Advanced > Exchange the verified identity for an Instabox session or CLI code.
+InstaBox > Advanced > Export a sandbox's or a snapshot's /data.
+InstaBox > Advanced > File an `instabox feedback` report, which opens the account's support ticket.
+InstaBox > Advanced > Get a Terminal or VNC connection URL and short-lived admission ticket.
+InstaBox > Advanced > Get a sandbox.
+InstaBox > Advanced > Get a short-lived signed URL that uploads one file.
+InstaBox > Advanced > Get a snapshot of one of your orgs.
+InstaBox > Advanced > Get a webhook endpoint.
+InstaBox > Advanced > Get an export.
+InstaBox > Advanced > Get an operation (the progress of a sandbox change).
+InstaBox > Advanced > Get app preparation status.
+InstaBox > Advanced > GitHub web flow callback; sets the `instabox_session` cookie and redirects to `/
+InstaBox > Advanced > Give an endpoint a new signing secret.
+InstaBox > Advanced > Give one HTTP port of a sandbox an HTTPS URL, public or private.
+InstaBox > Advanced > Google OAuth callback.
+InstaBox > Advanced > Grant private access to the running app.
+InstaBox > Advanced > How full the running sandbox's disks are (/data and /), with a near-full warning
+InstaBox > Advanced > How to reach the sandbox over SSH. No side effects.
+InstaBox > Advanced > Install instabox-port in a running sandbox and rotate its credential.
+InstaBox > Advanced > Issue a short-lived SSH user certificate for the sandbox.
+InstaBox > Advanced > Issue an SSH token, for a plain `ssh` command without a key.
+InstaBox > Advanced > Join an org with an invite code. Signed-in sessions only.
+InstaBox > Advanced > Keep a task's machine awake for a bounded period.
+InstaBox > Advanced > Keys that sign Orca runtime assertions. No authentication.
+InstaBox > Advanced > List SSH token metadata, including revoked and recently expired tokens.
+InstaBox > Advanced > List a sandbox's public ports.
+InstaBox > Advanced > List an endpoint's deliveries, newest first, with their attempts.
+InstaBox > Advanced > List an org's GPU queue entries.
+InstaBox > Advanced > List an org's Secret metadata, never values.
+InstaBox > Advanced > List an org's machine identities.
+InstaBox > Advanced > List an org's webhook endpoints.
+InstaBox > Advanced > List configured sign-in providers.
+InstaBox > Advanced > List released app templates for the workspace.
+InstaBox > Advanced > List the public ports of all your sandboxes.
+InstaBox > Advanced > List the sandboxes of your orgs.
+InstaBox > Advanced > List the snapshots of your orgs.
+InstaBox > Advanced > List the templates a sandbox can start from.
+InstaBox > Advanced > List what you can export from a workspace.
+InstaBox > Advanced > List your active sign-ins (CLI and browser sessions).
+InstaBox > Advanced > List your personal org's API keys (expired ones included, revoked ones not), as 
+InstaBox > Advanced > Make a new client secret for a confidential app. Its workspace's owner and admin
+InstaBox > Advanced > Move a subscribed org between the paid plans. The owner; signed-in sessions only
+InstaBox > Advanced > Move your personal plan, sandboxes and credits into a new workspace.
+InstaBox > Advanced > Move your personal plan, sandboxes and credits into a workspace you own.
+InstaBox > Advanced > Native client (loopback) sign-in; open in the user's browser.
+InstaBox > Advanced > OAuth authorization server metadata (RFC 8414).
+InstaBox > Advanced > OAuth protected resource metadata of the API (RFC 9728).
+InstaBox > Advanced > OAuth protected resource metadata of the MCP server (RFC 9728).
+InstaBox > Advanced > One of the account's tickets and its messages.
+InstaBox > Advanced > One of the org's GitHub Actions jobs, with where its wait went and its branch, c
+InstaBox > Advanced > One past command with its stored output.
+InstaBox > Advanced > Open WorkOS's hosted sign-in page, where the person picks GitHub or Google (docs
+InstaBox > Advanced > Open a terminal on a running sandbox, over a WebSocket.
+InstaBox > Advanced > Open the Stripe customer portal (invoices, the card). The owner and admins; sign
+InstaBox > Advanced > Open the page that adds a card, for a new account the free plan's card gate hold
+InstaBox > Advanced > Pause a running sandbox, keeping its running programs.
+InstaBox > Advanced > Poll for the API key of an agent registration.
+InstaBox > Advanced > Poll for the tokens of a device login.
+InstaBox > Advanced > Public figures, such as how many sandboxes are running right now.
+InstaBox > Advanced > Put a sandbox's disks back to a snapshot's, in place.
+InstaBox > Advanced > Put an org on a paid plan paid from its credits. The owner; signed-in sessions o
+InstaBox > Advanced > Put an org on a paid plan, its credits first and a card for the rest. The owner;
+InstaBox > Advanced > Queue a `webhook.test` event to an enabled endpoint.
+InstaBox > Advanced > Read a file or directory of a running sandbox.
+InstaBox > Advanced > Read a file or directory of a snapshot's system files.
+InstaBox > Advanced > Read a sandbox's Secret selections and delivery status.
+InstaBox > Advanced > Read a sandbox's machine identity selection and whether its proxy adds the heade
+InstaBox > Advanced > Record that the signed-in user agreed to a version of the rules of the road.
+InstaBox > Advanced > Recover one retained legacy item as a private JSON download.
+InstaBox > Advanced > Refresh managed Secret delivery in a running sandbox.
+InstaBox > Advanced > Register a public client (RFC 7591), for MCP clients.
+InstaBox > Advanced > Register a webhook endpoint.
+InstaBox > Advanced > Register an OAuth app for a workspace. Its owner and admins.
+InstaBox > Advanced > Register an agent that has no browser and no person at the keyboard (docs/agent-
+InstaBox > Advanced > Release a task's activity lease.
+InstaBox > Advanced > Remove a member, or leave (your own user ID).
+InstaBox > Advanced > Remove a port's public URL and close its active connections.
+InstaBox > Advanced > Rename an org. The owner and admins.
+InstaBox > Advanced > Rename, resize (vCPUs, memory, disk) a stopped sandbox, or set its idle pause an
+InstaBox > Advanced > Replace a paid workspace's invite code. The owner and admins.
+InstaBox > Advanced > Replace a sandbox's machine identity selection.
+InstaBox > Advanced > Replace supplied Secret selections for a sandbox.
+InstaBox > Advanced > Resume a paused sandbox where it left off.
+InstaBox > Advanced > Resume an idle-suspended machine before using it.
+InstaBox > Advanced > Retry preparation of a failed app.
+InstaBox > Advanced > Revoke a token and with it the whole grant (RFC 7009).
+InstaBox > Advanced > Revoke an app's access to a workspace. The owner, the admins and the person who 
+InstaBox > Advanced > Revoke an org's API key. The owner and admins (a personal org's owner); signed-i
+InstaBox > Advanced > Revoke an unredeemed invite. The owner and admins.
+InstaBox > Advanced > Revoke every SSH token of the sandbox and close their connections.
+InstaBox > Advanced > Revoke every desktop link of the machine and end their open sessions.
+InstaBox > Advanced > Revoke every grant of an OAuth app. Its workspace's owner and admins.
+InstaBox > Advanced > Revoke one SSH token and close its SSH and mosh connections.
+InstaBox > Advanced > Revoke one of your personal org's API keys. Signed-in sessions only.
+InstaBox > Advanced > Revoke the presented access token and its refresh token.
+InstaBox > Advanced > Run a command in the sandbox and return its output.
+InstaBox > Advanced > Save a sandbox's system files and storage as a snapshot.
+InstaBox > Advanced > Send a finished (succeeded or failed) delivery once more.
+InstaBox > Advanced > Set a paid org's spend cap, usage alerts or extra starts. The owner and admins; 
+InstaBox > Advanced > Sign out one of your sessions (revokes all its tokens).
+InstaBox > Advanced > Start Google sign-in through Better Auth, or open WorkOS's sign-in page when Wor
+InstaBox > Advanced > Start a device login (WorkOS CLI Auth when WorkOS is the default, docs/workos.md
+InstaBox > Advanced > Start a stopped or paused sandbox.
+InstaBox > Advanced > Stop a running sandbox (shuts it down; running programs end, files are kept).
+InstaBox > Advanced > Stripe's webhook endpoint (not for clients).
+InstaBox > Advanced > Take back a cancellation before the period ends. The owner; signed-in sessions o
+InstaBox > Advanced > The Discord account linked to the signed-in account.
+InstaBox > Advanced > The OAuth apps of a workspace. Its owner and admins.
+InstaBox > Advanced > The OOM kill of a background job's processes (instabox jobs wait).
+InstaBox > Advanced > The apps authorized in a workspace. Every member.
+InstaBox > Advanced > The caller's Vault items, by name. Sign-in sessions only.
+InstaBox > Advanced > The commands run in the sandbox through exec, newest first.
+InstaBox > Advanced > The desktop of a running machine, over VNC in a WebSocket.
+InstaBox > Advanced > The desktop's status, streamed while the caller's VNC session is open.
+InstaBox > Advanced > The instabox GitHub App installs linked to an org. The owner and admins; signed-
+InstaBox > Advanced > The instabox GitHub App's webhook endpoint (not for clients).
+InstaBox > Advanced > The members of an org you belong to, the owner first.
+InstaBox > Advanced > The org's GitHub Actions jobs of the last 7 days, today included, or of a time r
+InstaBox > Advanced > The org's GitHub Actions jobs run in CI boxes, with why a job waits or did not s
+InstaBox > Advanced > The orgs you belong to, your personal org first.
+InstaBox > Advanced > The sandbox's console log and recent operations, to see why it did not boot or i
+InstaBox > Advanced > The sandbox's processes, live or as last seen.
+InstaBox > Advanced > The sandbox's recent CPU, memory, network and disk I/O, one sample per 30 second
+InstaBox > Advanced > The signed-in account's support tickets, newest activity first.
+InstaBox > Advanced > The signed-in user and the sandbox size they get.
+InstaBox > Advanced > The state of a running machine's desktop; install or start it.
+InstaBox > Advanced > This document as JSON.
+InstaBox > Advanced > Trade a code or a refresh token for an access token (RFC 6749).
+InstaBox > Advanced > Unlink an install of the GitHub App from an org; its jobs then start no boxes. T
+InstaBox > Advanced > Unlink the signed-in account's Discord account.
+InstaBox > Advanced > Validate a pending CLI sign-in request for account confirmation.
+InstaBox > Advanced > WebSocket upgrade proxied to the sandbox's Orca runtime.
+InstaBox > Advanced > What a top-up of the org allows, and the card on file it charges. The owner and 
+InstaBox > Advanced > What an agent registration asks for, by its user code, for the signed-in person 
+InstaBox > Advanced > What moving a subscribed org to another paid plan would charge now. The owner; s
+InstaBox > Advanced > What the Vault writes into this machine (docs/vault.md).
+InstaBox > Advanced > What the consent page shows for a pending request.
+InstaBox > Advanced > What the sandbox used over a window, for billing.
+InstaBox > Advanced > Whether a desktop link would connect now, and if not why.
+InstaBox > Advanced > Whether a loopback sign-in that names a provider goes through that provider only
+InstaBox > Advanced > Why the last browser sign-in was refused, once.
+InstaBox > Advanced > WorkOS callback; sets the `instabox_session` cookie, or for a native client sign
+InstaBox > Advanced > Write (upload) a file to a running sandbox.
+InstaBox > Advanced > Write the current Vault items into the running machine now.
+InstaBox > Advanced > Your storage use, limits, this month's cost and credit balance.
+InstaBox > Advanced > sheet > 
+InstaBox > Advanced > sheet > Close
+InstaBox > Advanced > sheet > Delete
+InstaBox > Advanced > sheet > Download
+InstaBox > Advanced > sheet > Open file
+InstaBox > Advanced > sheet > Refresh
+InstaBox > Advanced > sheet > Send
+InstaBox > Advanced > sheet > Show
+InstaBox > Advanced > sheet > Upload
 InstaBox > Delete machine > Delete
 InstaBox > Files > Browse a folder
-InstaBox > Files > Download
-InstaBox > Files > Edit
-InstaBox > Files > Open
-InstaBox > Files > Upload
+InstaBox > Files > Download a file
+InstaBox > Files > Edit a file
+InstaBox > Files > Upload a file
 InstaBox > Files > sheet Browse a folder > Close
-InstaBox > Files > sheet Browse a folder > Run
-InstaBox > Files > sheet Download > Close
-InstaBox > Files > sheet Download > Download
-InstaBox > Files > sheet Edit > Close
-InstaBox > Files > sheet Edit > Open
-InstaBox > Files > sheet Open > Close
-InstaBox > Files > sheet Open > Run
-InstaBox > Files > sheet Upload > 
-InstaBox > Files > sheet Upload > Close
-InstaBox > Files > sheet Upload > Upload
-InstaBox > Machine > All machines
-InstaBox > Machine > Copy (fork)
-InstaBox > Machine > Create a machine
+InstaBox > Files > sheet Browse a folder > Refresh
+InstaBox > Files > sheet Download a file > Close
+InstaBox > Files > sheet Download a file > Download
+InstaBox > Files > sheet Edit a file > Close
+InstaBox > Files > sheet Edit a file > Open file
+InstaBox > Files > sheet Upload a file > 
+InstaBox > Files > sheet Upload a file > Close
+InstaBox > Files > sheet Upload a file > Upload
+InstaBox > Machine > Change name or size
+InstaBox > Machine > Check a change's progress
+InstaBox > Machine > Copy machine
+InstaBox > Machine > Create machine
 InstaBox > Machine > Delete machine
-InstaBox > Machine > Pause
-InstaBox > Machine > Progress of a change
-InstaBox > Machine > Rename, resize, idle time
-InstaBox > Machine > Run a command
-InstaBox > Machine > Start / resume
-InstaBox > Machine > Stop
-InstaBox > Machine > Templates
-InstaBox > Machine > sheet All machines > Close
-InstaBox > Machine > sheet All machines > Run
-InstaBox > Machine > sheet Copy (fork) > Close
-InstaBox > Machine > sheet Copy (fork) > Run
-InstaBox > Machine > sheet Create a machine > Close
-InstaBox > Machine > sheet Create a machine > Run
+InstaBox > Machine > Pause machine
+InstaBox > Machine > Run command
+InstaBox > Machine > Show all machines
+InstaBox > Machine > Show templates
+InstaBox > Machine > Start or resume
+InstaBox > Machine > Stop machine
+InstaBox > Machine > sheet Change name or size > Change name or size
+InstaBox > Machine > sheet Change name or size > Close
+InstaBox > Machine > sheet Check a change's progress > Check a change's progress
+InstaBox > Machine > sheet Check a change's progress > Close
+InstaBox > Machine > sheet Copy machine > Close
+InstaBox > Machine > sheet Copy machine > Copy machine
+InstaBox > Machine > sheet Create machine > Close
+InstaBox > Machine > sheet Create machine > Create machine
 InstaBox > Machine > sheet Delete the machine? > Close
-InstaBox > Machine > sheet Delete the machine? > Delete
-InstaBox > Machine > sheet Progress of a change > Close
-InstaBox > Machine > sheet Progress of a change > Run
-InstaBox > Machine > sheet Rename, resize, idle time > Close
-InstaBox > Machine > sheet Rename, resize, idle time > Run
-InstaBox > Machine > sheet Run a command > Close
-InstaBox > Machine > sheet Run a command > Run
-InstaBox > Machine > sheet Stop > Close
-InstaBox > Machine > sheet Stop > Run
-InstaBox > Machine > sheet Templates > Close
-InstaBox > Machine > sheet Templates > Run
-InstaBox > Monitor > CPU, memory, network
-InstaBox > Monitor > Command history
-InstaBox > Monitor > Disk space
+InstaBox > Machine > sheet Delete the machine? > Delete machine for good
+InstaBox > Machine > sheet Run command > Close
+InstaBox > Machine > sheet Run command > Run command
+InstaBox > Machine > sheet Show all machines > Close
+InstaBox > Machine > sheet Show all machines > Refresh
+InstaBox > Machine > sheet Show templates > Close
+InstaBox > Machine > sheet Show templates > Refresh
+InstaBox > Machine > sheet Stop machine > Close
+InstaBox > Machine > sheet Stop machine > Stop machine
 InstaBox > Monitor > Keep awake
-InstaBox > Monitor > Logs
-InstaBox > Monitor > Processes
-InstaBox > Monitor > Release
-InstaBox > Monitor > Usage
-InstaBox > Monitor > Wake
-InstaBox > Monitor > sheet CPU, memory, network > Close
-InstaBox > Monitor > sheet CPU, memory, network > Run
-InstaBox > Monitor > sheet Command history > Close
-InstaBox > Monitor > sheet Command history > Run
-InstaBox > Monitor > sheet Disk space > Close
-InstaBox > Monitor > sheet Disk space > Run
+InstaBox > Monitor > Show CPU and memory
+InstaBox > Monitor > Show command history
+InstaBox > Monitor > Show disk space
+InstaBox > Monitor > Show logs
+InstaBox > Monitor > Show machine usage
+InstaBox > Monitor > Show processes
+InstaBox > Monitor > Stop keeping awake
+InstaBox > Monitor > Wake machine
 InstaBox > Monitor > sheet Keep awake > Close
-InstaBox > Monitor > sheet Keep awake > Run
-InstaBox > Monitor > sheet Logs > Close
-InstaBox > Monitor > sheet Logs > Run
-InstaBox > Monitor > sheet Processes > Close
-InstaBox > Monitor > sheet Processes > Run
-InstaBox > Monitor > sheet Release > Close
-InstaBox > Monitor > sheet Release > Confirm
-InstaBox > Monitor > sheet Usage > Close
-InstaBox > Monitor > sheet Usage > Run
-InstaBox > Monitor > sheet Wake > Close
-InstaBox > Monitor > sheet Wake > Run
-InstaBox > Secrets > Add
-InstaBox > Secrets > Choose
-InstaBox > Secrets > Delete
-InstaBox > Secrets > Identities
-InstaBox > Secrets > Import
-InstaBox > Secrets > List
-InstaBox > Secrets > See
-InstaBox > Secrets > Send again
+InstaBox > Monitor > sheet Keep awake > Keep awake
+InstaBox > Monitor > sheet Show CPU and memory > Close
+InstaBox > Monitor > sheet Show CPU and memory > Refresh
+InstaBox > Monitor > sheet Show command history > Close
+InstaBox > Monitor > sheet Show command history > Refresh
+InstaBox > Monitor > sheet Show disk space > Close
+InstaBox > Monitor > sheet Show disk space > Refresh
+InstaBox > Monitor > sheet Show logs > Close
+InstaBox > Monitor > sheet Show logs > Refresh
+InstaBox > Monitor > sheet Show machine usage > Close
+InstaBox > Monitor > sheet Show machine usage > Refresh
+InstaBox > Monitor > sheet Show processes > Close
+InstaBox > Monitor > sheet Show processes > Refresh
+InstaBox > Monitor > sheet Stop keeping awake > Close
+InstaBox > Monitor > sheet Stop keeping awake > Stop keeping awake
+InstaBox > Monitor > sheet Wake machine > Close
+InstaBox > Monitor > sheet Wake machine > Wake machine
+InstaBox > Secrets > Add team secret
+InstaBox > Secrets > Add to vault
+InstaBox > Secrets > Choose secrets
+InstaBox > Secrets > Delete from vault
+InstaBox > Secrets > Delete team secret
+InstaBox > Secrets > Import to vault
+InstaBox > Secrets > See secrets
+InstaBox > Secrets > Send secrets again
 InstaBox > Secrets > Set identities
+InstaBox > Secrets > Show identities
+InstaBox > Secrets > Show team secrets
+InstaBox > Secrets > Show vault
 InstaBox > Secrets > Write to machine
-InstaBox > Secrets > sheet Add > Close
-InstaBox > Secrets > sheet Add > Run
-InstaBox > Secrets > sheet Choose > Close
-InstaBox > Secrets > sheet Choose > Run
-InstaBox > Secrets > sheet Delete > Close
-InstaBox > Secrets > sheet Delete > Confirm
-InstaBox > Secrets > sheet Identities > Close
-InstaBox > Secrets > sheet Identities > Run
-InstaBox > Secrets > sheet Import > Close
-InstaBox > Secrets > sheet Import > Run
-InstaBox > Secrets > sheet List > Close
-InstaBox > Secrets > sheet List > Run
-InstaBox > Secrets > sheet See > Close
-InstaBox > Secrets > sheet See > Run
-InstaBox > Secrets > sheet Send again > Close
-InstaBox > Secrets > sheet Send again > Run
+InstaBox > Secrets > sheet Add team secret > Add team secret
+InstaBox > Secrets > sheet Add team secret > Close
+InstaBox > Secrets > sheet Add to vault > Add to vault
+InstaBox > Secrets > sheet Add to vault > Close
+InstaBox > Secrets > sheet Choose secrets > Choose secrets
+InstaBox > Secrets > sheet Choose secrets > Close
+InstaBox > Secrets > sheet Delete from vault > Close
+InstaBox > Secrets > sheet Delete from vault > Delete from vault
+InstaBox > Secrets > sheet Delete team secret > Close
+InstaBox > Secrets > sheet Delete team secret > Delete team secret
+InstaBox > Secrets > sheet Import to vault > Close
+InstaBox > Secrets > sheet Import to vault > Import to vault
+InstaBox > Secrets > sheet See secrets > Close
+InstaBox > Secrets > sheet See secrets > Refresh
+InstaBox > Secrets > sheet Send secrets again > Close
+InstaBox > Secrets > sheet Send secrets again > Send secrets again
 InstaBox > Secrets > sheet Set identities > Close
-InstaBox > Secrets > sheet Set identities > Run
+InstaBox > Secrets > sheet Set identities > Set identities
+InstaBox > Secrets > sheet Show identities > Close
+InstaBox > Secrets > sheet Show identities > Refresh
+InstaBox > Secrets > sheet Show team secrets > Close
+InstaBox > Secrets > sheet Show team secrets > Refresh
+InstaBox > Secrets > sheet Show vault > Close
+InstaBox > Secrets > sheet Show vault > Refresh
 InstaBox > Secrets > sheet Write to machine > Close
-InstaBox > Secrets > sheet Write to machine > Run
-InstaBox > Snapshots > Delete
-InstaBox > Snapshots > Details
-InstaBox > Snapshots > List
-InstaBox > Snapshots > Look inside
-InstaBox > Snapshots > Restore
-InstaBox > Snapshots > Save a snapshot
-InstaBox > Snapshots > sheet Delete > Close
-InstaBox > Snapshots > sheet Delete > Confirm
-InstaBox > Snapshots > sheet Details > Close
-InstaBox > Snapshots > sheet Details > Run
-InstaBox > Snapshots > sheet List > Close
-InstaBox > Snapshots > sheet List > Run
-InstaBox > Snapshots > sheet Look inside > Close
-InstaBox > Snapshots > sheet Look inside > Run
-InstaBox > Snapshots > sheet Restore > Close
-InstaBox > Snapshots > sheet Restore > Run
-InstaBox > Snapshots > sheet Save a snapshot > Close
-InstaBox > Snapshots > sheet Save a snapshot > Run
+InstaBox > Secrets > sheet Write to machine > Write to machine
+InstaBox > Snapshots > Delete snapshot
+InstaBox > Snapshots > Look inside snapshot
+InstaBox > Snapshots > Restore snapshot
+InstaBox > Snapshots > Save snapshot
+InstaBox > Snapshots > Show details
+InstaBox > Snapshots > Show snapshots
+InstaBox > Snapshots > sheet Delete snapshot > Close
+InstaBox > Snapshots > sheet Delete snapshot > Delete snapshot
+InstaBox > Snapshots > sheet Look inside snapshot > Close
+InstaBox > Snapshots > sheet Look inside snapshot > Refresh
+InstaBox > Snapshots > sheet Restore snapshot > Close
+InstaBox > Snapshots > sheet Restore snapshot > Restore snapshot
+InstaBox > Snapshots > sheet Save snapshot > Close
+InstaBox > Snapshots > sheet Save snapshot > Save snapshot
+InstaBox > Snapshots > sheet Show details > Close
+InstaBox > Snapshots > sheet Show details > Refresh
+InstaBox > Snapshots > sheet Show snapshots > Close
+InstaBox > Snapshots > sheet Show snapshots > Refresh
 InstaBox > tab > Access
 InstaBox > tab > Account
-InstaBox > tab > All operations
+InstaBox > tab > Advanced
 InstaBox > tab > Files
 InstaBox > tab > Machine
 InstaBox > tab > Monitor
@@ -484,8 +492,185 @@ InstaBox > tab > Secrets
 InstaBox > tab > Snapshots
 InstaBox key > Close
 InstaBox key > Save
-OpenCode settings > Agents > Add
+OpenCode settings > Advanced > Abort session
+OpenCode settings > Advanced > Add MCP server
+OpenCode settings > Advanced > Append TUI prompt
+OpenCode settings > Advanced > Apply VCS patch
+OpenCode settings > Advanced > Authenticate MCP OAuth
+OpenCode settings > Advanced > Background subagents
+OpenCode settings > Advanced > Begin OAuth connection
+OpenCode settings > Advanced > Cancel OAuth connection
+OpenCode settings > Advanced > Check server health
+OpenCode settings > Advanced > Clear TUI prompt
+OpenCode settings > Advanced > Clear staged revert
+OpenCode settings > Advanced > Commit staged revert
+OpenCode settings > Advanced > Compact session
+OpenCode settings > Advanced > Complete MCP OAuth
+OpenCode settings > Advanced > Complete OAuth connection
+OpenCode settings > Advanced > Connect to PTY session
+OpenCode settings > Advanced > Connect with key
+OpenCode settings > Advanced > Create PTY WebSocket token
+OpenCode settings > Advanced > Create PTY session
+OpenCode settings > Advanced > Create permission request
+OpenCode settings > Advanced > Create session
+OpenCode settings > Advanced > Create workspace
+OpenCode settings > Advanced > Create worktree
+OpenCode settings > Advanced > DELETE /experimental/project/{projectID}/copy
+OpenCode settings > Advanced > DELETE /session/{sessionID}/message/{messageID}/part/{partID}
+OpenCode settings > Advanced > Delete message
+OpenCode settings > Advanced > Delete session
+OpenCode settings > Advanced > Dispose instance
+OpenCode settings > Advanced > Execute TUI command
+OpenCode settings > Advanced > Find files
+OpenCode settings > Advanced > Find symbols
+OpenCode settings > Advanced > Find text
+OpenCode settings > Advanced > Fork session
+OpenCode settings > Advanced > Generate project copy name
+OpenCode settings > Advanced > Get LSP status
+OpenCode settings > Advanced > Get MCP resources
+OpenCode settings > Advanced > Get MCP status
+OpenCode settings > Advanced > Get OAuth attempt status
+OpenCode settings > Advanced > Get PTY session
+OpenCode settings > Advanced > Get VCS diff
+OpenCode settings > Advanced > Get VCS info
+OpenCode settings > Advanced > Get VCS status
+OpenCode settings > Advanced > Get active Console provider metadata
+OpenCode settings > Advanced > Get configuration
+OpenCode settings > Advanced > Get current project
+OpenCode settings > Advanced > Get experimental capabilities
+OpenCode settings > Advanced > Get file status
+OpenCode settings > Advanced > Get formatter status
+OpenCode settings > Advanced > Get global configuration
+OpenCode settings > Advanced > Get global events
+OpenCode settings > Advanced > Get health
+OpenCode settings > Advanced > Get integration
+OpenCode settings > Advanced > Get location
+OpenCode settings > Advanced > Get message
+OpenCode settings > Advanced > Get message diff
+OpenCode settings > Advanced > Get next TUI request
+OpenCode settings > Advanced > Get paths
+OpenCode settings > Advanced > Get permission request
+OpenCode settings > Advanced > Get provider
+OpenCode settings > Advanced > Get provider auth methods
+OpenCode settings > Advanced > Get raw VCS diff
+OpenCode settings > Advanced > Get session
+OpenCode settings > Advanced > Get session children
+OpenCode settings > Advanced > Get session context
+OpenCode settings > Advanced > Get session history
+OpenCode settings > Advanced > Get session message
+OpenCode settings > Advanced > Get session messages
+OpenCode settings > Advanced > Get session status
+OpenCode settings > Advanced > Get session todos
+OpenCode settings > Advanced > Handle OAuth callback
+OpenCode settings > Advanced > Initialize git repository
+OpenCode settings > Advanced > Initialize session
+OpenCode settings > Advanced > Interrupt session execution
+OpenCode settings > Advanced > List PTY sessions
+OpenCode settings > Advanced > List active sessions
+OpenCode settings > Advanced > List agents
+OpenCode settings > Advanced > List all projects
+OpenCode settings > Advanced > List available shells
+OpenCode settings > Advanced > List commands
+OpenCode settings > Advanced > List config providers
+OpenCode settings > Advanced > List directory
+OpenCode settings > Advanced > List files
+OpenCode settings > Advanced > List integrations
+OpenCode settings > Advanced > List models
+OpenCode settings > Advanced > List pending permission requests
+OpenCode settings > Advanced > List pending permissions
+OpenCode settings > Advanced > List pending question requests
+OpenCode settings > Advanced > List pending questions
+OpenCode settings > Advanced > List project directories
+OpenCode settings > Advanced > List providers
+OpenCode settings > Advanced > List references
+OpenCode settings > Advanced > List saved permissions
+OpenCode settings > Advanced > List session permission requests
+OpenCode settings > Advanced > List session question requests
+OpenCode settings > Advanced > List sessions
+OpenCode settings > Advanced > List skills
+OpenCode settings > Advanced > List switchable Console orgs
+OpenCode settings > Advanced > List sync events
+OpenCode settings > Advanced > List tool IDs
+OpenCode settings > Advanced > List tools
+OpenCode settings > Advanced > List workspace adapters
+OpenCode settings > Advanced > List workspaces
+OpenCode settings > Advanced > List worktrees
+OpenCode settings > Advanced > Move session
+OpenCode settings > Advanced > Open help dialog
+OpenCode settings > Advanced > Open models dialog
+OpenCode settings > Advanced > Open sessions dialog
+OpenCode settings > Advanced > Open themes dialog
+OpenCode settings > Advanced > PATCH /session/{sessionID}/message/{messageID}/part/{partID}
+OpenCode settings > Advanced > POST /experimental/project/{projectID}/copy
+OpenCode settings > Advanced > POST /experimental/project/{projectID}/copy/refresh
+OpenCode settings > Advanced > POST /mcp/{name}/connect
+OpenCode settings > Advanced > POST /mcp/{name}/disconnect
+OpenCode settings > Advanced > Publish TUI event
+OpenCode settings > Advanced > Read file
+OpenCode settings > Advanced > Reject pending question request
+OpenCode settings > Advanced > Reject question request
+OpenCode settings > Advanced > Remove MCP OAuth
+OpenCode settings > Advanced > Remove PTY session
+OpenCode settings > Advanced > Remove auth credentials
+OpenCode settings > Advanced > Remove credential
+OpenCode settings > Advanced > Remove saved permission
+OpenCode settings > Advanced > Remove workspace
+OpenCode settings > Advanced > Remove worktree
+OpenCode settings > Advanced > Replay sync events
+OpenCode settings > Advanced > Reply to pending permission request
+OpenCode settings > Advanced > Reply to pending question request
+OpenCode settings > Advanced > Reply to question request
+OpenCode settings > Advanced > Reset worktree
+OpenCode settings > Advanced > Respond to permission
+OpenCode settings > Advanced > Respond to permission request
+OpenCode settings > Advanced > Restore reverted messages
+OpenCode settings > Advanced > Revert message
+OpenCode settings > Advanced > Run shell command
+OpenCode settings > Advanced > Select session
+OpenCode settings > Advanced > Send async message
+OpenCode settings > Advanced > Send command
+OpenCode settings > Advanced > Send message
+OpenCode settings > Advanced > Set auth credentials
+OpenCode settings > Advanced > Share session
+OpenCode settings > Advanced > Show TUI toast
+OpenCode settings > Advanced > Stage session revert
+OpenCode settings > Advanced > Start MCP OAuth
+OpenCode settings > Advanced > Start OAuth authorization
+OpenCode settings > Advanced > Start workspace sync
+OpenCode settings > Advanced > Steal session into workspace
+OpenCode settings > Advanced > Submit TUI prompt
+OpenCode settings > Advanced > Submit TUI response
+OpenCode settings > Advanced > Subscribe to events
+OpenCode settings > Advanced > Subscribe to session events
+OpenCode settings > Advanced > Summarize session
+OpenCode settings > Advanced > Switch active Console org
+OpenCode settings > Advanced > Switch session agent
+OpenCode settings > Advanced > Switch session model
+OpenCode settings > Advanced > Sync workspace list
+OpenCode settings > Advanced > Unshare session
+OpenCode settings > Advanced > Update PTY session
+OpenCode settings > Advanced > Update configuration
+OpenCode settings > Advanced > Update credential
+OpenCode settings > Advanced > Update global configuration
+OpenCode settings > Advanced > Update project
+OpenCode settings > Advanced > Update session
+OpenCode settings > Advanced > Upgrade opencode
+OpenCode settings > Advanced > Wait for session
+OpenCode settings > Advanced > Warp session into workspace
+OpenCode settings > Advanced > Workspace status
+OpenCode settings > Advanced > Write log
+OpenCode settings > Advanced > sheet > Add
+OpenCode settings > Advanced > sheet > Close
+OpenCode settings > Advanced > sheet > Delete
+OpenCode settings > Advanced > sheet > Refresh
+OpenCode settings > Advanced > sheet > Send
+OpenCode settings > Advanced > sheet > Show
+OpenCode settings > Advanced > sheet > Working…
+OpenCode settings > Advanced > sheet Send > Remove
+OpenCode settings > Agents > Add agent
 OpenCode settings > Agents > Edit
+OpenCode settings > Agents > sheet Add agent > Close
+OpenCode settings > Agents > sheet Add agent > Save
 OpenCode settings > Agents > sheet Edit build > Close
 OpenCode settings > Agents > sheet Edit build > Save
 OpenCode settings > Agents > sheet Edit explore > Close
@@ -494,330 +679,142 @@ OpenCode settings > Agents > sheet Edit general > Close
 OpenCode settings > Agents > sheet Edit general > Save
 OpenCode settings > Agents > sheet Edit plan > Close
 OpenCode settings > Agents > sheet Edit plan > Save
-OpenCode settings > Agents > sheet New in Agents > Close
-OpenCode settings > Agents > sheet New in Agents > Save
-OpenCode settings > All operations > DELETE /api/credential/{credentialID}
-OpenCode settings > All operations > DELETE /api/integration/attempt/{attemptID}
-OpenCode settings > All operations > DELETE /api/permission/saved/{id}
-OpenCode settings > All operations > DELETE /api/pty/{ptyID}
-OpenCode settings > All operations > DELETE /auth/{providerID}
-OpenCode settings > All operations > DELETE /experimental/project/{projectID}/copy
-OpenCode settings > All operations > DELETE /experimental/workspace/{id}
-OpenCode settings > All operations > DELETE /experimental/worktree
-OpenCode settings > All operations > DELETE /mcp/{name}/auth
-OpenCode settings > All operations > DELETE /pty/{ptyID}
-OpenCode settings > All operations > DELETE /session/{sessionID}
-OpenCode settings > All operations > DELETE /session/{sessionID}/message/{messageID}
-OpenCode settings > All operations > DELETE /session/{sessionID}/message/{messageID}/part/{partID}
-OpenCode settings > All operations > DELETE /session/{sessionID}/share
-OpenCode settings > All operations > GET /agent
-OpenCode settings > All operations > GET /api/agent
-OpenCode settings > All operations > GET /api/command
-OpenCode settings > All operations > GET /api/event
-OpenCode settings > All operations > GET /api/fs/find
-OpenCode settings > All operations > GET /api/fs/list
-OpenCode settings > All operations > GET /api/fs/read/*
-OpenCode settings > All operations > GET /api/health
-OpenCode settings > All operations > GET /api/integration
-OpenCode settings > All operations > GET /api/integration/attempt/{attemptID}
-OpenCode settings > All operations > GET /api/integration/{integrationID}
-OpenCode settings > All operations > GET /api/location
-OpenCode settings > All operations > GET /api/model
-OpenCode settings > All operations > GET /api/permission/request
-OpenCode settings > All operations > GET /api/permission/saved
-OpenCode settings > All operations > GET /api/provider
-OpenCode settings > All operations > GET /api/provider/{providerID}
-OpenCode settings > All operations > GET /api/pty
-OpenCode settings > All operations > GET /api/pty/{ptyID}
-OpenCode settings > All operations > GET /api/pty/{ptyID}/connect
-OpenCode settings > All operations > GET /api/question/request
-OpenCode settings > All operations > GET /api/reference
-OpenCode settings > All operations > GET /api/session
-OpenCode settings > All operations > GET /api/session/active
-OpenCode settings > All operations > GET /api/session/{sessionID}
-OpenCode settings > All operations > GET /api/session/{sessionID}/context
-OpenCode settings > All operations > GET /api/session/{sessionID}/event
-OpenCode settings > All operations > GET /api/session/{sessionID}/history
-OpenCode settings > All operations > GET /api/session/{sessionID}/message
-OpenCode settings > All operations > GET /api/session/{sessionID}/message/{messageID}
-OpenCode settings > All operations > GET /api/session/{sessionID}/permission
-OpenCode settings > All operations > GET /api/session/{sessionID}/permission/{requestID}
-OpenCode settings > All operations > GET /api/session/{sessionID}/question
-OpenCode settings > All operations > GET /api/skill
-OpenCode settings > All operations > GET /command
-OpenCode settings > All operations > GET /config
-OpenCode settings > All operations > GET /config/providers
-OpenCode settings > All operations > GET /event
-OpenCode settings > All operations > GET /experimental/capabilities
-OpenCode settings > All operations > GET /experimental/console
-OpenCode settings > All operations > GET /experimental/console/orgs
-OpenCode settings > All operations > GET /experimental/resource
-OpenCode settings > All operations > GET /experimental/session
-OpenCode settings > All operations > GET /experimental/tool
-OpenCode settings > All operations > GET /experimental/tool/ids
-OpenCode settings > All operations > GET /experimental/workspace
-OpenCode settings > All operations > GET /experimental/workspace/adapter
-OpenCode settings > All operations > GET /experimental/workspace/status
-OpenCode settings > All operations > GET /experimental/worktree
-OpenCode settings > All operations > GET /file
-OpenCode settings > All operations > GET /file/content
-OpenCode settings > All operations > GET /file/status
-OpenCode settings > All operations > GET /find
-OpenCode settings > All operations > GET /find/file
-OpenCode settings > All operations > GET /find/symbol
-OpenCode settings > All operations > GET /formatter
-OpenCode settings > All operations > GET /global/config
-OpenCode settings > All operations > GET /global/event
-OpenCode settings > All operations > GET /global/health
-OpenCode settings > All operations > GET /lsp
-OpenCode settings > All operations > GET /mcp
-OpenCode settings > All operations > GET /path
-OpenCode settings > All operations > GET /permission
-OpenCode settings > All operations > GET /project
-OpenCode settings > All operations > GET /project/current
-OpenCode settings > All operations > GET /project/{projectID}/directories
-OpenCode settings > All operations > GET /provider
-OpenCode settings > All operations > GET /provider/auth
-OpenCode settings > All operations > GET /pty
-OpenCode settings > All operations > GET /pty/shells
-OpenCode settings > All operations > GET /pty/{ptyID}
-OpenCode settings > All operations > GET /pty/{ptyID}/connect
-OpenCode settings > All operations > GET /question
-OpenCode settings > All operations > GET /session
-OpenCode settings > All operations > GET /session/status
-OpenCode settings > All operations > GET /session/{sessionID}
-OpenCode settings > All operations > GET /session/{sessionID}/children
-OpenCode settings > All operations > GET /session/{sessionID}/diff
-OpenCode settings > All operations > GET /session/{sessionID}/message
-OpenCode settings > All operations > GET /session/{sessionID}/message/{messageID}
-OpenCode settings > All operations > GET /session/{sessionID}/todo
-OpenCode settings > All operations > GET /skill
-OpenCode settings > All operations > GET /tui/control/next
-OpenCode settings > All operations > GET /vcs
-OpenCode settings > All operations > GET /vcs/diff
-OpenCode settings > All operations > GET /vcs/diff/raw
-OpenCode settings > All operations > GET /vcs/status
-OpenCode settings > All operations > PATCH /api/credential/{credentialID}
-OpenCode settings > All operations > PATCH /config
-OpenCode settings > All operations > PATCH /global/config
-OpenCode settings > All operations > PATCH /project/{projectID}
-OpenCode settings > All operations > PATCH /session/{sessionID}
-OpenCode settings > All operations > PATCH /session/{sessionID}/message/{messageID}/part/{partID}
-OpenCode settings > All operations > POST /api/integration/attempt/{attemptID}/complete
-OpenCode settings > All operations > POST /api/integration/{integrationID}/connect/key
-OpenCode settings > All operations > POST /api/integration/{integrationID}/connect/oauth
-OpenCode settings > All operations > POST /api/pty
-OpenCode settings > All operations > POST /api/pty/{ptyID}/connect-token
-OpenCode settings > All operations > POST /api/session
-OpenCode settings > All operations > POST /api/session/{sessionID}/agent
-OpenCode settings > All operations > POST /api/session/{sessionID}/compact
-OpenCode settings > All operations > POST /api/session/{sessionID}/interrupt
-OpenCode settings > All operations > POST /api/session/{sessionID}/model
-OpenCode settings > All operations > POST /api/session/{sessionID}/permission
-OpenCode settings > All operations > POST /api/session/{sessionID}/permission/{requestID}/reply
-OpenCode settings > All operations > POST /api/session/{sessionID}/prompt
-OpenCode settings > All operations > POST /api/session/{sessionID}/question/{requestID}/reject
-OpenCode settings > All operations > POST /api/session/{sessionID}/question/{requestID}/reply
-OpenCode settings > All operations > POST /api/session/{sessionID}/revert/clear
-OpenCode settings > All operations > POST /api/session/{sessionID}/revert/commit
-OpenCode settings > All operations > POST /api/session/{sessionID}/revert/stage
-OpenCode settings > All operations > POST /api/session/{sessionID}/wait
-OpenCode settings > All operations > POST /experimental/console/switch
-OpenCode settings > All operations > POST /experimental/control-plane/move-session
-OpenCode settings > All operations > POST /experimental/project/{projectID}/copy
-OpenCode settings > All operations > POST /experimental/project/{projectID}/copy/generate-name
-OpenCode settings > All operations > POST /experimental/project/{projectID}/copy/refresh
-OpenCode settings > All operations > POST /experimental/session/{sessionID}/background
-OpenCode settings > All operations > POST /experimental/workspace
-OpenCode settings > All operations > POST /experimental/workspace/sync-list
-OpenCode settings > All operations > POST /experimental/workspace/warp
-OpenCode settings > All operations > POST /experimental/worktree
-OpenCode settings > All operations > POST /experimental/worktree/reset
-OpenCode settings > All operations > POST /global/dispose
-OpenCode settings > All operations > POST /global/upgrade
-OpenCode settings > All operations > POST /instance/dispose
-OpenCode settings > All operations > POST /log
-OpenCode settings > All operations > POST /mcp
-OpenCode settings > All operations > POST /mcp/{name}/auth
-OpenCode settings > All operations > POST /mcp/{name}/auth/authenticate
-OpenCode settings > All operations > POST /mcp/{name}/auth/callback
-OpenCode settings > All operations > POST /mcp/{name}/connect
-OpenCode settings > All operations > POST /mcp/{name}/disconnect
-OpenCode settings > All operations > POST /permission/{requestID}/reply
-OpenCode settings > All operations > POST /project/git/init
-OpenCode settings > All operations > POST /provider/{providerID}/oauth/authorize
-OpenCode settings > All operations > POST /provider/{providerID}/oauth/callback
-OpenCode settings > All operations > POST /pty
-OpenCode settings > All operations > POST /pty/{ptyID}/connect-token
-OpenCode settings > All operations > POST /question/{requestID}/reject
-OpenCode settings > All operations > POST /question/{requestID}/reply
-OpenCode settings > All operations > POST /session
-OpenCode settings > All operations > POST /session/{sessionID}/abort
-OpenCode settings > All operations > POST /session/{sessionID}/command
-OpenCode settings > All operations > POST /session/{sessionID}/fork
-OpenCode settings > All operations > POST /session/{sessionID}/init
-OpenCode settings > All operations > POST /session/{sessionID}/message
-OpenCode settings > All operations > POST /session/{sessionID}/permissions/{permissionID}
-OpenCode settings > All operations > POST /session/{sessionID}/prompt_async
-OpenCode settings > All operations > POST /session/{sessionID}/revert
-OpenCode settings > All operations > POST /session/{sessionID}/share
-OpenCode settings > All operations > POST /session/{sessionID}/shell
-OpenCode settings > All operations > POST /session/{sessionID}/summarize
-OpenCode settings > All operations > POST /session/{sessionID}/unrevert
-OpenCode settings > All operations > POST /sync/history
-OpenCode settings > All operations > POST /sync/replay
-OpenCode settings > All operations > POST /sync/start
-OpenCode settings > All operations > POST /sync/steal
-OpenCode settings > All operations > POST /tui/append-prompt
-OpenCode settings > All operations > POST /tui/clear-prompt
-OpenCode settings > All operations > POST /tui/control/response
-OpenCode settings > All operations > POST /tui/execute-command
-OpenCode settings > All operations > POST /tui/open-help
-OpenCode settings > All operations > POST /tui/open-models
-OpenCode settings > All operations > POST /tui/open-sessions
-OpenCode settings > All operations > POST /tui/open-themes
-OpenCode settings > All operations > POST /tui/publish
-OpenCode settings > All operations > POST /tui/select-session
-OpenCode settings > All operations > POST /tui/show-toast
-OpenCode settings > All operations > POST /tui/submit-prompt
-OpenCode settings > All operations > POST /vcs/apply
-OpenCode settings > All operations > PUT /api/pty/{ptyID}
-OpenCode settings > All operations > PUT /auth/{providerID}
-OpenCode settings > All operations > PUT /pty/{ptyID}
-OpenCode settings > All operations > sheet > Add
-OpenCode settings > All operations > sheet > Close
-OpenCode settings > All operations > sheet > Confirm
-OpenCode settings > All operations > sheet > Run
-OpenCode settings > All operations > sheet Operation > Remove
-OpenCode settings > All settings > $schema
-OpenCode settings > All settings > agent
-OpenCode settings > All settings > attachment
-OpenCode settings > All settings > autoshare
-OpenCode settings > All settings > autoupdate
-OpenCode settings > All settings > command
-OpenCode settings > All settings > compaction
-OpenCode settings > All settings > default_agent
-OpenCode settings > All settings > disabled_providers
-OpenCode settings > All settings > enabled_providers
-OpenCode settings > All settings > enterprise
-OpenCode settings > All settings > experimental
-OpenCode settings > All settings > formatter
-OpenCode settings > All settings > instructions
-OpenCode settings > All settings > layout
-OpenCode settings > All settings > logLevel
-OpenCode settings > All settings > lsp
-OpenCode settings > All settings > mcp
-OpenCode settings > All settings > mode
-OpenCode settings > All settings > model
-OpenCode settings > All settings > permission
-OpenCode settings > All settings > plugin
-OpenCode settings > All settings > provider
-OpenCode settings > All settings > reference
-OpenCode settings > All settings > references
-OpenCode settings > All settings > server
-OpenCode settings > All settings > share
-OpenCode settings > All settings > sheet $schema > Close
-OpenCode settings > All settings > sheet $schema > Save
-OpenCode settings > All settings > sheet agent > Close
-OpenCode settings > All settings > sheet agent > Save
-OpenCode settings > All settings > sheet attachment > Close
-OpenCode settings > All settings > sheet attachment > Save
-OpenCode settings > All settings > sheet autoshare > Close
-OpenCode settings > All settings > sheet autoshare > Save
-OpenCode settings > All settings > sheet autoupdate > Close
-OpenCode settings > All settings > sheet autoupdate > Save
-OpenCode settings > All settings > sheet command > Add
-OpenCode settings > All settings > sheet command > Close
-OpenCode settings > All settings > sheet command > Remove
-OpenCode settings > All settings > sheet command > Save
-OpenCode settings > All settings > sheet compaction > Close
-OpenCode settings > All settings > sheet compaction > Save
-OpenCode settings > All settings > sheet default_agent > Close
-OpenCode settings > All settings > sheet default_agent > Save
-OpenCode settings > All settings > sheet disabled_providers > Close
-OpenCode settings > All settings > sheet disabled_providers > Save
-OpenCode settings > All settings > sheet enabled_providers > Close
-OpenCode settings > All settings > sheet enabled_providers > Save
-OpenCode settings > All settings > sheet enterprise > Close
-OpenCode settings > All settings > sheet enterprise > Save
-OpenCode settings > All settings > sheet experimental > Close
-OpenCode settings > All settings > sheet experimental > Save
-OpenCode settings > All settings > sheet formatter > Close
-OpenCode settings > All settings > sheet formatter > Save
-OpenCode settings > All settings > sheet instructions > Close
-OpenCode settings > All settings > sheet instructions > Save
-OpenCode settings > All settings > sheet layout > Close
-OpenCode settings > All settings > sheet layout > Save
-OpenCode settings > All settings > sheet logLevel > Close
-OpenCode settings > All settings > sheet logLevel > Save
-OpenCode settings > All settings > sheet lsp > Close
-OpenCode settings > All settings > sheet lsp > Save
-OpenCode settings > All settings > sheet mcp > Add
-OpenCode settings > All settings > sheet mcp > Close
-OpenCode settings > All settings > sheet mcp > Remove
-OpenCode settings > All settings > sheet mcp > Save
-OpenCode settings > All settings > sheet mode > Close
-OpenCode settings > All settings > sheet mode > Save
-OpenCode settings > All settings > sheet model > Close
-OpenCode settings > All settings > sheet model > Save
-OpenCode settings > All settings > sheet permission > Close
-OpenCode settings > All settings > sheet permission > Save
-OpenCode settings > All settings > sheet plugin > Close
-OpenCode settings > All settings > sheet plugin > Save
-OpenCode settings > All settings > sheet provider > Add
-OpenCode settings > All settings > sheet provider > Close
-OpenCode settings > All settings > sheet provider > Remove
-OpenCode settings > All settings > sheet provider > Save
-OpenCode settings > All settings > sheet reference > Add
-OpenCode settings > All settings > sheet reference > Close
-OpenCode settings > All settings > sheet reference > Remove
-OpenCode settings > All settings > sheet reference > Save
-OpenCode settings > All settings > sheet references > Add
-OpenCode settings > All settings > sheet references > Close
-OpenCode settings > All settings > sheet references > Remove
-OpenCode settings > All settings > sheet references > Save
-OpenCode settings > All settings > sheet server > Close
-OpenCode settings > All settings > sheet server > Save
-OpenCode settings > All settings > sheet share > Close
-OpenCode settings > All settings > sheet share > Save
-OpenCode settings > All settings > sheet shell > Close
-OpenCode settings > All settings > sheet shell > Save
-OpenCode settings > All settings > sheet skills > Close
-OpenCode settings > All settings > sheet skills > Save
-OpenCode settings > All settings > sheet small_model > Close
-OpenCode settings > All settings > sheet small_model > Save
-OpenCode settings > All settings > sheet snapshot > Close
-OpenCode settings > All settings > sheet snapshot > Save
-OpenCode settings > All settings > sheet subagent_depth > Close
-OpenCode settings > All settings > sheet subagent_depth > Save
-OpenCode settings > All settings > sheet tool_output > Close
-OpenCode settings > All settings > sheet tool_output > Save
-OpenCode settings > All settings > sheet tools > Add
-OpenCode settings > All settings > sheet tools > Close
-OpenCode settings > All settings > sheet tools > Remove
-OpenCode settings > All settings > sheet tools > Save
-OpenCode settings > All settings > sheet username > Close
-OpenCode settings > All settings > sheet username > Save
-OpenCode settings > All settings > sheet watcher > Close
-OpenCode settings > All settings > sheet watcher > Save
-OpenCode settings > All settings > shell
-OpenCode settings > All settings > skills
-OpenCode settings > All settings > small_model
-OpenCode settings > All settings > snapshot
-OpenCode settings > All settings > subagent_depth
-OpenCode settings > All settings > tool_output
-OpenCode settings > All settings > tools
-OpenCode settings > All settings > username
-OpenCode settings > All settings > watcher
-OpenCode settings > Commands and more > Add
-OpenCode settings > Commands and more > Agents
-OpenCode settings > Commands and more > Commands
+OpenCode settings > All settings > Agent
+OpenCode settings > All settings > Attachment
+OpenCode settings > All settings > Autoshare
+OpenCode settings > All settings > Autoupdate
+OpenCode settings > All settings > Code intelligence (LSP)
+OpenCode settings > All settings > Command
+OpenCode settings > All settings > Compaction
+OpenCode settings > All settings > Default agent
+OpenCode settings > All settings > Disabled providers
+OpenCode settings > All settings > Enabled providers
+OpenCode settings > All settings > Enterprise
+OpenCode settings > All settings > Experimental
+OpenCode settings > All settings > Formatter
+OpenCode settings > All settings > Instructions
+OpenCode settings > All settings > Layout
+OpenCode settings > All settings > Log level
+OpenCode settings > All settings > MCP servers
+OpenCode settings > All settings > Main model
+OpenCode settings > All settings > Mode
+OpenCode settings > All settings > Permission
+OpenCode settings > All settings > Plugin
+OpenCode settings > All settings > Provider
+OpenCode settings > All settings > Reference
+OpenCode settings > All settings > References
+OpenCode settings > All settings > Server
+OpenCode settings > All settings > Settings file format
+OpenCode settings > All settings > Share
+OpenCode settings > All settings > Shell
+OpenCode settings > All settings > Skills
+OpenCode settings > All settings > Small model (quick jobs)
+OpenCode settings > All settings > Snapshot
+OpenCode settings > All settings > Subagent depth
+OpenCode settings > All settings > Tool output
+OpenCode settings > All settings > Tools
+OpenCode settings > All settings > Username
+OpenCode settings > All settings > Watcher
+OpenCode settings > All settings > sheet Agent > Close
+OpenCode settings > All settings > sheet Agent > Save
+OpenCode settings > All settings > sheet Attachment > Close
+OpenCode settings > All settings > sheet Attachment > Save
+OpenCode settings > All settings > sheet Autoshare > Close
+OpenCode settings > All settings > sheet Autoshare > Save
+OpenCode settings > All settings > sheet Autoupdate > Close
+OpenCode settings > All settings > sheet Autoupdate > Save
+OpenCode settings > All settings > sheet Code intelligence (LSP) > Close
+OpenCode settings > All settings > sheet Code intelligence (LSP) > Save
+OpenCode settings > All settings > sheet Command > Add
+OpenCode settings > All settings > sheet Command > Close
+OpenCode settings > All settings > sheet Command > Remove
+OpenCode settings > All settings > sheet Command > Save
+OpenCode settings > All settings > sheet Compaction > Close
+OpenCode settings > All settings > sheet Compaction > Save
+OpenCode settings > All settings > sheet Default agent > Close
+OpenCode settings > All settings > sheet Default agent > Save
+OpenCode settings > All settings > sheet Disabled providers > Close
+OpenCode settings > All settings > sheet Disabled providers > Save
+OpenCode settings > All settings > sheet Enabled providers > Close
+OpenCode settings > All settings > sheet Enabled providers > Save
+OpenCode settings > All settings > sheet Enterprise > Close
+OpenCode settings > All settings > sheet Enterprise > Save
+OpenCode settings > All settings > sheet Experimental > Close
+OpenCode settings > All settings > sheet Experimental > Save
+OpenCode settings > All settings > sheet Formatter > Close
+OpenCode settings > All settings > sheet Formatter > Save
+OpenCode settings > All settings > sheet Instructions > Close
+OpenCode settings > All settings > sheet Instructions > Save
+OpenCode settings > All settings > sheet Layout > Close
+OpenCode settings > All settings > sheet Layout > Save
+OpenCode settings > All settings > sheet Log level > Close
+OpenCode settings > All settings > sheet Log level > Save
+OpenCode settings > All settings > sheet MCP servers > Add
+OpenCode settings > All settings > sheet MCP servers > Close
+OpenCode settings > All settings > sheet MCP servers > Remove
+OpenCode settings > All settings > sheet MCP servers > Save
+OpenCode settings > All settings > sheet Main model > Close
+OpenCode settings > All settings > sheet Main model > Save
+OpenCode settings > All settings > sheet Mode > Close
+OpenCode settings > All settings > sheet Mode > Save
+OpenCode settings > All settings > sheet Permission > Close
+OpenCode settings > All settings > sheet Permission > Save
+OpenCode settings > All settings > sheet Plugin > Close
+OpenCode settings > All settings > sheet Plugin > Save
+OpenCode settings > All settings > sheet Provider > Add
+OpenCode settings > All settings > sheet Provider > Close
+OpenCode settings > All settings > sheet Provider > Remove
+OpenCode settings > All settings > sheet Provider > Save
+OpenCode settings > All settings > sheet Reference > Add
+OpenCode settings > All settings > sheet Reference > Close
+OpenCode settings > All settings > sheet Reference > Remove
+OpenCode settings > All settings > sheet Reference > Save
+OpenCode settings > All settings > sheet References > Add
+OpenCode settings > All settings > sheet References > Close
+OpenCode settings > All settings > sheet References > Remove
+OpenCode settings > All settings > sheet References > Save
+OpenCode settings > All settings > sheet Server > Close
+OpenCode settings > All settings > sheet Server > Save
+OpenCode settings > All settings > sheet Settings file format > Close
+OpenCode settings > All settings > sheet Settings file format > Save
+OpenCode settings > All settings > sheet Share > Close
+OpenCode settings > All settings > sheet Share > Save
+OpenCode settings > All settings > sheet Shell > Close
+OpenCode settings > All settings > sheet Shell > Save
+OpenCode settings > All settings > sheet Skills > Close
+OpenCode settings > All settings > sheet Skills > Save
+OpenCode settings > All settings > sheet Small model (quick jobs) > Close
+OpenCode settings > All settings > sheet Small model (quick jobs) > Save
+OpenCode settings > All settings > sheet Snapshot > Close
+OpenCode settings > All settings > sheet Snapshot > Save
+OpenCode settings > All settings > sheet Subagent depth > Close
+OpenCode settings > All settings > sheet Subagent depth > Save
+OpenCode settings > All settings > sheet Tool output > Close
+OpenCode settings > All settings > sheet Tool output > Save
+OpenCode settings > All settings > sheet Tools > Add
+OpenCode settings > All settings > sheet Tools > Close
+OpenCode settings > All settings > sheet Tools > Remove
+OpenCode settings > All settings > sheet Tools > Save
+OpenCode settings > All settings > sheet Username > Close
+OpenCode settings > All settings > sheet Username > Save
+OpenCode settings > All settings > sheet Watcher > Close
+OpenCode settings > All settings > sheet Watcher > Save
+OpenCode settings > Commands and more > Add command
+OpenCode settings > Commands and more > Add instruction file
+OpenCode settings > Commands and more > Add plug-in
+OpenCode settings > Commands and more > Add skill source
 OpenCode settings > Commands and more > Edit
-OpenCode settings > Commands and more > Skills
-OpenCode settings > Commands and more > sheet Agents > Close
-OpenCode settings > Commands and more > sheet Agents > Run
-OpenCode settings > Commands and more > sheet Commands > Close
-OpenCode settings > Commands and more > sheet Commands > Run
+OpenCode settings > Commands and more > Show loaded agents
+OpenCode settings > Commands and more > Show loaded commands
+OpenCode settings > Commands and more > Show loaded skills
+OpenCode settings > Commands and more > sheet Add command > Close
+OpenCode settings > Commands and more > sheet Add command > Save
+OpenCode settings > Commands and more > sheet Add instruction file > Close
+OpenCode settings > Commands and more > sheet Add instruction file > Save
+OpenCode settings > Commands and more > sheet Add plug-in > Close
+OpenCode settings > Commands and more > sheet Add plug-in > Save
+OpenCode settings > Commands and more > sheet Add skill source > Close
+OpenCode settings > Commands and more > sheet Add skill source > Save
 OpenCode settings > Commands and more > sheet Edit customize-opencode > Close
 OpenCode settings > Commands and more > sheet Edit customize-opencode > Save
 OpenCode settings > Commands and more > sheet Edit folders and links > Close
@@ -826,106 +823,100 @@ OpenCode settings > Commands and more > sheet Edit init > Close
 OpenCode settings > Commands and more > sheet Edit init > Save
 OpenCode settings > Commands and more > sheet Edit review > Close
 OpenCode settings > Commands and more > sheet Edit review > Save
-OpenCode settings > Commands and more > sheet New in Commands > Close
-OpenCode settings > Commands and more > sheet New in Commands > Save
-OpenCode settings > Commands and more > sheet New in Plug-ins > Close
-OpenCode settings > Commands and more > sheet New in Plug-ins > Save
-OpenCode settings > Commands and more > sheet New in Rules (instructions) > Close
-OpenCode settings > Commands and more > sheet New in Rules (instructions) > Save
-OpenCode settings > Commands and more > sheet New in Skills > Close
-OpenCode settings > Commands and more > sheet New in Skills > Save
-OpenCode settings > Commands and more > sheet Skills > Close
-OpenCode settings > Commands and more > sheet Skills > Run
-OpenCode settings > MCP servers > Add
-OpenCode settings > MCP servers > Add a server
-OpenCode settings > MCP servers > Refresh status
-OpenCode settings > MCP servers > Resources
-OpenCode settings > MCP servers > sheet Add a server > Close
-OpenCode settings > MCP servers > sheet Add a server > Run
-OpenCode settings > MCP servers > sheet New in Saved MCP settings > Close
-OpenCode settings > MCP servers > sheet New in Saved MCP settings > Save
-OpenCode settings > MCP servers > sheet Refresh status > Close
-OpenCode settings > MCP servers > sheet Refresh status > Run
-OpenCode settings > MCP servers > sheet Resources > Close
-OpenCode settings > MCP servers > sheet Resources > Run
-OpenCode settings > Permissions > Add
-OpenCode settings > Permissions > All saved
+OpenCode settings > Commands and more > sheet Show loaded agents > Close
+OpenCode settings > Commands and more > sheet Show loaded agents > Refresh
+OpenCode settings > Commands and more > sheet Show loaded commands > Close
+OpenCode settings > Commands and more > sheet Show loaded commands > Refresh
+OpenCode settings > Commands and more > sheet Show loaded skills > Close
+OpenCode settings > Commands and more > sheet Show loaded skills > Refresh
+OpenCode settings > MCP servers > Add MCP setting
+OpenCode settings > MCP servers > Add server
+OpenCode settings > MCP servers > Server status
+OpenCode settings > MCP servers > Show resources
+OpenCode settings > MCP servers > sheet Add MCP setting > Close
+OpenCode settings > MCP servers > sheet Add MCP setting > Save
+OpenCode settings > MCP servers > sheet Add server > Add server
+OpenCode settings > MCP servers > sheet Add server > Close
+OpenCode settings > MCP servers > sheet Server status > Close
+OpenCode settings > MCP servers > sheet Server status > Refresh
+OpenCode settings > MCP servers > sheet Show resources > Close
+OpenCode settings > MCP servers > sheet Show resources > Refresh
+OpenCode settings > Permissions > Add permission rule
 OpenCode settings > Permissions > Edit
-OpenCode settings > Permissions > sheet All saved > Close
-OpenCode settings > Permissions > sheet All saved > Run
+OpenCode settings > Permissions > Show saved approvals
+OpenCode settings > Permissions > sheet Add permission rule > Close
+OpenCode settings > Permissions > sheet Add permission rule > Save
 OpenCode settings > Permissions > sheet Edit all chats > Close
 OpenCode settings > Permissions > sheet Edit all chats > Save
-OpenCode settings > Permissions > sheet New in Permission rules > Close
-OpenCode settings > Permissions > sheet New in Permission rules > Save
-OpenCode settings > Project > All projects
-OpenCode settings > Project > Apply a patch
-OpenCode settings > Project > Browse
-OpenCode settings > Project > Details
-OpenCode settings > Project > Differences
-OpenCode settings > Project > Find a file
-OpenCode settings > Project > Find a symbol
-OpenCode settings > Project > Folders
-OpenCode settings > Project > List
-OpenCode settings > Project > Move a chat
-OpenCode settings > Project > New
+OpenCode settings > Permissions > sheet Show saved approvals > Close
+OpenCode settings > Permissions > sheet Show saved approvals > Refresh
+OpenCode settings > Project > Apply patch
+OpenCode settings > Project > Browse files
+OpenCode settings > Project > Edit project
+OpenCode settings > Project > Find files
+OpenCode settings > Project > Find symbols
+OpenCode settings > Project > Git status
+OpenCode settings > Project > Move chat
+OpenCode settings > Project > New workspace
 OpenCode settings > Project > New worktree
-OpenCode settings > Project > Open a file
-OpenCode settings > Project > Search text
+OpenCode settings > Project > Read a file
+OpenCode settings > Project > Search in files
+OpenCode settings > Project > Show all projects
+OpenCode settings > Project > Show changes
+OpenCode settings > Project > Show project folders
+OpenCode settings > Project > Show workspaces
 OpenCode settings > Project > Start git here
-OpenCode settings > Project > Status
-OpenCode settings > Project > sheet All projects > Close
-OpenCode settings > Project > sheet All projects > Run
-OpenCode settings > Project > sheet Apply a patch > Close
-OpenCode settings > Project > sheet Apply a patch > Run
-OpenCode settings > Project > sheet Browse > Close
-OpenCode settings > Project > sheet Browse > Run
-OpenCode settings > Project > sheet Details > Close
-OpenCode settings > Project > sheet Details > Run
-OpenCode settings > Project > sheet Differences > Close
-OpenCode settings > Project > sheet Differences > Run
-OpenCode settings > Project > sheet Find a file > Close
-OpenCode settings > Project > sheet Find a file > Run
-OpenCode settings > Project > sheet Find a symbol > Close
-OpenCode settings > Project > sheet Find a symbol > Run
-OpenCode settings > Project > sheet Folders > Close
-OpenCode settings > Project > sheet Folders > Run
-OpenCode settings > Project > sheet List > Close
-OpenCode settings > Project > sheet List > Run
-OpenCode settings > Project > sheet Move a chat > Close
-OpenCode settings > Project > sheet Move a chat > Run
-OpenCode settings > Project > sheet New > Close
-OpenCode settings > Project > sheet New > Run
+OpenCode settings > Project > sheet Apply patch > Apply patch
+OpenCode settings > Project > sheet Apply patch > Close
+OpenCode settings > Project > sheet Browse files > Close
+OpenCode settings > Project > sheet Browse files > Working…
+OpenCode settings > Project > sheet Edit project > Close
+OpenCode settings > Project > sheet Edit project > Edit project
+OpenCode settings > Project > sheet Find files > Close
+OpenCode settings > Project > sheet Find files > Find files
+OpenCode settings > Project > sheet Find symbols > Close
+OpenCode settings > Project > sheet Find symbols > Find symbols
+OpenCode settings > Project > sheet Git status > Close
+OpenCode settings > Project > sheet Git status > Refresh
+OpenCode settings > Project > sheet Move chat > Close
+OpenCode settings > Project > sheet Move chat > Move chat
+OpenCode settings > Project > sheet New workspace > Close
+OpenCode settings > Project > sheet New workspace > New workspace
 OpenCode settings > Project > sheet New worktree > Close
-OpenCode settings > Project > sheet New worktree > Run
-OpenCode settings > Project > sheet Open a file > Close
-OpenCode settings > Project > sheet Open a file > Run
-OpenCode settings > Project > sheet Search text > Close
-OpenCode settings > Project > sheet Search text > Run
+OpenCode settings > Project > sheet New worktree > New worktree
+OpenCode settings > Project > sheet Read a file > Close
+OpenCode settings > Project > sheet Read a file > Read a file
+OpenCode settings > Project > sheet Search in files > Close
+OpenCode settings > Project > sheet Search in files > Search in files
+OpenCode settings > Project > sheet Show all projects > Close
+OpenCode settings > Project > sheet Show all projects > Refresh
+OpenCode settings > Project > sheet Show changes > Close
+OpenCode settings > Project > sheet Show changes > Refresh
+OpenCode settings > Project > sheet Show project folders > Close
+OpenCode settings > Project > sheet Show project folders > Refresh
+OpenCode settings > Project > sheet Show workspaces > Close
+OpenCode settings > Project > sheet Show workspaces > Refresh
 OpenCode settings > Project > sheet Start git here > Close
-OpenCode settings > Project > sheet Start git here > Run
-OpenCode settings > Project > sheet Status > Close
-OpenCode settings > Project > sheet Status > Run
-OpenCode settings > Providers > Add
-OpenCode settings > Providers > All models
-OpenCode settings > Providers > All providers
+OpenCode settings > Project > sheet Start git here > Start git here
+OpenCode settings > Providers > Add provider setting
 OpenCode settings > Providers > Connect by sign-in
 OpenCode settings > Providers > Connect with a key
 OpenCode settings > Providers > Edit
-OpenCode settings > Providers > List
 OpenCode settings > Providers > Remove
-OpenCode settings > Providers > Remove key
+OpenCode settings > Providers > Remove provider key
 OpenCode settings > Providers > Save
-OpenCode settings > Providers > Set key
-OpenCode settings > Providers > Sign in
-OpenCode settings > Providers > Sign-in methods
-OpenCode settings > Providers > sheet All models > Close
-OpenCode settings > Providers > sheet All models > Run
-OpenCode settings > Providers > sheet All providers > Close
-OpenCode settings > Providers > sheet All providers > Run
+OpenCode settings > Providers > Set provider key
+OpenCode settings > Providers > Show all models
+OpenCode settings > Providers > Show all providers
+OpenCode settings > Providers > Show integrations
+OpenCode settings > Providers > Show sign-in methods
+OpenCode settings > Providers > Sign in to provider
+OpenCode settings > Providers > sheet Add provider setting > Close
+OpenCode settings > Providers > sheet Add provider setting > Save
 OpenCode settings > Providers > sheet Connect by sign-in > Close
-OpenCode settings > Providers > sheet Connect by sign-in > Run
+OpenCode settings > Providers > sheet Connect by sign-in > Connect by sign-in
 OpenCode settings > Providers > sheet Connect with a key > Close
-OpenCode settings > Providers > sheet Connect with a key > Run
+OpenCode settings > Providers > sheet Connect with a key > Connect with a key
 OpenCode settings > Providers > sheet Edit fake > Close
 OpenCode settings > Providers > sheet Edit fake > Save
 OpenCode settings > Providers > sheet Edit google > Close
@@ -936,60 +927,66 @@ OpenCode settings > Providers > sheet Edit kilo > Close
 OpenCode settings > Providers > sheet Edit kilo > Save
 OpenCode settings > Providers > sheet Edit nvidia > Close
 OpenCode settings > Providers > sheet Edit nvidia > Save
-OpenCode settings > Providers > sheet List > Close
-OpenCode settings > Providers > sheet List > Run
-OpenCode settings > Providers > sheet New in Provider settings > Close
-OpenCode settings > Providers > sheet New in Provider settings > Save
+OpenCode settings > Providers > sheet Edit opencode-go > Close
+OpenCode settings > Providers > sheet Edit opencode-go > Save
 OpenCode settings > Providers > sheet Remove fake > Close
-OpenCode settings > Providers > sheet Remove fake > Confirm
+OpenCode settings > Providers > sheet Remove fake > Remove it
 OpenCode settings > Providers > sheet Remove google > Close
-OpenCode settings > Providers > sheet Remove google > Confirm
+OpenCode settings > Providers > sheet Remove google > Remove it
 OpenCode settings > Providers > sheet Remove groq > Close
-OpenCode settings > Providers > sheet Remove groq > Confirm
-OpenCode settings > Providers > sheet Remove key > Close
-OpenCode settings > Providers > sheet Remove key > Confirm
+OpenCode settings > Providers > sheet Remove groq > Remove it
 OpenCode settings > Providers > sheet Remove kilo > Close
-OpenCode settings > Providers > sheet Remove kilo > Confirm
+OpenCode settings > Providers > sheet Remove kilo > Remove it
 OpenCode settings > Providers > sheet Remove nvidia > Close
-OpenCode settings > Providers > sheet Remove nvidia > Confirm
-OpenCode settings > Providers > sheet Set key > Close
-OpenCode settings > Providers > sheet Set key > Run
-OpenCode settings > Providers > sheet Sign in > Close
-OpenCode settings > Providers > sheet Sign in > Run
-OpenCode settings > Providers > sheet Sign-in methods > Close
-OpenCode settings > Providers > sheet Sign-in methods > Run
-OpenCode settings > Server > Code intelligence
-OpenCode settings > Server > Formatters
-OpenCode settings > Server > Health
-OpenCode settings > Server > Paths
-OpenCode settings > Server > References
-OpenCode settings > Server > Reload
+OpenCode settings > Providers > sheet Remove nvidia > Remove it
+OpenCode settings > Providers > sheet Remove opencode-go > Close
+OpenCode settings > Providers > sheet Remove opencode-go > Remove it
+OpenCode settings > Providers > sheet Remove provider key > Close
+OpenCode settings > Providers > sheet Remove provider key > Remove provider key
+OpenCode settings > Providers > sheet Set provider key > Close
+OpenCode settings > Providers > sheet Set provider key > Set provider key
+OpenCode settings > Providers > sheet Show all models > Close
+OpenCode settings > Providers > sheet Show all models > Refresh
+OpenCode settings > Providers > sheet Show all providers > Close
+OpenCode settings > Providers > sheet Show all providers > Working…
+OpenCode settings > Providers > sheet Show integrations > Close
+OpenCode settings > Providers > sheet Show integrations > Refresh
+OpenCode settings > Providers > sheet Show sign-in methods > Close
+OpenCode settings > Providers > sheet Show sign-in methods > Refresh
+OpenCode settings > Providers > sheet Sign in to provider > Close
+OpenCode settings > Providers > sheet Sign in to provider > Sign in to provider
+OpenCode settings > Server > Check health
+OpenCode settings > Server > Reload OpenCode
 OpenCode settings > Server > Reload this folder
-OpenCode settings > Server > Tools
-OpenCode settings > Server > Update
+OpenCode settings > Server > Show code intelligence
+OpenCode settings > Server > Show formatters
+OpenCode settings > Server > Show paths
+OpenCode settings > Server > Show references
+OpenCode settings > Server > Show tools
+OpenCode settings > Server > Update OpenCode
 OpenCode settings > Server > Write a log line
-OpenCode settings > Server > sheet Code intelligence > Close
-OpenCode settings > Server > sheet Code intelligence > Run
-OpenCode settings > Server > sheet Formatters > Close
-OpenCode settings > Server > sheet Formatters > Run
-OpenCode settings > Server > sheet Health > Close
-OpenCode settings > Server > sheet Health > Run
-OpenCode settings > Server > sheet Paths > Close
-OpenCode settings > Server > sheet Paths > Run
-OpenCode settings > Server > sheet References > Close
-OpenCode settings > Server > sheet References > Run
-OpenCode settings > Server > sheet Reload > Close
-OpenCode settings > Server > sheet Reload > Run
+OpenCode settings > Server > sheet Check health > Close
+OpenCode settings > Server > sheet Check health > Refresh
+OpenCode settings > Server > sheet Reload OpenCode > Close
+OpenCode settings > Server > sheet Reload OpenCode > Reload OpenCode
 OpenCode settings > Server > sheet Reload this folder > Close
-OpenCode settings > Server > sheet Reload this folder > Run
-OpenCode settings > Server > sheet Tools > Close
-OpenCode settings > Server > sheet Tools > Run
-OpenCode settings > Server > sheet Update > Close
-OpenCode settings > Server > sheet Update > Run
+OpenCode settings > Server > sheet Reload this folder > Reload this folder
+OpenCode settings > Server > sheet Show code intelligence > Close
+OpenCode settings > Server > sheet Show code intelligence > Refresh
+OpenCode settings > Server > sheet Show formatters > Close
+OpenCode settings > Server > sheet Show formatters > Refresh
+OpenCode settings > Server > sheet Show paths > Close
+OpenCode settings > Server > sheet Show paths > Refresh
+OpenCode settings > Server > sheet Show references > Close
+OpenCode settings > Server > sheet Show references > Working…
+OpenCode settings > Server > sheet Show tools > Close
+OpenCode settings > Server > sheet Show tools > Refresh
+OpenCode settings > Server > sheet Update OpenCode > Close
+OpenCode settings > Server > sheet Update OpenCode > Update OpenCode
 OpenCode settings > Server > sheet Write a log line > Close
-OpenCode settings > Server > sheet Write a log line > Run
+OpenCode settings > Server > sheet Write a log line > Write a log line
+OpenCode settings > tab > Advanced
 OpenCode settings > tab > Agents
-OpenCode settings > tab > All operations
 OpenCode settings > tab > All settings
 OpenCode settings > tab > Commands and more
 OpenCode settings > tab > MCP servers
@@ -998,14 +995,14 @@ OpenCode settings > tab > Project
 OpenCode settings > tab > Providers
 OpenCode settings > tab > Server
 Perch settings > A Perch chat
-Perch settings > Account
-Perch settings > All commands
 Perch settings > Confirm delete
-Perch settings > Delete
-Perch settings > Run
+Perch settings > Delete chat
+Perch settings > Run command
 Perch settings > Save connectors
-Perch settings > Skills
-Perch settings > Usage
+Perch settings > Show account
+Perch settings > Show all commands
+Perch settings > Show skills
+Perch settings > Show usage
 Perch settings > typed command > Run
 chat > Always allow
 chat > Delete chat
