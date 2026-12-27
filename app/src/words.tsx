@@ -13,7 +13,9 @@ const LABELS: Record<string, string> = {
   small_model: "Small model (quick jobs)", model: "Main model", default_agent: "Default agent", mcp: "MCP servers", lsp: "Code intelligence (LSP)",
   noExpiry: "Never expires", gpu: "Graphics card (GPU)", webUrl: "Web address", requireTicket: "Ask for a ticket", viewOnly: "Look only",
   doc_ref: "Page it is about", client_version: "App version", os: "Operating system",
-  "$schema": "Settings file format", "metadata": "Your own notes (metadata)",
+  "$schema": "Settings file format",
+  userId: "User ID", avatarUrl: "Picture address", oauthPublishing: "OAuth publishing", monthlyFeeUSD: "Monthly fee (USD)",
+  maxVCPUs: "Most processors", maxDiskGiB: "Most disk (GB)", idleChoicesSeconds: "Pause-when-idle choices (seconds)",
 };
 export function label(name: string) {
   if (LABELS[name]) return LABELS[name];

@@ -103,6 +103,7 @@ function choices(answer: any): Choice[] {
 /** A list to choose from; a box to type in when the server gives no list. */
 function Pick({ name, from, value, onChange }: { name: string; from: string; value: string; onChange: (v: string) => void }) {
   const [list, setList] = useState<Choice[]>();
+  const [why, setWhy] = useState("");
   useEffect(() => {
     if (!server.live) return setList([]);
     const read = async () => {
@@ -110,13 +111,14 @@ function Pick({ name, from, value, onChange }: { name: string; from: string; val
       if (path.includes("{org}")) path = path.replace("{org}", (await request<{ orgs: { id: string }[] }>("GET", "/ib/v1/orgs")).orgs[0]?.id ?? "");
       return choices(await request("GET", path));
     };
-    read().then(setList, () => setList([]));
+    read().then(setList, (e) => { setList([]); setWhy(plainly(e.message)); });
   }, [from]);
   return (
     <label className="mb-2 block text-sm">{label(name)}
       {list?.length
         ? <select aria-label={label(name)} className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}><option value="">Choose one</option>{list.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</select>
         : <input aria-label={label(name)} className={inputClass} value={value} onChange={(e) => onChange(e.target.value)} />}
+      {why && <span className="mt-1 block text-xs text-dim">No list to choose from: {why}</span>}
     </label>
   );
 }
