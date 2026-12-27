@@ -1,7 +1,7 @@
 // The door between the app and the server: checks the password, then passes requests to OpenCode and InstaBox.
 // Secrets (set by the owner, never in the repo): INSTABOX_KEY, MACHINE_ID, OPENCODE_URL, OPENCODE_PASSWORD.
 // The app password is chosen in the app on first open. Only a salted hash of it is kept.
-import { connections, handOver, newKey, use } from "./connect.js";
+import { connections, giveModels, handOver, MODELS, newKey, use } from "./connect.js";
 const DAY = 86400000;
 const enc = new TextEncoder();
 const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -220,6 +220,16 @@ const ENGINES = {
 };
 const perch = (links) => ({ url: links.pcUrl ?? "http://127.0.0.1:1", headers: { authorization: "Bearer " + (links.pcToken ?? "") } });
 
+/** Gives OpenCode the model keys saved in 0.5. A server that is asleep or slow gets them the next time it starts. */
+async function shareModels(env, origin) {
+  const links = await (await auth(env, { op: "links" })).json();
+  const agent = links.agent ?? newKey();
+  if (!links.agent) await auth(env, { op: "links", set: { agent } });
+  const { models } = await (await auth(env, { op: "connections", act: "list", origin })).json();
+  const to = target(env, links);
+  if (to.url) await giveModels(to, origin, agent, models.filter((m) => m.saved).map((m) => m.id)).catch(() => {});
+}
+
 /** Wakes the machine, starts OpenCode if it is not running, and fetches a private link to it. */
 async function start(env, links, engine, origin) {
   const key = links.instabox || env.INSTABOX_KEY;
@@ -245,9 +255,9 @@ async function start(env, links, engine, origin) {
     const { port: number, cmd, saved } = ENGINES[engine];
     const agent = links.agent ?? newKey();
     if (!links.agent) await auth(env, { op: "links", set: { agent } });
-    const { oauth, keys } = await (await auth(env, { op: "connections", act: "list", origin })).json();
+    const { oauth, keys, models } = await (await auth(env, { op: "connections", act: "list", origin })).json();
     // Written before the engine starts, so it reads the instructions. A failure here must not stop the chat.
-    await api("POST", at + "/exec", { cmd: handOver(origin, agent, [...oauth.filter((c) => c.connected), ...keys].map((c) => c.id)), timeoutSeconds: 30 }).catch(() => {});
+    await api("POST", at + "/exec", { cmd: handOver(origin, agent, [...oauth.filter((c) => c.connected), ...keys, ...models.filter((m) => m.saved)].map((c) => c.id)), timeoutSeconds: 30 }).catch(() => {});
     const ran = await api("POST", at + "/exec", { cmd, timeoutSeconds: 60 });
     if (ran.exitCode === 3) return json({ error: "Perch is not set up on this machine yet" }, 400);
     if (ran.exitCode !== 0) return json({ step: "starting" });
@@ -259,6 +269,7 @@ async function start(env, links, engine, origin) {
       const made = await api("POST", at + "/ports", { port: number, access: "private" });
       await auth(env, { op: "links", set: engine === "perch" ? { pcUrl: made.url, pcToken: made.token } : { url: made.url, token: made.token } });
     }
+    if (engine === "opencode") await shareModels(env, origin);
     return json({ step: "ready" });
   } catch (e) {
     return json({ error: e.message }, 502);
@@ -371,7 +382,11 @@ export default {
     if (path === "/api/connections" && request.method === "GET") return conn({ act: "list" });
     if (path === "/api/connections" && request.method === "POST") {
       const { act, name, data } = await input();
-      return ["app", "key", "remove", "begin"].includes(act) ? conn({ act, name, data }) : json({ error: "not found" }, 404);
+      if (!["app", "key", "remove", "begin"].includes(act)) return json({ error: "not found" }, 404);
+      const answer = await conn({ act, name, data });
+      // A model key saved or removed shows up in the model list straight away.
+      if (answer.ok && ((act === "key" && MODELS[String(data?.name)]) || (act === "remove" && MODELS[name]))) await shareModels(env, url.origin);
+      return answer;
     }
 
     if (path === "/api/start" && request.method === "POST") return start(env, links, "opencode", url.origin);

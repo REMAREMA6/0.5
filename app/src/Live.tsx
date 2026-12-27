@@ -314,7 +314,7 @@ export default function Live() {
   return (
     <div className="flex h-full">
       {linking && <Connection onClose={() => setLinking(false)} onSaved={() => location.reload()} />}
-      {connecting && <Connections onClose={() => { setConnecting(false); history.replaceState(null, "", "/"); }} />}
+      {connecting && <Connections onClose={() => { setConnecting(false); setRound((n) => n + 1); history.replaceState(null, "", "/"); }} />}
       {changing && <ChangePassword onClose={() => setChanging(false)} />}
       <aside className="hidden md:block">{nav}</aside>
       {drawer && <div className="fixed inset-0 z-20 flex bg-black/60 md:hidden" onClick={() => setDrawer(false)}><div onClick={(e) => e.stopPropagation()}>{nav}</div></div>}

@@ -2,6 +2,11 @@
 import http from "node:http";
 http.createServer(async (req, res) => {
   let raw = ""; for await (const c of req) raw += c;
+  // Google's own style, for the Gemini key.
+  if (req.url.includes(":streamGenerateContent")) {
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    return res.end(`data: ${JSON.stringify({ candidates: [{ content: { role: "model", parts: [{ text: "Hello from the test model." }] }, finishReason: "STOP", index: 0 }] })}\n\n`);
+  }
   const { messages = [], tools } = JSON.parse(raw || "{}");
   const last = messages.at(-1) ?? {};
   const text = JSON.stringify(last.content ?? "");

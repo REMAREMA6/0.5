@@ -4,6 +4,7 @@ import test from "node:test";
 import { memoryAuth } from "./memory.mjs";
 import worker from "./worker.js";
 
+let config = {};
 const env = { AUTH: memoryAuth(), ASSETS: { fetch: () => new Response("app") } };
 const sent = [];
 let answer = () => ({});
@@ -86,4 +87,45 @@ test("voice goes to Groq when its key is saved, and to Cloudflare if Groq fails"
   const back = await say();
   assert.equal(back.text, "from cloudflare");
   assert.match(back.note, /bad key/);
+});
+
+test("a model key is asked for once, keeps its own address, and OpenCode only gets a way back here", async () => {
+  env.OPENCODE_URL = "https://oc.test";
+  config = {};
+  answer = (u) => (u.endsWith("/global/config") ? config : {});
+  sent.length = 0;
+  await act({ act: "key", data: { name: "gemini", key: "GEMKEY" } });
+  const patch = sent.find((s) => s.method === "PATCH");
+  assert.ok(!patch.body.includes("GEMKEY"));
+  config = JSON.parse(patch.body);
+  const { baseURL, apiKey, headers } = config.provider.google.options;
+  assert.equal(baseURL, "https://app.test/api/use/gemini");
+  assert.equal(headers.authorization, "Bearer " + apiKey);
+  const list = await (await call("/api/connections", { headers: { cookie } })).json();
+  assert.ok(list.models.find((m) => m.id === "gemini").saved && !list.keys.some((k) => k.id === "gemini"));
+  sent.length = 0;
+  await call("/api/use/gemini/models/x:generateContent", { headers: { authorization: "Bearer " + apiKey } });
+  assert.equal(sent[0].url, "https://generativelanguage.googleapis.com/v1beta/models/x:generateContent");
+  assert.equal(sent[0].headers.get("x-goog-api-key"), "GEMKEY");
+  assert.equal(sent[0].headers.get("authorization"), null);
+  sent.length = 0;
+  await act({ act: "remove", name: "gemini" });
+  assert.deepEqual(JSON.parse(sent.find((s) => s.method === "PATCH").body).disabled_providers, ["google"]);
+});
+
+test("one OpenCode Go key reaches each style of model at its own address", async () => {
+  config = {};
+  sent.length = 0;
+  await act({ act: "key", data: { name: "opencode-go", key: "GOKEY" } });
+  const { apiKey } = JSON.parse(sent.find((s) => s.method === "PATCH").body).provider["opencode-go"].options;
+  const go = async (path) => { sent.length = 0; await call("/api/use/opencode-go" + path, { method: "POST", headers: { authorization: "Bearer " + apiKey, "user-agent": "opencode/1", "anthropic-version": "v", "x-opencode-session": "s" }, body: "{}" }); return sent[0]; };
+  const chat = await go("/chat/completions");
+  assert.equal(chat.url, "https://opencode.ai/inference/go/openai/v1/chat/completions");
+  assert.equal(chat.headers.get("authorization"), "Bearer GOKEY");
+  assert.equal(chat.headers.get("x-opencode-session"), "s");
+  const claude = await go("/messages");
+  assert.equal(claude.url, "https://opencode.ai/inference/go/anthropic/v1/messages");
+  assert.equal(claude.headers.get("x-api-key"), "GOKEY");
+  assert.equal(claude.headers.get("authorization"), null);
+  assert.equal((await go("/models/g:streamGenerateContent")).url, "https://opencode.ai/inference/go/google/v1beta/models/g:streamGenerateContent");
 });

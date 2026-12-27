@@ -201,6 +201,31 @@ def flows():
             expect(r.get_by_text("Connected")).to_be_visible(timeout=15000)
         press(r.get_by_role("button", name="Remove"), f"Connections > {label} > Remove"); expect(r.get_by_role("button", name="Set up")).to_be_visible()
         found.update(f"Connections > {label} > {b}" for b in ("Set up", "Save", "Connect", "Reconnect", "Remove"))
+    # Model keys: saved once, chatted with through real OpenCode (the provider is pretend), and removed.
+    for label, provider in (("OpenCode Go", "opencode-go"), ("NVIDIA", "nvidia"), ("Kilo", "kilo"), ("Groq", "groq"), ("Gemini", "google")):
+        home(); menu("Connections"); r = dialog().get_by_role("region", name=label)
+        r.get_by_label(f"{label} key").fill("test-key")
+        press(r.get_by_role("button", name="Save"), f"Connections > {label} > Save"); expect(r.get_by_text("Saved", exact=True)).to_be_visible(timeout=60000)
+        press(dialog().get_by_role("button", name="Close"), "Connections > Close")
+        models = pg.get_by_label("Model", exact=True)
+        pick = models.locator(f'option[value^="{provider}/"]')
+        expect(pick.first).to_be_attached(timeout=60000)
+        ids = [o.get_attribute("value") for o in pick.all()]
+        chosen = next((i for i in ids if i.endswith(("kimi-k3", "gpt-oss-20b", "llama-3.3-70b-instruct", "gemini-3.5-flash-lite"))), ids[0])
+        models.select_option(chosen)
+        # A new chat, so the reply can only be this model's.
+        menu("New chat"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(); models.select_option(chosen)
+        # Chat titles in the menu carry the same words, so only the reply itself is counted.
+        reply = pg.locator("p", has_text="Hello from the test model.")
+        expect(reply).to_have_count(0)
+        pg.get_by_label("Message").fill("hello " + label); pg.get_by_role("button", name="Send").click()
+        expect(reply).to_have_count(1, timeout=90000)
+        models.select_option("")
+        home(); menu("Connections"); r = dialog().get_by_role("region", name=label)
+        press(r.get_by_role("button", name="Remove"), f"Connections > {label} > Remove"); expect(r.get_by_label(f"{label} key")).to_be_visible(timeout=60000)
+        press(dialog().get_by_role("button", name="Close"), "Connections > Close")
+        expect(models.locator(f'option[value^="{provider}/"]')).to_have_count(0, timeout=60000)
+        found.update([f"Connections > {label} > Save", f"Connections > {label} > Remove"])
     home(); menu("Connections"); d = dialog()
     d.get_by_label("Service name").fill("sanity"); d.get_by_label("API address").fill("https://api.sanity.io"); d.get_by_label("Service key").fill("k")
     press(d.get_by_role("button", name="Add key"), "Connections > Add key"); expect(d.get_by_text("https://api.sanity.io")).to_be_visible()
