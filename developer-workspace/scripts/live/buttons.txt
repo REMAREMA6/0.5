@@ -936,6 +936,8 @@ OpenCode settings > Providers > sheet Edit kilo > Close
 OpenCode settings > Providers > sheet Edit kilo > Save
 OpenCode settings > Providers > sheet Edit nvidia > Close
 OpenCode settings > Providers > sheet Edit nvidia > Save
+OpenCode settings > Providers > sheet Edit opencode-go > Close
+OpenCode settings > Providers > sheet Edit opencode-go > Save
 OpenCode settings > Providers > sheet List > Close
 OpenCode settings > Providers > sheet List > Run
 OpenCode settings > Providers > sheet New in Provider settings > Close
@@ -952,6 +954,8 @@ OpenCode settings > Providers > sheet Remove kilo > Close
 OpenCode settings > Providers > sheet Remove kilo > Confirm
 OpenCode settings > Providers > sheet Remove nvidia > Close
 OpenCode settings > Providers > sheet Remove nvidia > Confirm
+OpenCode settings > Providers > sheet Remove opencode-go > Close
+OpenCode settings > Providers > sheet Remove opencode-go > Confirm
 OpenCode settings > Providers > sheet Set key > Close
 OpenCode settings > Providers > sheet Set key > Run
 OpenCode settings > Providers > sheet Sign in > Close
