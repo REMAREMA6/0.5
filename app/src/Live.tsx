@@ -1,4 +1,4 @@
-import { ArrowUp, Menu, Paperclip, Square, X } from "lucide-react";
+import { ArrowUp, Menu, Paperclip, Square, Trash2, X } from "lucide-react";
 import { partsFor } from "./attach";
 import { Mic } from "./Mic";
 import { answer, Reply } from "./Reply";
@@ -260,6 +260,8 @@ export default function Live() {
   // Back from a service's sign-in page: open Connections and say how it went.
   const [connecting, setConnecting] = useState(() => /[?&]connect(ed|_error)=/.test(location.search));
 
+  const [deleting, setDeleting] = useState(false);
+
   const check = useCallback(() => {
     request<{ machine: string }>("GET", "/me").then((me) => { server.machine = me.machine; setOpen(true); }, (e) => { setSetup(e.message.includes('"setup":true')); setOpen(false); });
   }, []);
@@ -292,6 +294,7 @@ export default function Live() {
   const go = (v: typeof view, chat?: string) => { setView(v); if (chat !== undefined) setId(chat); setDrawer(false); };
   const act = (op: "resume" | "suspend") => request("POST", `/ib/v1/machines/${server.machine}/${op}`).then(() => { setMachine(op === "resume" ? "waking" : "paused"); setTimeout(reloadList, 8000); }, (e) => setNote(e.message));
   const use = (name: Engine) => { engine.name = name; save("engine", name); setUsing(name); setSessions([]); setLink(""); go("chat", ""); };
+  const remove = () => oc("DELETE", `/session/${id}`).then(() => { setDeleting(false); setSessions((all) => all.filter((s) => s.id !== id)); setId(""); reloadList(); }, (e) => { setDeleting(false); setNote(reason(e)); });
   const item = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-card";
   const nav = (
     <nav className="flex h-full w-72 flex-col gap-1 overflow-auto border-r border-line bg-side p-2">
@@ -315,6 +318,7 @@ export default function Live() {
     <div className="flex h-full">
       {linking && <Connection onClose={() => setLinking(false)} onSaved={() => location.reload()} />}
       {connecting && <Connections onClose={() => { setConnecting(false); setRound((n) => n + 1); history.replaceState(null, "", "/"); }} />}
+      {deleting && <Sheet title="Delete chat" onClose={() => setDeleting(false)}><p className="mb-3 text-sm text-dim">This chat will be gone for good.</p><Button tone="bad" onClick={remove}>Confirm</Button></Sheet>}
       {changing && <ChangePassword onClose={() => setChanging(false)} />}
       <aside className="hidden md:block">{nav}</aside>
       {drawer && <div className="fixed inset-0 z-20 flex bg-black/60 md:hidden" onClick={() => setDrawer(false)}><div onClick={(e) => e.stopPropagation()}>{nav}</div></div>}
@@ -322,6 +326,7 @@ export default function Live() {
         <header className="flex min-h-14 items-center gap-2 px-2">
           <button aria-label="Menu" onClick={() => setDrawer(true)} className="grid size-11 place-items-center md:hidden"><Menu size={20} /></button>
           <h1 className="min-w-0 flex-1 truncate font-medium">{view === "chat" ? answer(sessions.find((s) => s.id === id)?.title ?? "") : view === "instabox" ? "InstaBox" : view === "perch" ? "Perch" : "OpenCode"}</h1>
+          {view === "chat" && id && <button aria-label="Delete chat" onClick={() => setDeleting(true)} className="grid size-11 shrink-0 place-items-center"><Trash2 size={18} /></button>}
           <span className={`rounded-full border px-3 py-2 text-xs ${machine === "on" && !coming ? "border-line" : "border-warn text-warn"}`}>{coming || machine === "waking" ? "Waking…" : machine === "on" ? "Connected" : machine === "paused" ? "Paused" : "Not answering"}</span>
         </header>
         {link && view === "chat" && <p role="status" className="mx-4 break-words rounded-xl border border-warn p-3 text-sm">{link}</p>}

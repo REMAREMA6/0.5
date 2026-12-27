@@ -170,6 +170,12 @@ def flows():
     if pg.get_by_label("Menu").is_visible(): pg.mouse.click(380, 400)
     home(); menu("Turn on notifications"); expect(pg.get_by_role("status").filter(has_text=re.compile("otification|denied|push", re.I)).first).to_be_visible(timeout=15000)
     home(); pg.get_by_label("Menu").click(); first_chat = pg.locator("nav:visible button").nth(10); press(first_chat, "menu > an old chat"); found.add("menu > an old chat")
+    # A chat is deleted from its own screen; closing the sheet keeps it.
+    send("say hello"); expect(main.get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000)
+    trash = pg.get_by_role("button", name="Delete chat", exact=True)
+    press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Close"), "chat > Delete chat > Close"); expect(trash).to_be_visible()
+    press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Confirm"), "chat > Delete chat > Confirm"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(timeout=30000); expect(trash).to_have_count(0)
+    found.update(["chat > Delete chat", "chat > sheet Delete chat > Close", "chat > sheet Delete chat > Confirm"])
     # InstaBox key.
     home(); menu("InstaBox key"); dialog().get_by_label("InstaBox key").fill("test-key"); press(dialog().get_by_role("button", name="Save"), "InstaBox key > Save"); expect(pg.get_by_text("Connected", exact=True)).to_be_visible(timeout=30000)
     menu("InstaBox key"); expect(dialog().get_by_text("InstaBox key: saved")).to_be_visible(); press(dialog().get_by_role("button", name="Close"), "InstaBox key > Close"); expect(dialog()).to_have_count(0)
