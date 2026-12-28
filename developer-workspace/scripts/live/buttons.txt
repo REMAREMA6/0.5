@@ -1003,13 +1003,23 @@ Perch settings > Show all commands
 Perch settings > Show skills
 Perch settings > Show usage
 Perch settings > typed command > Run
+chat > Agent
 chat > Always allow
-chat > Delete chat
+chat > Chat options
 chat > Don't answer
+chat > Model
 chat > Remove attachment
 chat > a question's answer
+chat > options > Copy chat
+chat > options > Delete chat
+chat > options > Rename
+chat > sheet Agent > Close
 chat > sheet Delete chat > Close
 chat > sheet Delete chat > Confirm
+chat > sheet Model > Close
+chat > sheet Rename > Close
+chat > sheet Rename > Save name
+header > new chat
 menu > Change password
 menu > Connections
 menu > InstaBox
