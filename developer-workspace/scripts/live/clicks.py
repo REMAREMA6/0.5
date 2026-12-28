@@ -48,8 +48,12 @@ def close_sheets():
     for _ in range(4):
         dialogs = pg.get_by_role("dialog")
         if not dialogs.count(): return True
-        dialogs.last.get_by_role("button", name="Close", exact=True).click(timeout=3000)
-        pg.wait_for_timeout(100)
+        before = dialogs.count()
+        close = dialogs.last.get_by_role("button", name="Close", exact=True)
+        # The side menu has no Close button: Escape shuts it, as a tap outside does.
+        if close.count(): close.click(timeout=3000)
+        else: pg.keyboard.press("Escape")
+        expect(dialogs).to_have_count(before - 1, timeout=5000)
     return not pg.get_by_role("dialog").count()
 
 def inside_sheet(where):
@@ -174,12 +178,26 @@ def flows():
     if pg.get_by_label("Menu").is_visible(): pg.mouse.click(380, 400)
     home(); menu("Turn on notifications"); expect(pg.get_by_role("status").filter(has_text=re.compile("otification|denied|push", re.I)).first).to_be_visible(timeout=15000)
     home(); pg.get_by_label("Menu").click(); first_chat = pg.locator("nav:visible button").nth(10); press(first_chat, "menu > an old chat"); found.add("menu > an old chat")
-    # A chat is deleted from its own screen; closing the sheet keeps it.
+    # Rename, copy and delete live behind the three dots; closing a sheet keeps the chat.
     send("say hello"); expect(main.get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000)
-    trash = pg.get_by_role("button", name="Delete chat", exact=True)
-    press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Close"), "chat > Delete chat > Close"); expect(trash).to_be_visible()
-    press(trash, "chat > Delete chat"); press(dialog().get_by_role("button", name="Delete chat for good"), "chat > Delete chat > Confirm"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(timeout=30000); expect(trash).to_have_count(0); pg.wait_for_timeout(2000); expect(pg.get_by_role("alert")).to_have_count(0); expect(main.get_by_text("Hello from the test model.")).to_have_count(0)
-    found.update(["chat > Delete chat", "chat > sheet Delete chat > Close", "chat > sheet Delete chat > Confirm"])
+    dots = pg.get_by_role("button", name="Chat options", exact=True)
+    entry = lambda n: pg.get_by_role("menuitem", name=n, exact=True)
+    press(dots, "chat > Chat options"); press(entry("Rename"), "chat > options > Rename"); press(dialog().get_by_role("button", name="Close"), "chat > Rename > Close")
+    dots.click(); entry("Rename").click(); pg.get_by_label("Chat name").fill("My renamed chat"); press(dialog().get_by_role("button", name="Save name"), "chat > Rename > Save name")
+    expect(pg.get_by_role("heading", name="My renamed chat")).to_be_visible()
+    pg.wait_for_timeout(2000); pg.reload(); pg.get_by_label("Menu").click(); expect(pg.locator("nav:visible").get_by_role("button", name="My renamed chat")).to_be_visible(timeout=30000)
+    pg.locator("nav:visible").get_by_role("button", name="My renamed chat").click()
+    dots.click(); press(entry("Copy chat"), "chat > options > Copy chat"); expect(pg.get_by_text("Chat copied")).to_be_visible()
+    dots.click(); press(entry("Delete chat"), "chat > options > Delete chat"); press(dialog().get_by_role("button", name="Close"), "chat > Delete chat > Close"); expect(dots).to_be_visible()
+    dots.click(); entry("Delete chat").click(); press(dialog().get_by_role("button", name="Delete chat for good"), "chat > Delete chat > Confirm"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(timeout=30000); expect(dots).to_have_count(0); pg.wait_for_timeout(2000); expect(pg.get_by_role("alert")).to_have_count(0); expect(main.get_by_text("Hello from the test model.")).to_have_count(0)
+    found.update(["chat > Chat options", "chat > options > Rename", "chat > options > Copy chat", "chat > options > Delete chat", "chat > sheet Rename > Close", "chat > sheet Rename > Save name", "chat > sheet Delete chat > Close", "chat > sheet Delete chat > Confirm"])
+    # The model and agent chips open a list.
+    home()
+    for chip in ("Model", "Agent"):
+        press(pg.get_by_role("button", name=chip, exact=True), f"chat > {chip}"); press(dialog().get_by_role("button", name="Close"), f"chat > {chip} > Close")
+        found.update([f"chat > {chip}", f"chat > sheet {chip} > Close"])
+    # The new-chat button at the top.
+    home(); press(pg.get_by_role("button", name="Start a new one"), "header > new chat"); found.add("header > new chat")
     # InstaBox key.
     home(); menu("InstaBox key"); dialog().get_by_label("InstaBox key").fill("test-key"); press(dialog().get_by_role("button", name="Save key"), "InstaBox key > Save"); expect(pg.get_by_text("Connected", exact=True)).to_be_visible(timeout=30000)
     menu("InstaBox key"); expect(dialog().get_by_text("InstaBox key: saved")).to_be_visible(); press(dialog().get_by_role("button", name="Close"), "InstaBox key > Close"); expect(dialog()).to_have_count(0)
@@ -217,24 +235,27 @@ def flows():
         r.get_by_label(f"{label} key").fill("test-key")
         press(r.get_by_role("button", name="Save"), f"Connections > {label} > Save"); expect(r.get_by_text("Saved", exact=True)).to_be_visible(timeout=60000)
         press(dialog().get_by_role("button", name="Close"), "Connections > Close")
-        models = pg.get_by_label("Model", exact=True)
-        pick = models.locator(f'option[value^="{provider}/"]')
-        expect(pick.first).to_be_attached(timeout=60000)
-        ids = [o.get_attribute("value") for o in pick.all()]
+        chip = pg.get_by_role("button", name="Model", exact=True)
+        rows = lambda: pg.get_by_role("dialog").locator(f'button[data-value^="{provider}/"]')
+        def choose(value):
+            chip.click(); pg.get_by_role("dialog").locator(f'button[data-value="{value}"]').click(); expect(pg.get_by_role("dialog")).to_have_count(0)
+        chip.click(); expect(rows().first).to_be_attached(timeout=60000)
+        ids = [o.get_attribute("data-value") for o in rows().all()]
+        close_sheets()
         chosen = next((i for i in ids if i.endswith(("kimi-k3", "gpt-oss-20b", "llama-3.3-70b-instruct", "gemini-3.5-flash-lite"))), ids[0])
-        models.select_option(chosen)
+        choose(chosen)
         # A new chat, so the reply can only be this model's.
-        menu("New chat"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(); models.select_option(chosen)
+        menu("New chat"); expect(pg.get_by_text("What are we changing today?")).to_be_visible(); choose(chosen)
         # Chat titles in the menu carry the same words, so only the reply itself is counted.
         reply = pg.locator("p", has_text="Hello from the test model.")
         expect(reply).to_have_count(0)
         pg.get_by_label("Message").fill("hello " + label); pg.get_by_role("button", name="Send").click()
         expect(reply).to_have_count(1, timeout=90000)
-        models.select_option("")
+        choose("")
         home(); menu("Connections"); r = dialog().get_by_role("region", name=label)
         r.get_by_role("button", name="Remove", exact=True).click(); press(r.get_by_role("button", name="Confirm remove"), f"Connections > {label} > Remove"); expect(r.get_by_label(f"{label} key")).to_be_visible(timeout=60000)
         press(dialog().get_by_role("button", name="Close"), "Connections > Close")
-        expect(models.locator(f'option[value^="{provider}/"]')).to_have_count(0, timeout=60000)
+        chip.click(); expect(rows()).to_have_count(0, timeout=60000); close_sheets()
         found.update([f"Connections > {label} > Save", f"Connections > {label} > Remove"])
     home(); menu("Connections"); d = dialog()
     d.get_by_label("Service name").fill("sanity"); d.get_by_label("API address").fill("https://api.sanity.io"); d.get_by_label("Service key").fill("k")
@@ -246,7 +267,7 @@ def flows():
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
     for size, viewport in (("phone", {"width": 390, "height": 844}), ("laptop", {"width": 1280, "height": 800})):
-        pg = browser.new_page(viewport=viewport)
+        pg = browser.new_page(viewport=viewport, permissions=["clipboard-read", "clipboard-write", "microphone"])
         pg.add_init_script("window.__toasts = 0; addEventListener('toast', () => window.__toasts++)")
         pg.on("pageerror", lambda e: fail("page", "error: " + str(e)[:200]))
         pg.on("response", lambda r: r.status == 500 and fail("server", f"500 from {r.url}"))

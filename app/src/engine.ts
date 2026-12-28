@@ -8,7 +8,15 @@ export type Engine = "opencode" | "perch";
 const kept = () => { try { return localStorage.getItem("engine") === "perch" ? "perch" : "opencode"; } catch { return "opencode"; } };
 export const engine = { name: kept() as Engine, get base() { return this.name === "perch" ? "/pc" : "/oc"; } };
 
+let sending = 0;
+/** Tells the screen how many changes are on their way. */
+const count = (by: number) => { sending += by; dispatchEvent(new CustomEvent("sending", { detail: sending })); };
+
 export async function request<T = unknown>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
+  if (method !== "GET") count(1);
+  try { return await ask<T>(method, path, body, headers); } finally { if (method !== "GET") count(-1); }
+}
+async function ask<T>(method: string, path: string, body: unknown, headers: Record<string, string>): Promise<T> {
   const r = await fetch("/api" + path, { method, signal: method === "GET" ? AbortSignal.timeout(20000) : undefined, headers: body === undefined ? headers : { "content-type": "application/json", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
   const text = await r.text();
   if (!r.ok) throw new Error(`${r.status} ${text.slice(0, 300)}`);
