@@ -121,7 +121,7 @@ export function Mic({ setText, onBusy, onError }: { setText: (change: (now: stri
           <button type="button" onClick={undo} disabled={!phrases.length} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg bg-side px-3 disabled:opacity-40"><Undo2 size={16} />Remove last</button>
         </div>
       )}
-      <button type="button" aria-label={listening ? "Stop recording" : "Speak"} disabled={state === "starting" || state === "writing"} onClick={() => (listening ? stopNow.current() : start())} className={`grid size-11 shrink-0 place-items-center rounded-lg disabled:opacity-60 ${listening ? "animate-pulse bg-bad text-bg" : "bg-side"}`}>
+      <button type="button" aria-label={listening ? "Stop recording" : "Speak"} disabled={state === "starting" || state === "writing"} onClick={() => (listening ? stopNow.current() : start())} className={`grid size-11 shrink-0 place-items-center rounded-full disabled:opacity-60 ${listening ? "animate-pulse bg-bad text-bg" : ""}`}>
         {state === "writing" ? <Loader2 size={18} className="animate-spin" /> : listening ? <Square size={16} fill="currentColor" /> : <MicIcon size={18} />}
       </button>
     </>

@@ -48,7 +48,19 @@ with sync_playwright() as p:
     new_chat(); send("remove the file"); expect(pg.get_by_text("Needs your approval: run a command")).to_be_visible(timeout=60000); ok("approval-asked")
     pg.get_by_role("button", name="Allow once").click(); expect(pg.get_by_role("main").get_by_text("The command finished.").last).to_be_visible(timeout=60000); ok("approved-and-ran")
     new_chat(); send("remove it again"); pg.get_by_role("button", name="Reject").click(timeout=60000); expect(pg.get_by_text("Needs your approval")).to_have_count(0); ok("rejected")
-    new_chat(); send("go slow"); expect(pg.get_by_text("tick", exact=False).last).to_be_visible(timeout=60000); ok("streaming")
+    # Sent words show at once, even while the server takes its time.
+    pg.evaluate("() => { window.realFetch = window.fetch; window.fetch = async (u, i) => { if (String(u).endsWith('/prompt_async')) await new Promise(r => setTimeout(r, 1500)); return window.realFetch(u, i); }; }")
+    new_chat(); send("go slow"); expect(pg.get_by_role("main").get_by_text("go slow", exact=True)).to_be_visible(timeout=700); expect(pg.get_by_label("Message")).to_have_value("", timeout=700); ok("shown-at-once")
+    pg.evaluate("() => { window.fetch = window.realFetch; }")
+    expect(pg.get_by_text("tick", exact=False).last).to_be_visible(timeout=60000); ok("streaming")
+    # Scrolling up to read is left alone while new words arrive.
+    pg.set_viewport_size({"width": 390, "height": 260})
+    box = pg.locator("main div.overflow-auto").first
+    top = lambda: box.evaluate("e => e.scrollTop")
+    pg.wait_for_timeout(1500); box.hover(); pg.mouse.wheel(0, -2000); pg.wait_for_timeout(400); before = top(); grown = box.evaluate("e => e.scrollHeight")
+    pg.wait_for_timeout(3000); assert top() == before, ("pulled down", before, top()); ok("reading-is-not-interrupted")
+    pg.get_by_label("Scroll to the newest").click(); pg.wait_for_timeout(1500); assert box.evaluate("e => e.scrollHeight - e.scrollTop - e.clientHeight") < 40; ok("back-to-newest")
+    pg.set_viewport_size({"width": 390, "height": 844})
     pg.get_by_label("Stop").click(); expect(pg.get_by_label("Send")).to_be_visible(timeout=30000); ok("stopped")
     pg.reload(); expect(pg.get_by_text("Connected")).to_be_visible(); pg.get_by_label("Menu").click(); expect(pg.locator("nav:visible button").nth(6)).to_be_visible(timeout=30000); ok("past-chats-kept")
     def username():
