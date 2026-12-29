@@ -197,7 +197,7 @@ def flows():
         press(pg.get_by_role("button", name=chip, exact=True), f"chat > {chip}"); press(dialog().get_by_role("button", name="Close"), f"chat > {chip} > Close")
         found.update([f"chat > {chip}", f"chat > sheet {chip} > Close"])
     # The new-chat button at the top.
-    home(); press(pg.get_by_role("button", name="Start a new one"), "header > new chat"); found.add("header > new chat")
+    home(); menu("InstaBox"); press(pg.get_by_role("button", name="Start a new one"), "header > new chat"); found.add("header > new chat")
     # InstaBox key.
     home(); menu("InstaBox key"); dialog().get_by_label("InstaBox key").fill("test-key"); press(dialog().get_by_role("button", name="Save key"), "InstaBox key > Save"); expect(pg.get_by_text("Connected", exact=True)).to_be_visible(timeout=30000)
     menu("InstaBox key"); expect(dialog().get_by_text("InstaBox key: saved")).to_be_visible(); press(dialog().get_by_role("button", name="Close"), "InstaBox key > Close"); expect(dialog()).to_have_count(0)
