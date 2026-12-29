@@ -62,6 +62,12 @@ with sync_playwright() as p:
     pg.get_by_label("Scroll to the newest").click(); pg.wait_for_timeout(1500); assert box.evaluate("e => e.scrollHeight - e.scrollTop - e.clientHeight") < 40; ok("back-to-newest")
     pg.set_viewport_size({"width": 390, "height": 844})
     pg.get_by_label("Stop").click(); expect(pg.get_by_label("Send")).to_be_visible(timeout=30000); ok("stopped")
+    # Only the newest messages are read; the rest are a tap away.
+    long = pg.request.post("http://127.0.0.1:4500/api/oc/session", data={"title": "long chat"}).json()["id"]
+    for i in range(32): assert pg.request.post(f"http://127.0.0.1:4500/api/oc/session/{long}/message", data={"noReply": True, "parts": [{"type": "text", "text": f"note {i:02d}"}]}).ok
+    pg.goto(f"http://127.0.0.1:4500/?chat={long}"); main = pg.get_by_role("main")
+    expect(main.get_by_text("note 31", exact=True)).to_be_visible(timeout=30000); expect(main.get_by_text("note 00", exact=True)).to_have_count(0); ok("newest-read-first")
+    pg.get_by_role("button", name="Show earlier messages").click(); expect(main.get_by_text("note 00", exact=True)).to_have_count(1, timeout=30000); expect(pg.get_by_role("button", name="Show earlier messages")).to_have_count(0); ok("earlier-shown")
     pg.reload(); expect(pg.get_by_text("Connected")).to_be_visible(); pg.get_by_label("Menu").click(); expect(pg.locator("nav:visible button").nth(6)).to_be_visible(timeout=30000); ok("past-chats-kept")
     def username():
         pg.get_by_role("tab", name="All settings").click(); pg.get_by_role("button", name="Username", exact=True).click()

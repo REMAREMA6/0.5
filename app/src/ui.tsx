@@ -1,17 +1,39 @@
-import { X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { Loader2, X } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { toast as sonner } from "sonner";
+import { onTheWay } from "./engine";
 import { Button as Base } from "./components/ui/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from "./components/ui/drawer";
 import { Skeleton as Bone } from "./components/ui/skeleton";
 
+/** A button that shows it is working for as long as what it started is still on its way to the server. */
 export function Button({ children, tone = "plain", onClick, disabled, primary }: { children: ReactNode; tone?: "plain" | "go" | "bad"; onClick?: () => void; disabled?: boolean; primary?: boolean }) {
   const tones = { plain: "outline", go: "default", bad: "outline" } as const;
-  return <Base variant={tones[tone]} data-primary={primary || undefined} disabled={disabled} onClick={onClick} type={undefined} className={`h-auto min-h-11 rounded-xl px-4 ${tone === "bad" ? "border-bad text-bad hover:text-bad" : ""}`}>{children}</Base>;
+  const [working, setWorking] = useState(false);
+  const stop = useRef(() => {});
+  useEffect(() => () => stop.current(), []);
+  const press = () => {
+    const before = onTheWay();
+    onClick?.();
+    // Looked at a moment later, so that a form has had the time to send itself.
+    setTimeout(() => {
+      if (onTheWay() <= before) return;
+      setWorking(true);
+      const done = (e: Event) => { if ((e as CustomEvent<number>).detail <= before) { setWorking(false); stop.current(); } };
+      addEventListener("sending", done);
+      stop.current = () => removeEventListener("sending", done);
+    });
+  };
+  return <Base variant={tones[tone]} data-primary={primary || undefined} disabled={disabled || working} aria-busy={working || undefined} onClick={press} type={undefined} className={`h-auto min-h-11 rounded-xl px-4 ${tone === "bad" ? "border-bad text-bad hover:text-bad" : ""}`}>{working && <Loader2 aria-hidden size={16} className="animate-spin" />}{children}</Base>;
 }
 
 export const inputClass = "min-h-11 w-full min-w-0 rounded-lg border border-line bg-bg px-3 text-base";
 
-export const toast = (text: string) => dispatchEvent(new CustomEvent("toast", { detail: text }));
+const said = (text: string) => <span role="status" className="break-words">{text}</span>;
+export const toast = (text: string) => { sonner(said(text)); };
+/** Says what is being done, then how it ended. */
+export const doing = <T,>(work: Promise<T>, now: string, done: string, failed: (e: Error) => string = (e) => e.message) =>
+  void sonner.promise(work, { loading: said(now), success: () => said(done), error: (e: Error) => said(failed(e)) });
 
 /** A sheet from the bottom that can be dragged down to close (shadcn/ui Drawer, built on Vaul). */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
