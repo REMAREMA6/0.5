@@ -515,7 +515,8 @@ export default function Live() {
               <span>{coming || machine === "waking" ? "Waking…" : machine === "on" ? "Connected" : machine === "paused" ? "Paused" : "Not answering"}</span>
             </p>
           </div>
-          <div className="flex shrink-0 rounded-full border border-line bg-side">
+          {/* On an empty new chat there is nothing for these to do, so they are not shown; the space is kept so the title stays centred. */}
+          <div className={`flex shrink-0 rounded-full border border-line bg-side ${view === "chat" && !id ? "invisible" : ""}`}>
             <button aria-label="Start a new one" onClick={() => go("chat", "")} className="grid size-11 place-items-center rounded-full"><SquarePen size={18} /></button>
             {view === "chat" && id && (
               <DropdownMenu modal={false}>
