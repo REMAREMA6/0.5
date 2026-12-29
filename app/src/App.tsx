@@ -24,9 +24,7 @@ export default function App() {
   const [panel, setPanel] = useState(false);
   const [edit, setEdit] = useState<{ old: string; name: string } | null>(null);
 
-  const [note, setNote] = useState("");
   const [search, setSearch] = useState("");
-  useEffect(() => { let t = 0; const on = (e: Event) => { setNote((e as CustomEvent).detail); clearTimeout(t); t = window.setTimeout(() => setNote(""), 4000); }; addEventListener("toast", on); return () => removeEventListener("toast", on); }, []);
   useEffect(() => { const on = () => setView(fromHash()); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
   const go = (v: View) => { location.hash = v; setView(v); setDrawer(false); };
   const open = (text: string, d: Demo) => { setTask(text); setDemo(d); go("chat"); };
@@ -108,7 +106,6 @@ export default function App() {
         {view === "opencode" && <OpenCode />}
         {view === "settings" && <Settings show={show} lock={() => go("login")} />}
       </main>
-      {note && <p role="status" className="fixed inset-x-3 top-3 z-40 mx-auto max-w-md break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
       {edit && (
         <Sheet title="Chat" onClose={() => setEdit(null)}>
           <input aria-label="Chat name" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} className="mb-3 min-h-11 w-full rounded-lg border border-line bg-bg px-3" />

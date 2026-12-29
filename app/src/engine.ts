@@ -9,6 +9,8 @@ const kept = () => { try { return localStorage.getItem("engine") === "perch" ? "
 export const engine = { name: kept() as Engine, get base() { return this.name === "perch" ? "/pc" : "/oc"; } };
 
 let sending = 0;
+/** How many changes are on their way now. */
+export const onTheWay = () => sending;
 /** Tells the screen how many changes are on their way. */
 const count = (by: number) => { sending += by; dispatchEvent(new CustomEvent("sending", { detail: sending })); };
 

@@ -1,9 +1,9 @@
-import { ArrowDown, ArrowUp, Bell, Bot, ChevronRight, Copy, KeyRound, Lock, Menu, MoreVertical, Paperclip, Pencil, Plug, Plus, Server, Settings, Square, SquarePen, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Bell, Bot, ChevronRight, Copy, KeyRound, Loader2, Lock, Menu, MoreVertical, Paperclip, Pencil, Plug, Plus, Server, Settings, Square, SquarePen, Trash2, X } from "lucide-react";
 import { partsFor } from "./attach";
 import { Mic } from "./Mic";
 import { answer, Reply } from "./Reply";
 import { turnOnNotifications } from "./notify";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Picker } from "./Picker";
 import { Drawer, DrawerContent, DrawerTitle } from "./components/ui/drawer";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./components/ui/dropdown-menu";
@@ -13,7 +13,7 @@ import { InstaBox } from "./InstaBox";
 import { Connections } from "./Connections";
 import { OpenCode } from "./OpenCode";
 import type { Machine } from "./Screens";
-import { Button, inputClass, Progress, Sheet, Skeleton, toast } from "./ui";
+import { Button, inputClass, Progress, Sheet, Skeleton, doing, toast } from "./ui";
 
 type Session = { id: string; title: string };
 type Part = { id: string; type: string; text?: string; synthetic?: boolean; mime?: string; filename?: string; url?: string; tool?: string; state?: { status: string; title?: string; input?: unknown; output?: string; error?: string } };
@@ -32,6 +32,8 @@ function silent(messages: Message[]) {
 }
 /** A chat title without the marks a model writes around words. */
 const plain = (t: string) => answer(t).replace(/\*\*|`|^#+\s*/g, "");
+/** Your newest message that has its words. */
+const lastMine = (all: Message[]) => [...all].reverse().find((m) => m.info.role === "user" && m.parts.length)?.info.id ?? "";
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* not kept */ } };
 
 function Login({ setup, onDone }: { setup: boolean; onDone: () => void }) {
@@ -100,6 +102,56 @@ const ASKS: Record<string, string> = { bash: "run a command", edit: "change a fi
 /** "take_the_wheel" reads as "Take the wheel". */
 const title = (name: string) => (name.charAt(0).toUpperCase() + name.slice(1)).replace(/_/g, " ");
 
+/** One message. Typing, or another message changing, does not draw it again. */
+const Turn = memo(function Turn({ m }: { m: Message }) {
+  return (
+    <div className={m.info.role === "user" ? "ml-auto min-w-0 max-w-[85%] rounded-3xl bg-mine px-4 py-2.5" : "grid min-w-0 animate-in fade-in grid-cols-[minmax(0,1fr)] gap-2"}>
+      {m.parts.map((p) => p.synthetic ? null : p.type === "file" ? (p.mime?.startsWith("image/") ? <img key={p.id} src={p.url} alt={p.filename} className="max-h-64 rounded-2xl" /> : <p key={p.id} className="flex items-center gap-2 break-all text-sm text-dim"><Paperclip size={14} />{p.filename}</p>) : p.type === "text" ? (m.info.role === "user" ? <p key={p.id} className="whitespace-pre-wrap break-words">{p.text}</p> : <Reply key={p.id} text={answer(p.text ?? "")} />) : p.type === "tool" ? (
+        <details key={p.id} className="group text-sm text-dim">
+          <summary className="flex min-h-11 list-none items-center gap-1 rounded-lg"><span className="min-w-0 truncate">{p.tool}: {p.state?.title || p.state?.status}</span><ChevronRight size={16} className="shrink-0 transition-transform group-open:rotate-90" /></summary>
+          <pre className="max-h-96 animate-in fade-in overflow-auto whitespace-pre-wrap break-all rounded-xl bg-side p-3 text-xs">{JSON.stringify(p.state?.input, null, 2)}{"\n"}{p.state?.output ?? p.state?.error}</pre>
+        </details>
+      ) : null)}
+      {m.info.error?.name === "MessageAbortedError" ? <p className="text-sm text-warn">Stopped.</p> : m.info.error && <p className="text-sm text-warn">{m.info.error.data?.message ?? m.info.error.name}. Your chat is safe: pick another model and send again.</p>}
+    </div>
+  );
+});
+
+/** How many of a chat's newest messages are read. Long chats weigh megabytes. */
+const PAGE = 30;
+/** Puts a changed message or part where it belongs, leaving every other one as the same object. */
+type Change = { type: string; properties: any };
+function apply(all: Message[], { type, properties: p }: Change): Message[] {
+  const id = type === "message.updated" ? p.info.id : type === "message.part.updated" ? p.part.messageID : p.messageID;
+  const at = all.findIndex((m) => m.info.id === id);
+  if (type === "message.removed") return at < 0 ? all : all.filter((_, i) => i !== at);
+  const was = all[at] ?? { info: { id, role: "assistant" }, parts: [] };
+  let next = was;
+  if (type === "message.updated") next = { ...was, info: p.info };
+  else {
+    const partID = type === "message.part.updated" ? p.part.id : p.partID;
+    const i = was.parts.findIndex((x) => x.id === partID);
+    let parts = was.parts;
+    if (type === "message.part.updated") parts = i < 0 ? [...parts, p.part] : parts.map((x, n) => (n === i ? p.part : x));
+    else if (type === "message.part.removed") parts = parts.filter((x) => x.id !== partID);
+    else if (i >= 0 && p.field === "text") parts = parts.map((x, n) => (n === i ? { ...x, text: (x.text ?? "") + p.delta } : x));
+    else return all;
+    next = { ...was, parts };
+  }
+  return at < 0 ? [...all, next] : all.map((m, i) => (i === at ? next : m));
+}
+/** What was just read, keeping the objects that did not change and words that are still being written. */
+function merge(had: Message[], got: Message[]) {
+  const old = new Map(had.map((m) => [m.info.id, m]));
+  return got.map((m) => {
+    const was = old.get(m.info.id);
+    if (!was) return m;
+    const parts = m.parts.map((x) => { const before = was.parts.find((y) => y.id === x.id); return before && x.type === "text" && !x.text && before.text ? before : x; });
+    const same = { info: m.info, parts };
+    return JSON.stringify(same) === JSON.stringify(was) ? was : same;
+  });
+}
+
 function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: string; setId: (id: string) => void; reloadList: () => void; waiting: boolean }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [asks, setAsks] = useState<Permission[]>([]);
@@ -114,7 +166,11 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
   const key = engine.name === "perch" ? "perch-" : "";
   const [agent, setAgent] = useState(saved(key + "agent") || (key ? "auto_review" : "build"));
   const [model, setModel] = useState(saved(key + "model"));
-  const [live, setLive] = useState<Record<string, string>>({});
+  // The newest messages only. "Show earlier messages" reads more.
+  const [limit, setLimit] = useState(PAGE);
+  const [older, setOlder] = useState(false);
+  const [olderComing, setOlderComing] = useState(false);
+  const showOlder = () => { follow.current = false; setOlderComing(true); setLimit((n) => n + PAGE * 2); };
   const latest = useRef(() => {});
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -138,7 +194,7 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
     return () => watch.disconnect();
   }, []);
   // Your message is on screen the moment you send it, before the server has it.
-  const [pending, setPending] = useState<{ text: string; files: string[]; after: number } | null>(null);
+  const [pending, setPending] = useState<{ text: string; files: string[]; after: string } | null>(null);
   const [stopping, setStopping] = useState(false);
   const [loaded, setLoaded] = useState(!id);
   const seen = useRef(new Map<string, Message[]>());
@@ -152,6 +208,7 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
     setAway(false);
     if (id && id === mine.current) return void setLoaded(true);
     setPending(null);
+    setLimit(PAGE); setOlder(false); setOlderComing(false);
     setMessages(seen.current.get(id) ?? []);
     setLoaded(!id || seen.current.has(id));
     setAsks([]); setQuestions([]); setBusy(false); setRetry(null); setError("");
@@ -169,19 +226,20 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
       oc<Permission[]>("GET", "/permission"),
       oc<Question[]>("GET", "/question"),
       oc<Record<string, { type: string; message?: string; next?: number }>>("GET", "/session/status"),
-      id ? oc<Message[]>("GET", `/session/${id}/message`) : [],
+      id ? oc<Message[]>("GET", `/session/${id}/message?limit=${limit}`) : [],
     ]).then(([p, q, s, m]) => {
       // You have moved to another chat since this was asked.
       if (current.current !== id) return;
-      if (id) { seen.current.set(id, m); setLoaded(true); }
+      if (id) { setLoaded(true); setOlder(m.length === limit); setOlderComing(false); }
       // Set everything together, so an approval button never moves under your finger.
       setAsks(p.filter((x) => x.sessionID === id));
       setQuestions(q.filter((x) => x.sessionID === id));
       setBusy(!!s[id] && s[id].type !== "idle");
       setRetry(s[id]?.type === "retry" ? s[id] : null);
-      setMessages(m);
-    }, fail).finally(() => { loading.current = false; if (again.current) { again.current = false; latest.current(); } });
-  }, [id]);
+      setMessages((had) => merge(had, m));
+    }, (e) => { setOlderComing(false); fail(e); }).finally(() => { loading.current = false; if (again.current) { again.current = false; latest.current(); } });
+  }, [id, limit]);
+  useEffect(() => { if (loaded && current.current) seen.current.set(current.current, messages); }, [messages, loaded]);
 
   useEffect(() => {
     oc<typeof agents>("GET", "/agent").then(setAgents, fail);
@@ -189,18 +247,35 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
     // round goes up when the server becomes ready: read everything again, but keep what is being typed.
   }, [round]);
   useEffect(() => { latest.current = load; load(); }, [load]);
-  // One event stream for the whole chat screen. Words arrive as "delta" events before they are saved.
+  // One event stream for the whole chat screen. It says what changed, so the chat is not read again for every word.
   useEffect(() => {
-    let timer = 0;
+    let paint = 0, read = 0, list = 0;
+    let queue: Change[] = [];
+    const flush = () => { paint = 0; const changes = queue; queue = []; setMessages((all) => changes.reduce(apply, all)); };
+    const reread = () => { if (!read) read = window.setTimeout(() => { read = 0; latest.current(); }, 300); };
     const events = new EventSource(`/api${engine.base}/event`);
     events.onmessage = (e) => {
-      const { type, properties: p } = JSON.parse(e.data);
-      if (type === "message.part.delta" && p.field === "text") setLive((all) => ({ ...all, [p.partID]: (all[p.partID] ?? "") + p.delta }));
-      if (!timer) timer = window.setTimeout(() => { timer = 0; latest.current(); reloadList(); }, 300);
+      const event = JSON.parse(e.data) as Change;
+      const { type, properties: p } = event;
+      const of = p?.sessionID ?? p?.info?.sessionID ?? p?.part?.sessionID;
+      const here = !!of && of === current.current;
+      if (type.startsWith("message.")) {
+        // Words are put on screen together, a few times a second.
+        if (here) { queue.push(event); if (!paint) paint = window.setTimeout(flush, 80); }
+        return;
+      }
+      if (type === "session.status" && here) { setBusy(p.status.type !== "idle"); setRetry(p.status.type === "retry" ? p.status : null); }
+      if ((type === "session.idle" && here) || type === "session.error" || /^(permission|question)\./.test(type) || (engine.name === "perch" && here)) reread();
+      if (type.startsWith("session.") && type !== "session.status" && !list) list = window.setTimeout(() => { list = 0; reloadList(); }, 500);
     };
     events.onopen = () => { setError(""); latest.current(); };
-    return () => { events.close(); clearTimeout(timer); };
+    // Back from another app: the phone may have missed things.
+    const back = () => { if (!document.hidden) { latest.current(); reloadList(); } };
+    document.addEventListener("visibilitychange", back);
+    return () => { events.close(); clearTimeout(paint); clearTimeout(read); clearTimeout(list); document.removeEventListener("visibilitychange", back); };
   }, [reloadList, round]);
+  // While something is running, look again now and then in case the stream went quiet.
+  useEffect(() => { if (!busy) return; const t = setInterval(() => latest.current(), 8000); return () => clearInterval(t); }, [busy]);
 
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
@@ -214,7 +289,7 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
     setError("");
     setSending(true);
     const attached = files;
-    setPending({ text: message, files: attached.map((f) => f.name), after: messages.filter((m) => m.info.role === "user").length });
+    setPending({ text: message, files: attached.map((f) => f.name), after: lastMine(messages) });
     setText("");
     setFiles([]);
     jump();
@@ -240,7 +315,7 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
     return oc("POST", path, body).then(load, (e) => { fail(e); load(); });
   };
   const stop = () => { setStopping(true); oc("POST", `/session/${id}/abort`).then(load, fail).finally(() => setStopping(false)); };
-  const waitingFor = pending && messages.filter((m) => m.info.role === "user").length <= pending.after ? pending : null;
+  const waitingFor = pending && lastMine(messages) === pending.after ? pending : null;
   useEffect(() => { if (pending && !waitingFor && !sending) setPending(null); }, [pending, waitingFor, sending]);
   const working = sending || busy;
   const names = new Map<string, number>();
@@ -254,17 +329,8 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
           <div ref={content} className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] content-start gap-4 px-4 py-4 leading-7">
             {!id && !waitingFor && <h2 className="animate-in fade-in slide-in-from-bottom-2 py-16 text-center font-display text-3xl">What are we changing today?</h2>}
             {!loaded && !messages.length && !waitingFor && <Skeleton lines={5} />}
-            {messages.map((m) => (
-              <div key={m.info.id} className={m.info.role === "user" ? "ml-auto min-w-0 max-w-[85%] rounded-3xl bg-mine px-4 py-2.5" : "grid min-w-0 animate-in fade-in grid-cols-[minmax(0,1fr)] gap-2"}>
-                {m.parts.map((p) => p.synthetic ? null : p.type === "file" ? (p.mime?.startsWith("image/") ? <img key={p.id} src={p.url} alt={p.filename} className="max-h-64 rounded-2xl" /> : <p key={p.id} className="flex items-center gap-2 break-all text-sm text-dim"><Paperclip size={14} />{p.filename}</p>) : p.type === "text" ? (m.info.role === "user" ? <p key={p.id} className="whitespace-pre-wrap break-words">{p.text}</p> : <Reply key={p.id} text={answer(p.text || live[p.id] || "")} />) : p.type === "tool" ? (
-                  <details key={p.id} className="group text-sm text-dim">
-                    <summary className="flex min-h-11 list-none items-center gap-1 rounded-lg"><span className="min-w-0 truncate">{p.tool}: {p.state?.title || p.state?.status}</span><ChevronRight size={16} className="shrink-0 transition-transform group-open:rotate-90" /></summary>
-                    <pre className="max-h-96 animate-in fade-in overflow-auto whitespace-pre-wrap break-all rounded-xl bg-side p-3 text-xs">{JSON.stringify(p.state?.input, null, 2)}{"\n"}{p.state?.output ?? p.state?.error}</pre>
-                  </details>
-                ) : null)}
-                {m.info.error?.name === "MessageAbortedError" ? <p className="text-sm text-warn">Stopped.</p> : m.info.error && <p className="text-sm text-warn">{m.info.error.data?.message ?? m.info.error.name}. Your chat is safe: pick another model and send again.</p>}
-              </div>
-            ))}
+            {older && <button onClick={showOlder} disabled={olderComing} className="mx-auto flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-dim">{olderComing && <Loader2 aria-hidden size={16} className="animate-spin" />}{olderComing ? "Loading…" : "Show earlier messages"}</button>}
+            {messages.map((m) => <Turn key={m.info.id} m={m} />)}
             {waitingFor && (
               <div className="ml-auto min-w-0 max-w-[85%] animate-in fade-in slide-in-from-bottom-2 rounded-3xl bg-mine px-4 py-2.5">
                 {waitingFor.files.map((f) => <p key={f} className="flex items-center gap-2 break-all text-sm text-dim"><Paperclip size={14} />{f}</p>)}
@@ -316,7 +382,7 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
             </div>
             <Mic setText={setText} onBusy={setTalking} onError={setError} />
             {busy
-              ? <button aria-label="Stop" disabled={stopping} onClick={stop} className="grid size-11 shrink-0 animate-in fade-in zoom-in-95 place-items-center rounded-full bg-ink text-bg disabled:opacity-50"><Square size={15} fill="currentColor" /></button>
+              ? <button aria-label="Stop" disabled={stopping} onClick={stop} className="grid size-11 shrink-0 animate-in fade-in zoom-in-95 place-items-center rounded-full bg-ink text-bg disabled:opacity-50">{stopping ? <Loader2 size={18} className="animate-spin" /> : <Square size={15} fill="currentColor" />}</button>
               : <button aria-label="Send" onClick={send} disabled={sending || talking || (!text.trim() && !files.length)} className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-bg disabled:opacity-30"><ArrowUp size={20} /></button>}
           </div>
         </div>
@@ -334,7 +400,6 @@ export default function Live() {
   const [using, setUsing] = useState<Engine>(() => { const chat = new URLSearchParams(location.search).get("chat"); if (chat) engine.name = chat.startsWith("pc_") ? "perch" : "opencode"; return engine.name; });
   const [drawer, setDrawer] = useState(false);
   const [machine, setMachine] = useState<Machine>("on");
-  const [note, setNote] = useState("");
   const [setup, setSetup] = useState(false);
   const [changing, setChanging] = useState(false);
   const [linking, setLinking] = useState(false);
@@ -369,14 +434,13 @@ export default function Live() {
     return () => { stop = true; clearTimeout(timer); };
   }, [open, reloadList, using]);
   useEffect(() => { if (open) reloadList(); }, [open, reloadList, using]);
-  useEffect(() => { const on = (e: Event) => { setNote((e as CustomEvent).detail); setTimeout(() => setNote(""), 6000); }; addEventListener("toast", on); return () => removeEventListener("toast", on); }, []);
 
   const coming = link.endsWith("…");
   if (open === null) return null;
   if (!open) return <Login key={String(setup)} setup={setup} onDone={check} />;
 
   const go = (v: typeof view, chat?: string) => { setView(v); if (chat !== undefined) setId(chat); setDrawer(false); };
-  const act = (op: "resume" | "suspend") => request("POST", `/ib/v1/machines/${server.machine}/${op}`).then(() => { setMachine(op === "resume" ? "waking" : "paused"); setTimeout(reloadList, 8000); }, (e) => setNote(e.message));
+  const act = (op: "resume" | "suspend") => request("POST", `/ib/v1/machines/${server.machine}/${op}`).then(() => { setMachine(op === "resume" ? "waking" : "paused"); setTimeout(reloadList, 8000); }, (e) => toast(e.message));
   const use = (name: Engine) => { engine.name = name; save("engine", name); setUsing(name); setSessions([]); setListed(false); setLink(""); go("chat", ""); };
   // Gone from the screen at once; put back if the server refuses.
   const remove = () => {
@@ -385,17 +449,21 @@ export default function Live() {
     setSessions((all) => all.filter((s) => s.id !== gone));
     setId("");
     setDeleted((n) => n + 1);
-    oc("DELETE", `/session/${gone}`).then(reloadList, (e) => { setSessions(before); setId(gone); setNote(reason(e)); });
+    const work = oc("DELETE", `/session/${gone}`).then(reloadList, (e) => { setSessions(before); setId(gone); throw e; });
+    doing(work, "Deleting chat…", "Chat deleted", reason);
   };
   const name = plain(sessions.find((s) => s.id === id)?.title ?? "");
   const rename = (next: string) => {
     const before = sessions;
     setRenaming(null);
     setSessions((all) => all.map((s) => (s.id === id ? { ...s, title: next } : s)));
-    oc("PATCH", `/session/${id}`, { title: next }).then(reloadList, (e) => { setSessions(before); setNote(reason(e)); });
+    const work = oc("PATCH", `/session/${id}`, { title: next }).then(reloadList, (e) => { setSessions(before); throw e; });
+    doing(work, "Saving name…", "Name saved", reason);
   };
   const copy = () => {
-    oc<Message[]>("GET", `/session/${id}/message`).then((all) => navigator.clipboard.writeText(all.map((m) => `${m.info.role === "user" ? "You" : "Agent"}: ${m.parts.filter((p) => p.type === "text" && !p.synthetic).map((p) => answer(p.text ?? "")).join("\n")}`).join("\n\n"))).then(() => toast("Chat copied"), () => toast("Could not copy the chat"));
+    const words = oc<Message[]>("GET", `/session/${id}/message`).then((all) => new Blob([all.map((m) => `${m.info.role === "user" ? "You" : "Agent"}: ${m.parts.filter((p) => p.type === "text" && !p.synthetic).map((p) => answer(p.text ?? "")).join("\n")}`).join("\n\n")], { type: "text/plain" }));
+    // Handed over while the tap still counts: a long chat takes a while to read.
+    doing(navigator.clipboard.write([new ClipboardItem({ "text/plain": words })]), "Copying chat…", "Chat copied", () => "Could not copy the chat");
   };
   const item = "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-card";
   const nav = (
@@ -407,7 +475,7 @@ export default function Live() {
       <button className={item + " bg-card"} onClick={() => go("chat", "")}><SquarePen size={18} />New chat</button>
       <button className={item} onClick={() => go("instabox")}><Server size={18} />InstaBox</button>
       <button className={item} onClick={() => go(using)}><Settings size={18} />{using === "perch" ? "Perch" : "OpenCode"} settings</button>
-      <button className={item} onClick={() => { setDrawer(false); setNote("Turning on notifications…"); turnOnNotifications().then(() => setNote("Notifications are on"), (e) => setNote(e.message)); }}><Bell size={18} />Turn on notifications</button>
+      <button className={item} onClick={() => { setDrawer(false); doing(turnOnNotifications(), "Turning on notifications…", "Notifications are on"); }}><Bell size={18} />Turn on notifications</button>
       <button className={item} onClick={() => { setDrawer(false); setLinking(true); }}><KeyRound size={18} />InstaBox key</button>
       <button className={item} onClick={() => { setDrawer(false); setConnecting(true); }}><Plug size={18} />Connections</button>
       <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}><Bot size={18} />Change password</button>
@@ -447,7 +515,8 @@ export default function Live() {
               <span>{coming || machine === "waking" ? "Waking…" : machine === "on" ? "Connected" : machine === "paused" ? "Paused" : "Not answering"}</span>
             </p>
           </div>
-          <div className="flex shrink-0 rounded-full border border-line bg-side">
+          {/* On an empty new chat there is nothing for these to do, so they are not shown; the space is kept so the title stays centred. */}
+          <div className={`flex shrink-0 rounded-full border border-line bg-side ${view === "chat" && !id ? "invisible" : ""}`}>
             <button aria-label="Start a new one" onClick={() => go("chat", "")} className="grid size-11 place-items-center rounded-full"><SquarePen size={18} /></button>
             {view === "chat" && id && (
               <DropdownMenu modal={false}>
@@ -463,7 +532,6 @@ export default function Live() {
         </header>
         {link && view === "chat" && <p role="status" className="mx-4 break-words rounded-xl border border-warn p-3 text-sm">{link}</p>}
         {!link && machine !== "on" && view === "chat" && <div className="mx-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn p-3 text-sm"><span className="basis-full">The server is not answering.</span><Button onClick={() => act("resume")}>Wake it</Button><Button onClick={reloadList}>Try again</Button></div>}
-        {note && <p role="status" className="fixed inset-x-3 top-16 z-40 mx-auto max-w-md break-words rounded-xl border border-accent bg-card p-3 text-sm">{note}</p>}
         {view === "chat" && <Chat key={`${using}-${deleted}`} round={round} id={id} setId={setId} reloadList={reloadList} waiting={!!link} />}
         {view === "instabox" && <InstaBox machine={machine} setMachine={(m) => act(m === "paused" ? "suspend" : "resume")} />}
         {view === "opencode" && <OpenCode />}
