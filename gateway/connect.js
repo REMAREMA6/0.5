@@ -130,7 +130,8 @@ export async function use(request, url, ask) {
   const to = new URL(root + path + url.search);
   if (to.origin !== new URL(root).origin) return reply({ error: "wrong host" }, 400);
   const headers = new Headers({ "user-agent": "0.5", ...(header ? { [header]: token } : { authorization: "Bearer " + token }) });
-  for (const h of [...(own ? ["user-agent", "anthropic-version", "anthropic-beta", ...[...request.headers.keys()].filter((k) => k.startsWith("x-opencode-") || k.startsWith("x-session-"))] : []), "content-type", "accept", "x-github-api-version", "idempotency-key", "x-goog-user-project", "range"]) if (request.headers.get(h)) headers.set(h, request.headers.get(h));
+  for (const h of [...(own ? ["user-agent", "anthropic-version", "anthropic-beta", // The organisation belongs to the OpenCode sign-in, which is kept apart from a saved key.
+    ...[...request.headers.keys()].filter((k) => k !== "x-opencode-org-id" && (k.startsWith("x-opencode-") || k.startsWith("x-session-")))] : []), "content-type", "accept", "x-github-api-version", "idempotency-key", "x-goog-user-project", "range"]) if (request.headers.get(h)) headers.set(h, request.headers.get(h));
   const body = ["GET", "HEAD"].includes(request.method) ? undefined : await request.arrayBuffer();
   const r = await fetch(to.href, { method: request.method, headers, body, redirect: "manual" });
   const out = new Headers({ "cache-control": "no-store" });
@@ -155,7 +156,8 @@ export async function giveModels(engine, origin, agentKey, saved) {
     if (!saved.includes(id)) { if (ours) off.add(m.as); continue; }
     off.delete(m.as);
     // Gemini's library signs with its own header, so the server's key is also given the usual way.
-    if (!ours || has.apiKey !== agentKey) provider[m.as] = { options: { baseURL, apiKey: agentKey, ...(m.header || m.own ? { headers: { authorization: "Bearer " + agentKey } } : {}) } };
+    // A newer OpenCode puts its own sign-in in Authorization, so the key also travels in a header of 0.5's own.
+    if (!ours || has.apiKey !== agentKey || has.headers?.["x-05-key"] !== agentKey) provider[m.as] = { options: { baseURL, apiKey: agentKey, headers: { "x-05-key": agentKey, ...(m.header || m.own ? { authorization: "Bearer " + agentKey } : {}) } } };
   }
   const disabled = [...off];
   if (!Object.keys(provider).length && String(disabled) === String(now.disabled_providers ?? [])) return;
