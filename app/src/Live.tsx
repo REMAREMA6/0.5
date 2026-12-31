@@ -20,7 +20,7 @@ type Part = { id: string; type: string; text?: string; synthetic?: boolean; mime
 type Message = { info: { id: string; role: string; error?: { name: string; data?: { message?: string } } }; parts: Part[] };
 type Permission = { id: string; sessionID: string; permission: string; patterns: string[] };
 type Question = { id: string; sessionID: string; questions: { question: string; options: { label: string }[] }[] };
-type Provider = { id: string; name: string; models: Record<string, { name: string }> };
+type Provider = { id: string; name: string; models: Record<string, { name: string; variants?: Record<string, unknown> }> };
 
 const saved = (k: string) => { try { return localStorage.getItem(k) ?? ""; } catch { return ""; } };
 /** The plain message inside an error from the gateway. */
@@ -166,6 +166,8 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
   const key = engine.name === "perch" ? "perch-" : "";
   const [agent, setAgent] = useState(saved(key + "agent") || (key ? "auto_review" : "build"));
   const [model, setModel] = useState(saved(key + "model"));
+  // Some models come in variations, for example low or high effort.
+  const [variant, setVariant] = useState(saved(key + "variant"));
   // The newest messages only. "Show earlier messages" reads more.
   const [limit, setLimit] = useState(PAGE);
   const [older, setOlder] = useState(false);
@@ -296,7 +298,7 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
     try {
       const target = id || (await oc<Session>("POST", "/session", {})).id;
       const [providerID, ...rest] = model.split("/");
-      await oc("POST", `/session/${target}/prompt_async`, { agent, parts: [...(message ? [{ type: "text", text: message }] : []), ...(await partsFor(attached))], ...(model ? { model: { providerID, modelID: rest.join("/") } } : {}) });
+      await oc("POST", `/session/${target}/prompt_async`, { agent, parts: [...(message ? [{ type: "text", text: message }] : []), ...(await partsFor(attached))], ...(model ? { model: { providerID, modelID: rest.join("/") } } : {}), ...(usedVariant ? { variant: usedVariant } : {}) });
       setBusy(true);
       if (target !== id) { mine.current = target; setId(target); reloadList(); } else latest.current();
     } catch (e) {
@@ -321,6 +323,11 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
   const names = new Map<string, number>();
   for (const p of providers) for (const m of Object.values(p.models)) names.set(p.name + m.name, (names.get(p.name + m.name) ?? 0) + 1);
   const models = [{ value: "", label: "Default" }, ...providers.flatMap((p) => Object.entries(p.models).map(([k, m]) => ({ value: `${p.id}/${k}`, label: m.name, group: p.name, note: names.get(p.name + m.name)! > 1 ? k : undefined })))];
+
+  const [chosenProvider, ...chosenModel] = model.split("/");
+  const variants = Object.keys(providers.find((p) => p.id === chosenProvider)?.models[chosenModel.join("/")]?.variants ?? {});
+  // A variation saved for another model is not sent with this one.
+  const usedVariant = variants.includes(variant) ? variant : "";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -376,10 +383,13 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
               <Plus size={22} />
               <input type="file" multiple aria-label="Attach files" className="sr-only" onChange={(e) => { const more = Array.from(e.target.files ?? []); setFiles((now) => [...now, ...more]); e.target.value = ""; }} />
             </label>
-            <div className="flex min-w-0 flex-1 items-center">
+            {/* With a third chip the names no longer fit beside the buttons, so the chips take their own line. */}
+            <div className={`flex min-w-0 flex-1 items-center ${variants.length ? "order-first basis-full" : ""}`}>
               <Picker title="Model" value={model} choices={models} onPick={(v) => { setModel(v); save(key + "model", v); }} />
+              {variants.length > 0 && <Picker title="Variation" value={usedVariant} className="shrink-0" choices={[{ value: "", label: "Default" }, ...variants.map((v) => ({ value: v, label: title(v) }))]} onPick={(v) => { setVariant(v); save(key + "variant", v); }} />}
               <Picker title="Agent" value={agent} className="shrink-0" choices={agents.filter((a) => a.mode !== "subagent" && !a.hidden).map((a) => ({ value: a.name, label: title(a.name) }))} onPick={(v) => { setAgent(v); save(key + "agent", v); }} />
             </div>
+            {variants.length > 0 && <span className="flex-1" />}
             <Mic setText={setText} onBusy={setTalking} onError={setError} />
             {busy
               ? <button aria-label="Stop" disabled={stopping} onClick={stop} className="grid size-11 shrink-0 animate-in fade-in zoom-in-95 place-items-center rounded-full bg-ink text-bg disabled:opacity-50">{stopping ? <Loader2 size={18} className="animate-spin" /> : <Square size={15} fill="currentColor" />}</button>
