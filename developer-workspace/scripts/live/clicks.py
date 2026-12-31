@@ -196,6 +196,18 @@ def flows():
     for chip in ("Model", "Agent"):
         press(pg.get_by_role("button", name=chip, exact=True), f"chat > {chip}"); press(dialog().get_by_role("button", name="Close"), f"chat > {chip} > Close")
         found.update([f"chat > {chip}", f"chat > sheet {chip} > Close"])
+    # A model with variations gets a second chip, and the picked one is sent with the message.
+    home(); pg.get_by_role("button", name="Model", exact=True).click(); dialog().locator('button[data-value="fake/test"]').click()
+    chip = pg.get_by_role("button", name="Variation", exact=True)
+    press(chip, "chat > Variation"); press(dialog().get_by_role("button", name="Close"), "chat > Variation > Close")
+    chip.click(); dialog().locator('button[data-value="high"]').click(); expect(chip).to_contain_text("High")
+    pg.get_by_label("Message").fill("hello variation")
+    with pg.expect_request(lambda r: r.url.endswith("/prompt_async")) as sent: pg.get_by_role("button", name="Send").click()
+    assert sent.value.post_data_json["variant"] == "high", sent.value.post_data_json
+    expect(pg.get_by_role("main").get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000)
+    chip.click(); dialog().locator('button[data-value=""]').click()
+    pg.get_by_role("button", name="Model", exact=True).click(); dialog().locator('button[data-value=""]').click(); expect(chip).to_have_count(0)
+    found.update(["chat > Variation", "chat > sheet Variation > Close"])
     # The new-chat button at the top.
     home(); menu("InstaBox"); press(pg.get_by_role("button", name="Start a new one"), "header > new chat"); found.add("header > new chat")
     # InstaBox key.

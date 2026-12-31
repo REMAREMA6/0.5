@@ -1009,6 +1009,7 @@ chat > Chat options
 chat > Don't answer
 chat > Model
 chat > Remove attachment
+chat > Variation
 chat > a question's answer
 chat > options > Copy chat
 chat > options > Delete chat
@@ -1019,6 +1020,7 @@ chat > sheet Delete chat > Confirm
 chat > sheet Model > Close
 chat > sheet Rename > Close
 chat > sheet Rename > Save name
+chat > sheet Variation > Close
 header > new chat
 menu > Change password
 menu > Connections

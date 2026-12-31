@@ -215,7 +215,7 @@ async function enter(url, answer) {
 
 const up = (port, path, begin) => `up() { curl -s -o /dev/null http://127.0.0.1:${port}${path}; }; up || { ${begin} </dev/null & for i in $(seq 30); do sleep 1; up && break; done; }; up`;
 const ENGINES = {
-  opencode: { port: 4096, saved: (l) => ({ url: l.url, token: l.token }), cmd: up(4096, "", "cd $HOME && nohup opencode serve --hostname 0.0.0.0 --port 4096 >/tmp/opencode-05.log 2>&1") },
+  opencode: { port: 4096, saved: (l) => ({ url: l.url, token: l.token }), cmd: up(4096, "", "eval \"$(grep -E '^export [A-Z0-9_]+_API_KEY=' $HOME/.bashrc)\"; cd $HOME && nohup opencode serve --hostname 0.0.0.0 --port 4096 >/tmp/opencode-05.log 2>&1") },
   perch: { port: 4097, saved: (l) => ({ url: l.pcUrl, token: l.pcToken }), cmd: "[ -f $HOME/.05/perch-bridge.mjs ] || exit 3; " + up(4097, "/health", "cd $HOME && nohup node $HOME/.05/perch-bridge.mjs >/tmp/perch-05.log 2>&1") },
 };
 const perch = (links) => ({ url: links.pcUrl ?? "http://127.0.0.1:1", headers: { authorization: "Bearer " + (links.pcToken ?? "") } });
