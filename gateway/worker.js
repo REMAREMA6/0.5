@@ -2,6 +2,7 @@
 // Secrets (set by the owner, never in the repo): INSTABOX_KEY, MACHINE_ID, OPENCODE_URL, OPENCODE_PASSWORD.
 // The app password is chosen in the app on first open. Only a salted hash of it is kept.
 import { connections, giveModels, handOver, MODELS, newKey, use } from "./connect.js";
+import BRIDGE from "./terminal-bridge.js";
 const DAY = 86400000;
 const enc = new TextEncoder();
 const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -58,6 +59,9 @@ const target = (env, links) => ({
   url: (links.url ?? env.OPENCODE_URL ?? "").replace(/\/$/, ""),
   headers: links.token ? { authorization: "Bearer " + links.token } : env.OPENCODE_PASSWORD ? { authorization: "Basic " + btoa("opencode:" + env.OPENCODE_PASSWORD) } : {},
 });
+
+/** Where the chat goes: the translator in front of the terminal's own OpenCode service, once it has been set up. */
+const chat = (env, links) => (links.tUrl ? { url: links.tUrl, headers: { authorization: "Bearer " + (links.tToken ?? "") } } : target(env, links));
 
 /** Holds the one password. A single copy exists, so two people cannot both claim it. */
 export class Auth {
@@ -165,7 +169,7 @@ Object.assign(Auth.prototype, {
     const watch = (await store.get("watch")) ?? {};
     const links = (await store.get("links")) ?? {};
     // Perch chats are named pc_..., so each task is asked about where it runs.
-    const at = (id) => (id.startsWith("pc_") ? perch(links) : target(this.env, links));
+    const at = (id) => (id.startsWith("pc_") ? perch(links) : chat(this.env, links));
     const get = async ({ url, headers }, path) => { const r = await fetch(url + path, { headers, redirect: "manual" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
     const states = new Map();
     const state = (to) => { if (!states.has(to.url)) states.set(to.url, Promise.all([get(to, "/session/status"), get(to, "/permission")]).catch((error) => this.note("could not ask the server: " + error.message).then(() => []))); return states.get(to.url); };
@@ -218,6 +222,13 @@ const ENGINES = {
   opencode: { port: 4096, saved: (l) => ({ url: l.url, token: l.token }), cmd: up(4096, "", "eval \"$(grep -E '^export [A-Z0-9_]+_API_KEY=' $HOME/.bashrc)\"; cd $HOME && nohup opencode serve --hostname 0.0.0.0 --port 4096 >/tmp/opencode-05.log 2>&1") },
   perch: { port: 4097, saved: (l) => ({ url: l.pcUrl, token: l.pcToken }), cmd: "[ -f $HOME/.05/perch-bridge.mjs ] || exit 3; " + up(4097, "/health", "cd $HOME && nohup node $HOME/.05/perch-bridge.mjs >/tmp/perch-05.log 2>&1") },
 };
+/** Puts the newest translator on the machine and starts it. A changed one replaces the one that is running. */
+const bridge = () => {
+  const bytes = new TextEncoder().encode(BRIDGE);
+  const text = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(""));
+  const file = "$HOME/.05/terminal-bridge.mjs";
+  return `mkdir -p $HOME/.05 && echo ${text} | base64 -d > ${file}.new; cmp -s ${file}.new ${file} || { mv ${file}.new ${file}; pkill -f "^node /.*terminal-bridge[.]mjs"; sleep 1; }; ` + up(4098, "/health", `cd $HOME && nohup node ${file} >/tmp/terminal-05.log 2>&1`);
+};
 const perch = (links) => ({ url: links.pcUrl ?? "http://127.0.0.1:1", headers: { authorization: "Bearer " + (links.pcToken ?? "") } });
 
 /** Gives OpenCode the model keys saved in 0.5. A server that is asleep or slow gets them the next time it starts. */
@@ -269,7 +280,18 @@ async function start(env, links, engine, origin) {
       const made = await api("POST", at + "/ports", { port: number, access: "private" });
       await auth(env, { op: "links", set: engine === "perch" ? { pcUrl: made.url, pcToken: made.token } : { url: made.url, token: made.token } });
     }
-    if (engine === "opencode") await shareModels(env, origin);
+    if (engine === "opencode") {
+      await shareModels(env, origin);
+      const talk = await api("POST", at + "/exec", { cmd: bridge(), timeoutSeconds: 60 });
+      if (talk.exitCode !== 0) return json({ step: "starting" });
+      const heard = links.tToken && (await fetch(links.tUrl + "/health", { headers: { authorization: "Bearer " + links.tToken }, redirect: "manual" })).ok;
+      if (!heard) {
+        const { ports } = await api("GET", at + "/ports");
+        if (ports.some((p) => p.port === 4098)) await api("DELETE", at + "/ports/4098");
+        const made = await api("POST", at + "/ports", { port: 4098, access: "private" });
+        await auth(env, { op: "links", set: { tUrl: made.url, tToken: made.token } });
+      }
+    }
     return json({ step: "ready" });
   } catch (e) {
     return json({ error: e.message }, 502);
@@ -408,6 +430,13 @@ export default {
       return ok ? auth(env, { op: "push-add", set: String(endpoint) }) : json({ error: "bad address" }, 400);
     }
 
+    if (path.startsWith("/api/tm/")) {
+      const to = chat(env, links);
+      const answer = await forward(request, to.url + path.slice(7) + url.search, to.headers);
+      const sent = request.method === "POST" && /^\/api\/tm\/session\/([^/]+)\/prompt_async$/.exec(path);
+      if (sent && answer.ok) await auth(env, { op: "push-watch", set: sent[1] });
+      return answer;
+    }
     if (path.startsWith("/api/oc/")) {
       const to = target(env, links);
       const answer = await forward(request, to.url + path.slice(7) + url.search, to.headers);
