@@ -362,7 +362,8 @@ export default {
     // The server comes with its own key, not the owner's cookie.
     if (path.startsWith("/api/use/")) {
       const { agent } = await (await auth(env, { op: "links" })).json();
-      if (!agent || !same(request.headers.get("authorization") ?? "", "Bearer " + agent)) return json({ error: "wrong key" }, 401);
+      const given = request.headers.get("x-05-key") ?? (request.headers.get("authorization") ?? "").replace(/^Bearer /, "");
+      if (!agent || !same(given, agent)) return json({ error: "wrong key" }, 401);
       return use(request, url, conn);
     }
     // The service sends the browser back here. The cookie is not sent on that trip, so the one-time state proves it.
