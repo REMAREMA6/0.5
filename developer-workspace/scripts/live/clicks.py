@@ -86,11 +86,11 @@ def rarely_seen():
     """Buttons that only appear in certain situations."""
     dialog = lambda: pg.get_by_role("dialog").last
     # The server stops answering.
-    home(); pg.route("**/api/oc/session", lambda r: r.fulfill(status=502, json={"error": "unreachable"})); pg.reload()
+    home(); pg.route("**/api/tm/session", lambda r: r.fulfill(status=502, json={"error": "unreachable"})); pg.reload()
     for n in ("Wake it", "Try again"):
         b = pg.get_by_role("button", name=n); b.wait_for(timeout=30000); press(b, "server down > " + n); found.add("server down > " + n)
         if n == "Wake it": pg.reload()
-    pg.unroute("**/api/oc/session")
+    pg.unroute("**/api/tm/session")
     # A voice note: the last words can be taken back.
     home(); menu("New chat"); pg.get_by_label("Speak").click()
     b = pg.get_by_role("button", name="Remove last"); expect(b).to_be_enabled(timeout=40000); press(b, "voice > Remove last"); found.add("voice > Remove last")

@@ -6,7 +6,7 @@ export const server = { live: false, machine: "" };
 /** Which agent the chat talks to. Both answer in the same shapes. */
 export type Engine = "opencode" | "perch";
 const kept = () => { try { return localStorage.getItem("engine") === "perch" ? "perch" : "opencode"; } catch { return "opencode"; } };
-export const engine = { name: kept() as Engine, get base() { return this.name === "perch" ? "/pc" : "/oc"; } };
+export const engine = { name: kept() as Engine, get base() { return this.name === "perch" ? "/pc" : "/tm"; } };
 
 let sending = 0;
 /** How many changes are on their way now. */
