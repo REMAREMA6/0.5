@@ -1,15 +1,16 @@
-# O5: Choose the agent and model, including NVIDIA and Kilo
+# O5: Choose the agent and model
 
-Lets the owner switch agent and model in the same chat and use his own NVIDIA and Kilo models through token-proxy.
+Lets the owner switch agent and model in the same chat and use his own model providers, including a free model on the machine.
 
 ## True when finished
 - **Switch agent.** The owner SHALL switch agent for the next message and call helper agents. *Test:* when the owner picks plan and sends, the plan agent answers.
 - **Switch model.** The owner SHALL switch model in the same chat; a new chat SHALL start with the model used last. *Test:* when the owner switches model, closes the app and starts a new chat, that model is selected.
-- **NVIDIA and Kilo through token-proxy.** NVIDIA and Kilo models SHALL work through token-proxy so their real keys are not on the server. *Test:* when the owner picks a Kilo model and then an NVIDIA model and gives a task needing a file edit, both reply and edit the file, or the app says which cannot.
-- **token-proxy as a plug-in.** token-proxy SHALL be connected to OpenCode as a separate plug-in that can be turned off. *Test:* when the owner turns it on and asks the agent to list his repositories, the agent does it through token-proxy.
+- **Own providers, key entered once.** The owner SHALL add a provider's key once and use its models without any proxy service in between.
+- **Account and paid key kept apart.** The OpenCode account and an OpenCode Go key SHALL be separate providers.
+- **Free model on the machine.** A small open model SHALL run on the machine, start by itself, and be listed as free.
 
 ## How to check
-One real task per provider; search the server configuration for real provider keys.
+One real task per provider; restart the machine and send a message to the free model.
 
 ## Needs first
 O3

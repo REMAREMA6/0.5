@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets the owner switch agent and model in the same chat and use his own NVIDIA and Kilo models through token-proxy.
+Lets the owner switch agent and model in the same chat and use his own model providers, including a free model on the machine.
 
 ## ADDED Requirements
 
@@ -20,16 +20,23 @@ The owner SHALL switch model in the same chat; a new chat SHALL start with the m
 - **WHEN** the owner switches model, closes the app and starts a new chat
 - **THEN** that model is selected
 
-### Requirement: NVIDIA and Kilo through token-proxy
-NVIDIA and Kilo models SHALL work through token-proxy so their real keys are not on the server.
+### Requirement: Own providers, key entered once
+The owner SHALL add a provider's key once and use its models without any proxy service in between.
 
-#### Scenario: NVIDIA and Kilo through token-proxy
-- **WHEN** the owner picks a Kilo model and then an NVIDIA model and gives a task needing a file edit
-- **THEN** both reply and edit the file, or the app says which cannot
+#### Scenario: Own providers, key entered once
+- **WHEN** the owner saves a key and gives a task needing a file edit with one of that provider's models
+- **THEN** the model edits the file, or the app says why it cannot
 
-### Requirement: token-proxy as a plug-in
-token-proxy SHALL be connected to OpenCode as a separate plug-in that can be turned off.
+### Requirement: Account and paid key kept apart
+The owner's OpenCode account and an OpenCode Go key SHALL be separate providers.
 
-#### Scenario: token-proxy as a plug-in
-- **WHEN** the owner turns it on and asks the agent to list his repositories
-- **THEN** the agent does it through token-proxy
+#### Scenario: Account and paid key kept apart
+- **WHEN** a Go key is saved while the account is signed in
+- **THEN** both are listed and each uses only its own sign-in
+
+### Requirement: Free model on the machine
+A small open model SHALL run on the machine, start by itself, and be listed as free.
+
+#### Scenario: Free model on the machine
+- **WHEN** the machine is restarted and the owner opens the model picker
+- **THEN** "InstaBox (free)" is listed and answers a message
