@@ -42,6 +42,16 @@ test("signed in: keys are added by the gateway, not the app", async () => {
   assert.ok(sent.headers.get("idempotency-key"));
   assert.equal((await call("/api/oc/session", { method: "POST", headers: { cookie, origin: "https://evil.test" } })).status, 403);
 });
+test("model keys in OpenCode's settings never reach the app", async () => {
+  const before = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ providers: [{ id: "a", key: "sk-secret", options: { apiKey: "sk-two", headers: { "x-05-key": "sk-three" } }, models: {} }] }), { headers: { "content-type": "application/json" } });
+  for (const p of ["/api/oc/config/providers", "/api/oc/global/config", "/api/oc/provider"]) {
+    const text = await (await call(p, { headers: { cookie } })).text();
+    assert.doesNotMatch(text, /sk-/);
+    assert.match(text, /"id":"a"/);
+  }
+  globalThis.fetch = before;
+});
 test("changing the password signs out old sessions", async () => {
   assert.equal((await post("/api/password", { password: "nope", next: second }, cookie)).status, 400);
   const r = await post("/api/password", { password: first, next: second }, cookie);
