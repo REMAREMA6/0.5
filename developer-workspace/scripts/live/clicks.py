@@ -217,14 +217,15 @@ def flows():
     # Server keys: saved into .bashrc, listed by name only, removed, and a failed look-up tried again.
     home(); menu("Server keys"); d = dialog()
     expect(d.get_by_text("No keys saved yet.")).to_be_visible()
-    d.get_by_label("Key name").fill("click test"); d.get_by_label("Key value").fill("dummy-value")
+    d.get_by_label("Key name").fill("click test"); press(d.get_by_role("button", name="Continue"), "Server keys > Continue"); press(d.get_by_role("button", name="Back"), "Server keys > Back")
+    press(d.get_by_role("button", name="Continue"), "Server keys > Continue"); d.get_by_label("Key value").fill("dummy-value")
     press(d.get_by_role("button", name="Save key"), "Server keys > Save key"); expect(d.get_by_role("region", name="CLICK_TEST_API_KEY")).to_be_visible(); expect(d).not_to_contain_text("dummy-value")
     d.get_by_role("button", name="Remove", exact=True).click(); press(d.get_by_role("button", name="Confirm remove"), "Server keys > Remove"); expect(d.get_by_text("No keys saved yet.")).to_be_visible()
     press(d.get_by_role("button", name="Close"), "Server keys > Close"); expect(dialog()).to_have_count(0)
     pg.route("**/api/server-keys", lambda r: r.fulfill(status=502, json={"error": "unreachable"}))
     home(); menu("Server keys"); again = dialog().get_by_role("button", name="Try again"); again.wait_for()
     pg.unroute("**/api/server-keys"); press(again, "Server keys > Try again"); expect(dialog().get_by_text("No keys saved yet.")).to_be_visible()
-    found.update(["Server keys > Save key", "Server keys > Remove", "Server keys > Close", "Server keys > Try again"])
+    found.update(["Server keys > Continue", "Server keys > Back", "Server keys > Save key", "Server keys > Remove", "Server keys > Close", "Server keys > Try again"])
     # Connections: every provider set up, signed in (the service is pretend), and removed.
     hosts = {"cloudflare": "https://dash.cloudflare.com/oauth2/auth*", "vercel": "https://vercel.com/integrations/**", "github": "https://github.com/login/oauth/authorize*", "google": "https://accounts.google.com/**"}
     def send_back(route):
