@@ -1003,6 +1003,10 @@ Perch settings > Show all commands
 Perch settings > Show skills
 Perch settings > Show usage
 Perch settings > typed command > Run
+Server keys > Close
+Server keys > Remove
+Server keys > Save key
+Server keys > Try again
 chat > Agent
 chat > Always allow
 chat > Chat options
@@ -1031,6 +1035,7 @@ menu > New chat
 menu > OpenCode
 menu > OpenCode settings
 menu > Perch
+menu > Server keys
 menu > Turn on notifications
 menu > an old chat
 server down > Try again

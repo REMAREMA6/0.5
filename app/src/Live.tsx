@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Bell, Bot, ChevronRight, Copy, KeyRound, Loader2, Lock, Menu, MoreVertical, Paperclip, Pencil, Plug, Plus, Server, Settings, Square, SquarePen, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Bell, Bot, ChevronRight, Copy, KeyRound, KeySquare, Loader2, Lock, Menu, MoreVertical, Paperclip, Pencil, Plug, Plus, Server, Settings, Square, SquarePen, Trash2, X } from "lucide-react";
 import { partsFor } from "./attach";
 import { Mic } from "./Mic";
 import { answer, Reply } from "./Reply";
@@ -11,6 +11,7 @@ import { engine, oc, request, server, type Engine } from "./engine";
 import { Perch } from "./Perch";
 import { InstaBox } from "./InstaBox";
 import { Connections } from "./Connections";
+import { ServerKeys } from "./ServerKeys";
 import { OpenCode } from "./OpenCode";
 import type { Machine } from "./Screens";
 import { Button, inputClass, Progress, Sheet, Skeleton, doing, toast } from "./ui";
@@ -426,6 +427,7 @@ export default function Live() {
   // Back from a service's sign-in page: open Connections and say how it went.
   const [connecting, setConnecting] = useState(() => /[?&]connect(ed|_error)=/.test(location.search));
 
+  const [serverKeys, setServerKeys] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleted, setDeleted] = useState(0);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -498,6 +500,7 @@ export default function Live() {
       <button className={item} onClick={() => { setDrawer(false); doing(turnOnNotifications(), "Turning on notifications…", "Notifications are on"); }}><Bell size={18} />Turn on notifications</button>
       <button className={item} onClick={() => { setDrawer(false); setLinking(true); }}><KeyRound size={18} />InstaBox key</button>
       <button className={item} onClick={() => { setDrawer(false); setConnecting(true); }}><Plug size={18} />Connections</button>
+      <button className={item} onClick={() => { setDrawer(false); setServerKeys(true); }}><KeySquare size={18} />Server keys</button>
       <button className={item} onClick={() => { setDrawer(false); setChanging(true); }}><Bot size={18} />Change password</button>
       <button className={item} onClick={() => { setDrawer(false); request("POST", "/logout").then(check); }}><Lock size={18} />Lock the app</button>
       <p className="px-3 pb-1 pt-4 text-xs text-dim">Chats</p>
@@ -508,6 +511,7 @@ export default function Live() {
   return (
     <div className="flex h-full">
       {linking && <Connection onClose={() => setLinking(false)} onSaved={() => location.reload()} />}
+      {serverKeys && <ServerKeys onClose={() => { setServerKeys(false); setRound((n) => n + 1); }} />}
       {connecting && <Connections onClose={() => { setConnecting(false); setRound((n) => n + 1); history.replaceState(null, "", "/"); }} />}
       <Progress />
       {renaming !== null && (
