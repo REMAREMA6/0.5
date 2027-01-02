@@ -15,6 +15,7 @@ export function ServerKeys({ onClose }: { onClose: () => void }) {
   const [names, setNames] = useState<string[]>();
   const [name, setName] = useState("");
   const [key, setKey] = useState("");
+  const [typingKey, setTypingKey] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const load = useCallback(() => {
@@ -26,7 +27,7 @@ export function ServerKeys({ onClose }: { onClose: () => void }) {
     setSaving(true);
     request<List>("POST", "/server-keys", body).then((l) => {
       setNames(l.names); setError("");
-      if (body.act === "save") { setName(""); setKey(""); }
+      if (body.act === "save") { setName(""); setKey(""); setTypingKey(false); }
       toast(`${body.act === "save" ? "Saved" : "Removed"}. OpenCode restarts ${l.waiting ? "when the running task ends" : "now"}.`);
     }, (x) => setError(reason(x))).finally(() => setSaving(false));
   };
@@ -34,12 +35,20 @@ export function ServerKeys({ onClose }: { onClose: () => void }) {
     <Sheet title="Server keys" onClose={onClose}>
       <p className="mb-3 text-sm text-dim">Saved in .bashrc on your server. Agents working on the server can read them.</p>
       {error && <p role="alert" className="mb-3 break-words text-sm text-bad">{error}</p>}
-      <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); send({ act: "save", name: full(name), key: key.trim() }); }}>
-        <label className="block text-sm">Name<input aria-label="Key name" type="password" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="OPENAI" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></label>
-        {full(name) && <p className="break-all text-xs text-dim">Saved as {full(name)}</p>}
-        <label className="block text-sm">Key<input aria-label="Key value" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} className={inputClass} /></label>
-        <Button tone="go" primary disabled={saving || !full(name) || !key.trim()}>{saving ? "Working…" : "Save key"}</Button>
-      </form>
+      {/* One secret box at a time, so a browser's fill-in card can be used for each step. */}
+      {!typingKey ? (
+        <form key="name" className="grid gap-2" onSubmit={(e) => { e.preventDefault(); setError(full(name) ? "" : "Enter a name first"); if (full(name)) setTypingKey(true); }}>
+          <label className="block text-sm">Name<input aria-label="Key name" type="password" autoComplete="off" autoCapitalize="characters" spellCheck={false} value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></label>
+          <Button tone="go" primary>Continue</Button>
+        </form>
+      ) : (
+        <form key="value" className="grid gap-2" onSubmit={(e) => { e.preventDefault(); if (!key.trim()) setError("Enter the key first"); else if (!saving) send({ act: "save", name: full(name), key: key.trim() }); }}>
+          <p className="break-all text-xs text-dim">Saved as {full(name)}</p>
+          <label className="block text-sm">Key<input aria-label="Key value" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} className={inputClass} /></label>
+          <Button tone="go" primary disabled={saving}>{saving ? "Working…" : "Save key"}</Button>
+        </form>
+      )}
+      {typingKey && <div className="mt-2 grid"><Button disabled={saving} onClick={() => { setTypingKey(false); setKey(""); setError(""); }}>Back</Button></div>}
       <div className="mt-4 grid gap-2">
         {!names && !error && <Skeleton lines={3} />}
         {!names && error && <Button onClick={load}>Try again</Button>}
