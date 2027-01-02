@@ -35,7 +35,7 @@ export function ServerKeys({ onClose }: { onClose: () => void }) {
       <p className="mb-3 text-sm text-dim">Saved in .bashrc on your server. Agents working on the server can read them.</p>
       {error && <p role="alert" className="mb-3 break-words text-sm text-bad">{error}</p>}
       <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); send({ act: "save", name: full(name), key: key.trim() }); }}>
-        <label className="block text-sm">Name<input aria-label="Key name" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="OPENAI" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></label>
+        <label className="block text-sm">Name<input aria-label="Key name" type="password" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="OPENAI" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></label>
         {full(name) && <p className="break-all text-xs text-dim">Saved as {full(name)}</p>}
         <label className="block text-sm">Key<input aria-label="Key value" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} className={inputClass} /></label>
         <Button tone="go" primary disabled={saving || !full(name) || !key.trim()}>{saving ? "Working…" : "Save key"}</Button>
