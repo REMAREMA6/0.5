@@ -1003,7 +1003,9 @@ Perch settings > Show all commands
 Perch settings > Show skills
 Perch settings > Show usage
 Perch settings > typed command > Run
+Server keys > Back
 Server keys > Close
+Server keys > Continue
 Server keys > Remove
 Server keys > Save key
 Server keys > Try again
