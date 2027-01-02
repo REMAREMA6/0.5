@@ -241,19 +241,85 @@ async function shareModels(env, origin) {
   if (to.url) await giveModels(to, origin, agent, models.filter((m) => m.saved).map((m) => m.id)).catch(() => {});
 }
 
+/** Calls InstaBox with the owner's key. */
+const instabox = (env, key) => async (method, path, body) => {
+  const headers = { authorization: "Bearer " + key };
+  if (method !== "GET") headers["idempotency-key"] = crypto.randomUUID();
+  if (body) headers["content-type"] = "application/json";
+  const r = await fetch((env.IB_BASE || "https://api.instabox.sh") + path, { method, headers, body: body && JSON.stringify(body) });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`InstaBox ${r.status}: ${text.slice(0, 200)}`);
+  return text ? JSON.parse(text) : {};
+};
+
+// Keys kept on the server itself, as "export NAME='key'" lines in .bashrc. Only their names are ever read back.
+const KEY_NAME = /^[A-Z][A-Z0-9_]{0,60}_API_KEY$/;
+const KEY_VALUE = /^[\x21-\x7e]{1,2000}$/;
+const base64 = (text) => btoa(Array.from(enc.encode(text), (b) => String.fromCharCode(b)).join(""));
+const NAMES = "grep -oE '^export [A-Z0-9_]+_API_KEY=' $HOME/.bashrc 2>/dev/null | sed 's/^export //;s/=$//' | sort -u; true";
+const writeKey = (name, key) => [
+  'f="$HOME/.bashrc"; touch "$f" && t=$(mktemp) || exit 1',
+  `grep -v "^export ${name}=" "$f" > "$t"; [ $? -le 1 ] || exit 1`,
+  ...(key === undefined ? [] : ['[ -s "$t" ] && [ -n "$(tail -c1 "$t")" ] && echo >> "$t"', `echo ${base64(`export ${name}='${key.replaceAll("'", "'\\''")}'\n`)} | base64 -d >> "$t"`]),
+  'cat "$t" > "$f" || exit 1; rm -f "$t"',
+].join("\n");
+/** Waits on the machine until no task is running, then restarts both OpenCode servers so they read the keys. */
+const restartWhenIdle = () => {
+  const script = [
+    'while s=$(curl -sf -m 10 http://127.0.0.1:4098/session/status) && [ "$s" != "{}" ]; do sleep 5; done',
+    'rm -f "$HOME/.05/restart.pid"',
+    'bash -ic "opencode service restart"',
+    'pkill -f "[s]erve --hostname 0.0.0.0 --port 4096" && sleep 2',
+    ENGINES.opencode.cmd,
+  ].join("\n");
+  return `mkdir -p $HOME/.05 && echo ${base64(script)} | base64 -d > $HOME/.05/restart-opencode.sh || exit 1
+[ -f $HOME/.05/restart.pid ] && kill $(cat $HOME/.05/restart.pid) 2>/dev/null
+nohup bash $HOME/.05/restart-opencode.sh >/tmp/restart-05.log 2>&1 </dev/null & echo $! > $HOME/.05/restart.pid`;
+};
+
+/** Lists, saves and removes the keys in the server's .bashrc. */
+async function serverKeys(request, env, links, input) {
+  const key = links.instabox || env.INSTABOX_KEY;
+  if (!key) return json({ error: "Add your InstaBox key first" }, 400);
+  const saving = request.method === "POST";
+  let change;
+  if (saving) {
+    const { act, name = "", key: value = "" } = await input();
+    if (!["save", "remove"].includes(act)) return json({ error: "not found" }, 404);
+    if (!KEY_NAME.test(name)) return json({ error: "Use capital letters, numbers and _, ending in _API_KEY" }, 400);
+    if (act === "save" && !KEY_VALUE.test(value)) return json({ error: "Paste the key on one line, without spaces" }, 400);
+    change = writeKey(name, act === "save" ? value : undefined);
+  }
+  const api = instabox(env, key);
+  try {
+    const { machines } = await api("GET", "/v1/machines");
+    const machine = machines.find((m) => m.id === env.MACHINE_ID) ?? machines[0];
+    if (machine?.state !== "running") return json({ error: "The server is not running. Wake it first." }, 409);
+    const run = async (cmd) => {
+      const ran = await api("POST", `/v1/machines/${machine.id}/exec`, { cmd, timeoutSeconds: 30 });
+      if (ran.exitCode !== 0) throw new Error("The server could not do that");
+      return ran.stdout ?? "";
+    };
+    let waiting = false;
+    if (saving) {
+      await run(change);
+      const to = chat(env, links);
+      const busy = await fetch(to.url + "/session/status", { headers: to.headers, redirect: "manual" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+      waiting = Object.keys(busy ?? {}).length > 0;
+      await run(restartWhenIdle());
+    }
+    const names = (await run(NAMES)).split("\n").filter((n) => KEY_NAME.test(n));
+    return json({ names, waiting });
+  } catch (e) {
+    return json({ error: e.message }, 502);
+  }
+}
+
 /** Wakes the machine, starts OpenCode if it is not running, and fetches a private link to it. */
 async function start(env, links, engine, origin) {
   const key = links.instabox || env.INSTABOX_KEY;
   if (!key) return json({ error: "Add your InstaBox key: menu, then Connection" }, 400);
-  const api = async (method, path, body) => {
-    const headers = { authorization: "Bearer " + key };
-    if (method !== "GET") headers["idempotency-key"] = crypto.randomUUID();
-    if (body) headers["content-type"] = "application/json";
-    const r = await fetch((env.IB_BASE || "https://api.instabox.sh") + path, { method, headers, body: body && JSON.stringify(body) });
-    const text = await r.text();
-    if (!r.ok) throw new Error(`InstaBox ${r.status}: ${text.slice(0, 200)}`);
-    return text ? JSON.parse(text) : {};
-  };
+  const api = instabox(env, key);
   try {
     const { machines } = await api("GET", "/v1/machines");
     const machine = machines.find((m) => m.id === env.MACHINE_ID) ?? machines[0];
@@ -412,6 +478,7 @@ export default {
       return shown();
     }
 
+    if (path === "/api/server-keys" && ["GET", "POST"].includes(request.method)) return serverKeys(request, env, links, input);
     if (path === "/api/connections" && request.method === "GET") return conn({ act: "list" });
     if (path === "/api/connections" && request.method === "POST") {
       const { act, name, data } = await input();

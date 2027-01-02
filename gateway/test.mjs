@@ -1,5 +1,9 @@
 // node --test gateway/test.mjs  (no network: outgoing requests are captured)
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { memoryAuth } from "./memory.mjs";
 import worker from "./worker.js";
@@ -50,6 +54,45 @@ test("model keys in OpenCode's settings never reach the app", async () => {
     assert.doesNotMatch(text, /sk-/);
     assert.match(text, /"id":"a"/);
   }
+  globalThis.fetch = before;
+});
+test("server keys are written into .bashrc, listed by name only, and removed", async () => {
+  const before = globalThis.fetch;
+  const home = mkdtempSync(join(tmpdir(), "keys-")), file = join(home, ".bashrc");
+  // No newline at the end, and an older line for the same name.
+  writeFileSync(file, "alias ll='ls -l'\nexport A_API_KEY='old'\nexport OTHER=1");
+  const ran = [];
+  let busy = {};
+  globalThis.fetch = async (url, init) => {
+    if (url.endsWith("/v1/machines")) return Response.json({ machines: [{ id: "m1", state: "running" }] });
+    if (url.endsWith("/session/status")) return Response.json(busy);
+    const { cmd } = JSON.parse(init.body);
+    ran.push(cmd);
+    const real = !cmd.includes("restart-opencode");
+    return Response.json({ exitCode: 0, stdout: real ? execFileSync("bash", ["-c", cmd], { env: { ...process.env, HOME: home }, encoding: "utf8" }) : "" });
+  };
+  const keys = async (body) => {
+    const r = await (body ? post("/api/server-keys", body, cookie) : call("/api/server-keys", { headers: { cookie } }));
+    return { status: r.status, text: await r.text() };
+  };
+  const value = "sk-it's$(touch${IFS}oops)`x`\\n";
+  const saved = await keys({ act: "save", name: "A_API_KEY", key: value });
+  assert.deepEqual(JSON.parse(saved.text), { names: ["A_API_KEY"], waiting: false });
+  assert.equal(execFileSync("bash", ["-c", `. "${file}"; printf %s "$A_API_KEY"`], { encoding: "utf8", cwd: home }), value);
+  assert.ok(readFileSync(file, "utf8").startsWith("alias ll='ls -l'\nexport OTHER=1\nexport A_API_KEY="));
+  assert.ok(ran.some((c) => c.includes("restart-opencode.sh")));
+  // A running task is said to be waited for.
+  busy = { ses_1: { type: "busy" } };
+  assert.equal(JSON.parse((await keys({ act: "save", name: "B_API_KEY", key: "two" })).text).waiting, true);
+  const listed = await keys();
+  assert.deepEqual(JSON.parse(listed.text).names, ["A_API_KEY", "B_API_KEY"]);
+  assert.doesNotMatch(listed.text, /sk-|two/);
+  await keys({ act: "remove", name: "A_API_KEY" });
+  assert.equal(readFileSync(file, "utf8"), "alias ll='ls -l'\nexport OTHER=1\nexport B_API_KEY='two'\n");
+  const count = ran.length;
+  for (const bad of [{ act: "save", name: "PATH", key: "x" }, { act: "save", name: "A;rm_API_KEY", key: "x" }, { act: "save", name: "C_API_KEY", key: "a\nb" }, { act: "remove", name: "OTHER" }]) assert.equal((await keys(bad)).status, 400);
+  assert.equal(ran.length, count);
+  assert.equal((await call("/api/server-keys")).status, 401);
   globalThis.fetch = before;
 });
 test("changing the password signs out old sessions", async () => {

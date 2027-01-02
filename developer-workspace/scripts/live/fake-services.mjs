@@ -1,5 +1,10 @@
 // Stand-ins for InstaBox and Perch, so every button can be pressed without anyone's keys.
 import http from "node:http";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const keyHome = mkdtempSync(join(tmpdir(), "keys-"));
 const perchChats = [{ id: "pc_one", title: "A Perch chat" }];
 const box = { id: "test-machine", name: "test-box", state: "running", desiredState: "running", spec: { vcpus: 4, memMiB: 8192, persistentDiskGiB: 20 } };
 http.createServer(async (req, res) => {
@@ -23,7 +28,13 @@ http.createServer(async (req, res) => {
   if (path === "/v1/snapshots") return say({ snapshots: [{ id: "s1", name: "test-snapshot" }] });
   if (path.endsWith("/ports") && m === "GET") return say({ ports: [{ port: 4096, name: "OpenCode" }] });
   if (path.endsWith("/ports") && m === "POST") return say({ url: sent.includes("4097") ? "http://127.0.0.1:4600" : "http://127.0.0.1:4311", token: "test" });
-  if (path.endsWith("/exec")) return say({ exitCode: 0, stdout: "test" });
+  if (path.endsWith("/exec")) {
+    // The server-key commands really run, on a .bashrc made for the test. Restarting is left out.
+    let cmd = "";
+    try { cmd = String(JSON.parse(sent).cmd ?? ""); } catch {}
+    const keys = cmd.startsWith('f="$HOME/.bashrc"') || cmd.startsWith("grep -oE '^export");
+    return say({ exitCode: 0, stdout: keys ? execFileSync("bash", ["-c", cmd], { env: { ...process.env, HOME: keyHome }, encoding: "utf8" }) : "test" });
+  }
   if (path.endsWith("/files") && m === "GET") return say({ error: "not found" }, 404);
   return say({ ok: true });
 }).listen(4600);
