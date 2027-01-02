@@ -174,10 +174,10 @@ def flows():
     if pg.get_by_label("Menu").is_visible(): pg.get_by_label("Menu").click()
     for b in pg.locator("nav:visible button").all():
         n = name(b)
-        if n in ("OpenCode", "Perch", "New chat", "InstaBox", "OpenCode settings", "Turn on notifications", "InstaBox key", "Connections", "Change password", "Lock the app"): found.add("menu > " + n)
+        if n in ("OpenCode", "Perch", "New chat", "InstaBox", "OpenCode settings", "Turn on notifications", "InstaBox key", "Connections", "Server keys", "Change password", "Lock the app"): found.add("menu > " + n)
     if pg.get_by_label("Menu").is_visible(): pg.mouse.click(380, 400)
     home(); menu("Turn on notifications"); expect(pg.get_by_role("status").filter(has_text=re.compile("otification|denied|push", re.I)).first).to_be_visible(timeout=15000)
-    home(); pg.get_by_label("Menu").click(); first_chat = pg.locator("nav:visible button").nth(10); press(first_chat, "menu > an old chat"); found.add("menu > an old chat")
+    home(); pg.get_by_label("Menu").click(); first_chat = pg.locator("nav:visible button").nth(11); press(first_chat, "menu > an old chat"); found.add("menu > an old chat")
     # Rename, copy and delete live behind the three dots; closing a sheet keeps the chat.
     send("say hello"); expect(main.get_by_text("Hello from the test model.").last).to_be_visible(timeout=60000)
     dots = pg.get_by_role("button", name="Chat options", exact=True)
@@ -214,6 +214,17 @@ def flows():
     home(); menu("InstaBox key"); dialog().get_by_label("InstaBox key").fill("test-key"); press(dialog().get_by_role("button", name="Save key"), "InstaBox key > Save"); expect(pg.get_by_text("Connected", exact=True)).to_be_visible(timeout=30000)
     menu("InstaBox key"); expect(dialog().get_by_text("InstaBox key: saved")).to_be_visible(); press(dialog().get_by_role("button", name="Close"), "InstaBox key > Close"); expect(dialog()).to_have_count(0)
     found.update(["InstaBox key > Save", "InstaBox key > Close"])
+    # Server keys: saved into .bashrc, listed by name only, removed, and a failed look-up tried again.
+    home(); menu("Server keys"); d = dialog()
+    expect(d.get_by_text("No keys saved yet.")).to_be_visible()
+    d.get_by_label("Key name").fill("click test"); d.get_by_label("Key value").fill("dummy-value")
+    press(d.get_by_role("button", name="Save key"), "Server keys > Save key"); expect(d.get_by_role("region", name="CLICK_TEST_API_KEY")).to_be_visible(); expect(d).not_to_contain_text("dummy-value")
+    d.get_by_role("button", name="Remove", exact=True).click(); press(d.get_by_role("button", name="Confirm remove"), "Server keys > Remove"); expect(d.get_by_text("No keys saved yet.")).to_be_visible()
+    press(d.get_by_role("button", name="Close"), "Server keys > Close"); expect(dialog()).to_have_count(0)
+    pg.route("**/api/server-keys", lambda r: r.fulfill(status=502, json={"error": "unreachable"}))
+    home(); menu("Server keys"); again = dialog().get_by_role("button", name="Try again"); again.wait_for()
+    pg.unroute("**/api/server-keys"); press(again, "Server keys > Try again"); expect(dialog().get_by_text("No keys saved yet.")).to_be_visible()
+    found.update(["Server keys > Save key", "Server keys > Remove", "Server keys > Close", "Server keys > Try again"])
     # Connections: every provider set up, signed in (the service is pretend), and removed.
     hosts = {"cloudflare": "https://dash.cloudflare.com/oauth2/auth*", "vercel": "https://vercel.com/integrations/**", "github": "https://github.com/login/oauth/authorize*", "google": "https://accounts.google.com/**"}
     def send_back(route):
@@ -294,7 +305,7 @@ with sync_playwright() as p:
                 screen("Perch settings", lambda: (menu("Perch"), menu("Perch settings")))
                 pg.evaluate("localStorage.setItem('engine', 'opencode')")
             else:
-                for item in ("InstaBox", "OpenCode settings", "New chat", "Connections", "InstaBox key", "Change password"):
+                for item in ("InstaBox", "OpenCode settings", "New chat", "Connections", "Server keys", "InstaBox key", "Change password"):
                     home(); press(pg.locator("aside").get_by_role("button", name=item, exact=True), "laptop menu > " + item)
                 home(); press(pg.locator("aside").get_by_role("button", name="Lock the app"), "laptop menu > Lock the app"); expect(pg.get_by_label("Password", exact=True)).to_be_visible()
         except Exception as e: fail(size, "stopped: " + str(e)[:600])
