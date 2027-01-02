@@ -333,6 +333,16 @@ async function transcribe(request, env) {
   }
 }
 
+/** OpenCode's settings answers carry the model keys. They are taken out before anything reaches the phone. */
+const SETTINGS = /^\/(global\/config|config|config\/providers|provider)$/;
+const SECRET = /^(key|apikey|x-05-key|x-api-key|authorization)$/i;
+const hide = (value) => (Array.isArray(value) ? value.map(hide) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).filter(([k, v]) => !(SECRET.test(k) && typeof v === "string")).map(([k, v]) => [k, hide(v)])) : value);
+async function withoutKeys(answer) {
+  if (!answer.ok) return answer;
+  try { return new Response(JSON.stringify(hide(await answer.json())), { status: answer.status, headers: answer.headers }); }
+  catch { return json({ error: "OpenCode sent settings that could not be read" }, 502); }
+}
+
 async function forward(request, url, headers) {
   const h = new Headers(headers);
   for (const name of ["content-type", "accept"]) if (request.headers.get(name)) h.set(name, request.headers.get(name));
@@ -440,7 +450,8 @@ export default {
     }
     if (path.startsWith("/api/oc/")) {
       const to = target(env, links);
-      const answer = await forward(request, to.url + path.slice(7) + url.search, to.headers);
+      const raw = await forward(request, to.url + path.slice(7) + url.search, to.headers);
+      const answer = SETTINGS.test(path.slice(7).replace(/\/+$/, "")) ? await withoutKeys(raw) : raw;
       const sent = request.method === "POST" && /^\/api\/oc\/session\/([^/]+)\/prompt_async$/.exec(path);
       if (sent && answer.ok) await auth(env, { op: "push-watch", set: sent[1] });
       return answer;

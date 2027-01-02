@@ -244,9 +244,19 @@ function Chat({ round, id, setId, reloadList, waiting }: { round: number; id: st
   useEffect(() => { if (loaded && current.current) seen.current.set(current.current, messages); }, [messages, loaded]);
 
   useEffect(() => {
-    oc<typeof agents>("GET", "/agent").then(setAgents, fail);
-    oc<{ providers: Provider[] }>("GET", "/config/providers").then((r) => setProviders(r.providers), fail);
+    // Just after the server wakes, these can fail or come back empty, so they are asked again for a while.
+    let stop = false, timer = 0, tries = 0;
+    const read = () => Promise.all([
+      oc<typeof agents>("GET", "/agent"),
+      oc<{ providers: Provider[] }>("GET", "/config/providers"),
+    ]).then(([a, r]) => {
+      if (stop) return;
+      setAgents(a); setProviders(r.providers);
+      if ((!a.length || !r.providers.length) && ++tries < 12) timer = window.setTimeout(read, 5000);
+    }, (e) => { if (stop) return; if (++tries < 12) timer = window.setTimeout(read, 5000); else fail(e); });
+    read();
     // round goes up when the server becomes ready: read everything again, but keep what is being typed.
+    return () => { stop = true; clearTimeout(timer); };
   }, [round]);
   useEffect(() => { latest.current = load; load(); }, [load]);
   // One event stream for the whole chat screen. It says what changed, so the chat is not read again for every word.
